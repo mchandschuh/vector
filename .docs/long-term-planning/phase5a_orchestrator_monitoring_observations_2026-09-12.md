@@ -513,7 +513,7 @@ fixture tests that verify:
 ### Cost/budget
 - Current cost/tokens: not exposed by the final direct-pipeline status or safe terminal projection; no cost or token total is claimed.
 - Change since prior observation: the run advanced through planner, problem-decomposer, and implementor boundaries before terminating as blocked.
-- Budget/limit risk: high bounded concern because all configured unattended ceilings were absent. The configured model chain was planner `openai/gpt-5.6-terra`, problem-decomposer `inception/mercury-2.5`, and implementor `openai/gpt-5.6-luna`; no escalation was independently observed.
+- Budget/limit risk: high bounded concern because all configured unattended ceilings were absent. The configured model chain was planner `openai/gpt-5.6-terra`, problem-decomposer `openai/gpt-5-nano`, and implementor `openai/gpt-5.6-luna`; no escalation was independently observed.
 
 ### Monitor-quality assessment
 - Does the reviewer/orchestrator status match independent evidence? Process exit and the fresh current-run `blocked` status/summary matched. Status freshness temporarily lagged in-process work, but later projected the terminal boundary.

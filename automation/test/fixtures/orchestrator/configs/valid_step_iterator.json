@@ -8,6 +8,6 @@
   },
   "step_iterator": {
     "stepsDir": "automation/test/fixtures/step_iterator/steps",
-    "modelChain": ["inception/mercury-2.5", "openai/gpt-5.6-luna"]
+    "modelChain": ["openai/gpt-5-nano", "openai/gpt-5.6-luna"]
   }
 }

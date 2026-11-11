@@ -200,7 +200,7 @@ completion or health verdict. `--quiet` suppresses these summaries.
       "maxImplementors": 3,
       "maxActMemoryDumpBytes": 80000,
       "settlementTimeoutSeconds": 120,
-      "agent": { "model": "inception/mercury-2.5" }
+      "agent": { "model": "openai/gpt-5-nano" }
     },
     "implementor": {
       "settlementTimeoutSeconds": 120,

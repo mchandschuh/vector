@@ -45,7 +45,7 @@
           "thresholdBytes": 120000,
           "maxImplementors": 3,
           "maxActMemoryDumpBytes": 80000,
-          "agent": { "model": "inception/mercury-2.5" }
+          "agent": { "model": "openai/gpt-5-nano" }
         },
         "implementor": {
           "agent": {
@@ -249,10 +249,10 @@
         },
         "reviewerModel": {
           "type": "string",
-          "default": "inception/mercury-2.5",
+            "default": "openai/gpt-5-nano",
           "description": "Model id (provider-qualified) used for the reviewer session. The reviewer never edits the repo (enableTools: false), so a cheap tool-calling-capable model is sufficient; see automation/README.md for current pricing evidence.",
           "examples": [
-            "inception/mercury-2.5",
+            "openai/gpt-5-nano",
             "minimax/minimax-m3"
           ]
         },

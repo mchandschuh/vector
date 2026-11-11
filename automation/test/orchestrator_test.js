@@ -469,14 +469,14 @@ function commitAll(root, message) {
 await runUnitStep('U1', 'buildArgv() maps a task config object onto step_iterator.js CLI flags', 'Evidence for ADAPTER_BUILDS_CORRECT_ARGV.', ['ADAPTER_BUILDS_CORRECT_ARGV'], () => {
   const adapter = new StepIteratorTaskAdapter({
     runId: 'unit-test-runid', stepsDir: 'automation/test/fixtures/step_iterator/steps',
-    modelChain: ['inception/mercury-2.5', 'openai/gpt-5.6-luna'],
+    modelChain: ['openai/gpt-5-nano', 'openai/gpt-5.6-luna'],
     skills: ['.cline/skills/domain-module-development/SKILL.md'], force: true,
   }, ROOT);
   const argv = adapter.buildArgv();
   return argv.includes('--steps-dir') && argv.includes('automation/test/fixtures/step_iterator/steps')
     && argv.includes('--run-id') && argv.includes('unit-test-runid')
     && argv.filter((value) => value === '--model-chain').length === 2
-    && argv.includes('openai/gpt-5.6-luna') && argv.includes('inception/mercury-2.5')
+    && argv.includes('openai/gpt-5.6-luna') && argv.includes('openai/gpt-5-nano')
     && argv.includes('--skill') && argv.includes('.cline/skills/domain-module-development/SKILL.md')
     && argv.includes('--force');
 });
@@ -507,14 +507,14 @@ await runUnitStep('U5', 'VerdictEvaluator detects child_reported_terminal_failur
 });
 
 await runUnitStep('U7', 'model-chain selection and output-token-limit classification are narrow and deterministic', 'Evidence for MODEL_CHAIN_ESCALATES_ONLY_ON_OUTPUT_LIMIT.', ['MODEL_CHAIN_ESCALATES_ONLY_ON_OUTPUT_LIMIT'], () => {
-  const chain = resolveModelChain({ modelChain: [' inception/mercury-2.5 ', 'openai/gpt-5.6-luna'] });
+  const chain = resolveModelChain({ modelChain: [' openai/gpt-5-nano ', 'openai/gpt-5.6-luna'] });
   const classifier = new FailureClassifier('STEP_RESULT');
   const tokenLimit = classifier.classify({ actFinishReason: 'error', actText: 'Model reached the maximum output token limit before completing the turn' }, false);
   const maxIterations = classifier.classify({ actFinishReason: 'max_iterations' }, false);
   const aborted = classifier.classify({ actFinishReason: 'aborted' }, false);
   const genericError = classifier.classify({ error: 'provider unavailable' }, false);
   const semantic = classifier.classify({ actFinishReason: 'completed', actToolCallCount: 1, trailerResult: 'blocked' }, false);
-  return chain.join('|') === 'inception/mercury-2.5|openai/gpt-5.6-luna'
+  return chain.join('|') === 'openai/gpt-5-nano|openai/gpt-5.6-luna'
     && canEscalateModel(0, chain) && nextModelIndex(0, chain) === 1
     && tokenLimit.subtype === 'output-token-limit'
     && maxIterations.subtype !== 'output-token-limit'
@@ -525,8 +525,8 @@ await runUnitStep('U7', 'model-chain selection and output-token-limit classifica
 
 await runUnitStep('U8', 'ArgParser accepts repeated --model-chain flags', 'Evidence for the step_iterator CLI model-chain surface.', [], () => {
   const parser = new ArgParser((message) => { throw new Error(message); });
-  const parsed = parser.parse(['--steps-dir', 'steps', '--model-chain', 'inception/mercury-2.5', '--model-chain', 'openai/gpt-5.6-luna']);
-  return parsed.modelChain.length === 2 && parsed.modelChain[0] === 'inception/mercury-2.5' && parsed.modelChain[1] === 'openai/gpt-5.6-luna';
+  const parsed = parser.parse(['--steps-dir', 'steps', '--model-chain', 'openai/gpt-5-nano', '--model-chain', 'openai/gpt-5.6-luna']);
+  return parsed.modelChain.length === 2 && parsed.modelChain[0] === 'openai/gpt-5-nano' && parsed.modelChain[1] === 'openai/gpt-5.6-luna';
 });
 
 await runUnitStep('U6', 'Monitor terminates a still-alive fake child once a deterministic failed-bucket verdict fires (onFailed=terminate)', 'Evidence for MONITOR_TERMINATES_CHILD_ON_FAILED_VERDICT: a real spawn/poll/SIGINT loop against fake_child.js\'s "slow" scenario (ticks slowly, so Monitor observes it mid-run) forced to look budget-exhausted via a tiny maxTokens ceiling -- no SDK/model call involved.', ['MONITOR_TERMINATES_CHILD_ON_FAILED_VERDICT'], async () => {

@@ -2,7 +2,7 @@
   "monitoring": {
     "intervalSeconds": 10,
     "stallLimit": 3,
-    "reviewerModel": "inception/mercury-2.5",
+    "reviewerModel": "openai/gpt-5-nano",
     "onStalled": "terminate",
     "onFailed": "terminate",
     "onConcerning": "alert",

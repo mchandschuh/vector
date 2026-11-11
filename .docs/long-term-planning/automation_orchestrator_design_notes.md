@@ -78,14 +78,14 @@ reminder that an automated verdict can be wrong, so acting on genuine
 uncertainty (`concerning`) more aggressively than acting on high-confidence
 failure signals would compound that risk, not reduce it.
 
-## Why the default reviewer model is `inception/mercury-2.5`
+## Why the default reviewer model is `openai/gpt-5-nano`
 
 The reviewer never edits the repo (`enableTools: false`) — its only job is
 reading text handed to it in the prompt and emitting a short verdict
 trailer. It does not need `step_iterator.js`'s own act-turn model tier
 (e.g. `minimax/minimax-m3`, $0.23/$0.96 per 1M input/output tokens, per
 OpenRouter's model page as of this writing). A live pricing/capability
-check against OpenRouter found `inception/mercury-2.5` at **$0.04/$0.15
+check against OpenRouter found `openai/gpt-5-nano` at **$0.04/$0.15
 per 1M input/output tokens** — confirmed via OpenRouter's own model-page
 FAQ to "accept tools and tool_choice for function calling" (i.e. genuinely
 agentic-capable, not merely a chat model) — roughly 6x cheaper than
@@ -155,7 +155,7 @@ behavior-preserving: the full pre-existing static suite
 invariants against the refactored file with **zero test-file changes**;
 `--dry-run` and `--help` output are byte-for-byte identical to the
 pre-refactor script; and a real, live SDK smoke run (one plan+act attempt
-against an isolated fixture copy, model `inception/mercury-2.5`, ~$0.03)
+against an isolated fixture copy, model `openai/gpt-5-nano`, ~$0.03)
 produced correct `status.json`/`summary.json`/`<step>.status.json`/
 `<runId>.status.json` output and a correctly classified outcome.
 
