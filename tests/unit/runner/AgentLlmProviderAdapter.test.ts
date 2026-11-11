@@ -84,6 +84,8 @@ describe('AgentLlmProviderAdapter', () => {
       { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'string', schema: null, value: 42 }, failedAttempts: 0, iterations: 1, errors: [] },
       { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'object', schema: null, value: {} }, failedAttempts: 0, iterations: 1, errors: [] },
       { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'object', schema: { name: 'synthetic-output' }, value: [] }, failedAttempts: 0, iterations: 1, errors: [] },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: null, failedAttempts: 0, iterations: 1, errors: [], extra: true },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'provider_error', output: null, failedAttempts: 1, iterations: 0, errors: [{ code: 'PROVIDER_REQUEST_FAILED', message: 'failed', phase: 'provider', extra: true }] },
     ];
     for (const response of malformedResponses) {
       const provider: ILlmProvider = { complete: vi.fn(async () => response as never) };

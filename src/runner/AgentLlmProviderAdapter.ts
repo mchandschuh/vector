@@ -91,9 +91,9 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 function isLlmResponse(value: unknown): value is LlmResponse {
-  if (!isRecord(value) || value.schema !== RESPONSE_SCHEMA || !isResponseStatus(value.status) || !Number.isInteger(value.failedAttempts) || (value.failedAttempts as number) < 0 || (value.failedAttempts as number) > 10 || !Number.isInteger(value.iterations) || (value.iterations as number) < 0 || (value.iterations as number) > 10 || !Array.isArray(value.errors) || value.errors.length > 10 || !value.errors.every(isLlmError)) return false;
+  if (!isRecord(value) || !hasOnlyKeys(value, ['schema', 'status', 'output', 'failedAttempts', 'iterations', 'errors']) || value.schema !== RESPONSE_SCHEMA || !isResponseStatus(value.status) || !Number.isInteger(value.failedAttempts) || (value.failedAttempts as number) < 0 || (value.failedAttempts as number) > 10 || !Number.isInteger(value.iterations) || (value.iterations as number) < 0 || (value.iterations as number) > 10 || !Array.isArray(value.errors) || value.errors.length > 10 || !value.errors.every(isLlmError)) return false;
   if (value.output === null) return true;
-  if (!isRecord(value.output) || typeof value.output.$type !== 'string' || !('schema' in value.output) || !('value' in value.output)) return false;
+  if (!isRecord(value.output) || !hasOnlyKeys(value.output, ['$type', 'schema', 'value']) || typeof value.output.$type !== 'string' || !('schema' in value.output) || !('value' in value.output)) return false;
   if (value.output.$type === 'string') return (value.output.schema === null || isValidSchemaUri(value.output.schema)) && typeof value.output.value === 'string' && value.output.value.length > 0;
   if (!['object', 'array', 'number', 'integer', 'boolean', 'null'].includes(value.output.$type)) return false;
   return isValidStructuredSchema(value.output.schema) && matchesOutputType(value.output.$type, value.output.value);
@@ -101,11 +101,19 @@ function isLlmResponse(value: unknown): value is LlmResponse {
 
 function isValidStructuredSchema(value: unknown): boolean {
   if (typeof value === 'string') return isValidSchemaUri(value);
-  return isRecord(value) && typeof value.name === 'string' && value.name.length > 0 && (value.path === undefined || typeof value.path === 'string');
+  return isRecord(value) && hasOnlyKeys(value, ['name', 'path']) && typeof value.name === 'string' && value.name.length > 0 && (value.path === undefined || isValidSchemaPath(value.path));
 }
 
 function isValidSchemaUri(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/.test(value);
+}
+
+function isValidSchemaPath(value: unknown): value is string {
+  return typeof value === 'string'
+    && value.length > 0
+    && !value.startsWith('/')
+    && !/(^|\/)\.\.(\/|$)/.test(value)
+    && !/(^|\/)\.env(?:\..*)?(\/|$)/.test(value);
 }
 
 function matchesOutputType(type: string, value: unknown): boolean {
@@ -117,12 +125,17 @@ function matchesOutputType(type: string, value: unknown): boolean {
   return value === null;
 }
 
+function hasOnlyKeys(value: Readonly<Record<string, unknown>>, allowed: readonly string[]): boolean {
+  return Object.keys(value).every((key) => allowed.includes(key));
+}
+
 function isResponseStatus(value: unknown): value is LlmResponse['status'] {
   return value === 'success' || value === 'input_invalid' || value === 'configuration_error' || value === 'provider_error' || value === 'output_invalid' || value === 'attempts_exhausted';
 }
 
 function isLlmError(value: unknown): boolean {
   return isRecord(value)
+    && hasOnlyKeys(value, ['code', 'message', 'phase'])
     && ['REQUEST_INVALID', 'TASK_SCHEMA_VALIDATION_FAILED', 'SOURCE_RESOLUTION_FAILED', 'CONFIGURATION_INVALID', 'PROVIDER_REQUEST_FAILED', 'OUTPUT_JSON_INVALID', 'OUTPUT_SCHEMA_VALIDATION_FAILED', 'ATTEMPTS_EXHAUSTED', 'OUTPUT_INVALID'].includes(value.code as string)
     && typeof value.message === 'string' && value.message.length > 0 && value.message.length <= 500
     && ['request', 'configuration', 'source-resolution', 'provider', 'output-parsing', 'output-validation', 'retry'].includes(value.phase as string);
