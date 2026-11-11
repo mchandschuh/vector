@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.js.map
+*.d.ts
+!.vscode/*.d.ts
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Temporary
+tmp/
+temp/
+*.tmp
+.vector-instance/
+
+# Phase iteration session logs
+scripts/.phase3-logs/
+scripts/.phase4-logs/
+automation/.step-logs/
+automation/.orchestrator-logs/
+automation/.pipeline-logs/
+
+.cline-iterations/
