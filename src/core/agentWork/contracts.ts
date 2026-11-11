@@ -45,6 +45,25 @@ export interface AgentWorkBounds {
   readonly maxToolCount: number;
 }
 
+export type AgentWorkReferenceFileEncoding = 'utf8' | 'base64';
+
+/** A reviewed, module-relative file descriptor admitted for one structured completion. */
+export interface AgentWorkReferenceFileDeclaration {
+  readonly name: string;
+  readonly path: string;
+  readonly type: string;
+  readonly purpose: string;
+  readonly encoding?: AgentWorkReferenceFileEncoding;
+}
+
+/** Serializable structured-completion inputs; the approved filesystem root is runtime-only. */
+export interface AgentWorkCompletionDeclaration {
+  readonly taskSchema?: Readonly<Record<string, unknown>>;
+  readonly referenceFiles: readonly AgentWorkReferenceFileDeclaration[];
+  readonly maxFileBytes: number;
+  readonly maxTotalFileBytes: number;
+}
+
 export interface AgentWorkspaceRequirement {
   readonly mode: 'none' | 'read-only-repository' | 'isolated-writable-worktree';
   readonly networkPolicy: 'none' | 'allowlisted';
@@ -84,6 +103,7 @@ export interface AgentWorkDefinitionConfig {
   readonly freshness: AgentWorkFreshnessPolicy;
   readonly scheduling: { readonly priorityClass: 'background' | 'normal' | 'expedite' };
   readonly output: AgentWorkOutputContract;
+  readonly completion?: AgentWorkCompletionDeclaration;
   readonly questionRoute?: AgentWorkQuestionRoute;
   readonly loopControl?: { readonly requireMaterialDiscoveryChangeForSelfReevaluation: true };
 }
@@ -172,6 +192,7 @@ export interface AgentWorkDefinitionDescriptor {
   readonly freshness: AgentWorkFreshnessPolicy;
   readonly scheduling: AgentWorkDefinitionConfig['scheduling'];
   readonly output: AgentWorkOutputContract;
+  readonly completion?: AgentWorkCompletionDeclaration;
   readonly validation?: { readonly componentId: string };
   readonly materialization?: { readonly componentId: string };
   readonly questionRoute?: AgentWorkQuestionRoute;

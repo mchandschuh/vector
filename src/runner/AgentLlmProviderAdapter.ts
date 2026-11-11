@@ -1,4 +1,4 @@
-import { REQUEST_SCHEMA, RESPONSE_SCHEMA, type ILlmProvider, type LlmRequest, type LlmResponse } from 'llm';
+import { REQUEST_SCHEMA, RESPONSE_SCHEMA, type CompletionOptions, type ILlmProvider, type LlmRequest, type LlmResponse } from 'llm';
 import type { QualifiedRecordVersionRef } from '../core/relationships/references.js';
 import type { AgentSessionRawCompletion } from '../core/agentWork/finalOutput.js';
 
@@ -13,6 +13,7 @@ export interface AgentLlmCompletionRequest {
   readonly target: QualifiedRecordVersionRef;
   readonly inputDigest: `sha256:${string}`;
   readonly outputSchemaDigest?: `sha256:${string}`;
+  readonly configurationRoot?: string;
   readonly llm: LlmRequest;
 }
 
@@ -38,7 +39,8 @@ export class AgentLlmProviderAdapter {
     validateRequest(request);
     let response: unknown;
     try {
-      response = await this.provider.complete(request.llm);
+      const options: CompletionOptions | undefined = request.configurationRoot ? { configurationRoot: request.configurationRoot } : undefined;
+      response = options ? await this.provider.complete(request.llm, options) : await this.provider.complete(request.llm);
     } catch {
       return failed(request.sessionId, 'provider-error');
     }

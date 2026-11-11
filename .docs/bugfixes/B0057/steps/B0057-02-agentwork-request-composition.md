@@ -1,5 +1,5 @@
 ---
-status: planned
+status: proven
 ---
 
 # B0057-02 — Compose schemas, prompts, and trusted files for ILlmProvider
@@ -144,10 +144,11 @@ never record the password, raw prompt, or raw provider output.
 
 ### Status
 
-`planned` — no implementation was performed. The prior Act attempt was blocked by an incorrect
-repository-local Git skill reference in the B0057 iterator prompt; the authoritative Git skill is
-the existing global file `/home/michael/.cline/skills/git/SKILL.md`. The ordered predecessor
-currently declares `status: proven`, so the dependency gate is satisfied.
+`proven` — the bounded request-composition implementation is complete, focused deterministic
+tests pass, the affected unit suite passes, and typecheck/lint/build/diff validation pass. The
+selected step passed its authority and dependency gates; B0057-01 is `proven`, the authoritative
+Git skill is `/home/michael/.cline/skills/git/SKILL.md`, and the selected step was transitioned
+from `planned` to `active` before source changes.
 
 ### Prior blocker and resolution
 
@@ -155,8 +156,8 @@ currently declares `status: proven`, so the dependency gate is satisfied.
   in a repository-local Git-skill location. It now references the existing
   authoritative skill at `/home/michael/.cline/skills/git/SKILL.md`, without copying or modifying
   the external skill file.
-- **Impact:** The required-reading gate is repaired, but B0057-02 still has no implementation or
-  completion evidence and must start a fresh preflight from `status: planned`.
+- The required-reading gate was repaired before this implementation run; no preparation commit
+  was repeated.
 
 ### Prior dependency finding
 
@@ -172,8 +173,8 @@ same status. This run did not modify the predecessor or any sibling step.
   and the worktree was clean before this scoped status update.
 - Required-document check: `test -f /home/michael/.cline/skills/git/SKILL.md` passed; this is the
   authoritative Git skill path supplied by the operator.
-- Selected-step preflight: frontmatter is present with scalar `status: planned`; the prior
-  status-only `blocked` result was repaired after its preparation reference was corrected.
+- Selected-step preflight: frontmatter was present with scalar `status: planned`; it was changed
+  to `active` before source edits and is now `proven` after final validation.
 - Dependency check: B0057-01 frontmatter currently reads `status: proven`; no sibling file was
   modified.
 - Staged and unstaged diffs were inspected before editing. No source implementation, provider
@@ -182,13 +183,53 @@ same status. This run did not modify the predecessor or any sibling step.
   those checks during its next implementation run.
 - The selected-step diff passed `git diff --check`; tracked conflict-marker inspection found no
   markers.
+- Act preflight again passed on the clean `master` worktree before implementation. The selected
+  step was the only step changed; `.docs/current-task/*`, the iterator prompt/logs, sibling steps,
+  and unrelated files were not read or modified.
+- `npm run typecheck`: passed after the final implementation edit.
+- `npm run lint -- --no-fix`: passed after the final implementation edit.
+- Focused first run exposed an existing adapter-call expectation mismatch after adding optional
+  public `CompletionOptions`; the adapter was corrected to preserve the original one-argument
+  call when no configuration root is supplied.
+- Final focused request/admission/context/provider suite:
+  `npx vitest run tests/unit/agentWork/AgentWorkRequestComposition.test.ts
+  tests/unit/agentWork/AgentWorkDefinitionAdmission.test.ts
+  tests/unit/agentWork/AgentWorkContextPlanner.test.ts
+  tests/unit/runner/AgentLlmProviderAdapter.test.ts --reporter=dot` — passed 4 files and 20 tests.
+- Expanded affected AgentWork/runner/manifest suite:
+  `npx vitest run tests/unit/agentWork tests/unit/runner/AgentLlmProviderAdapter.test.ts
+  tests/unit/workflow/WorkflowAttemptManifestService.test.ts --reporter=dot` — passed 9 files and
+  38 tests.
+- `npm run build -- --pretty false`: passed.
+- Final `git diff --check` and tracked conflict-marker inspection: passed.
+- Broad unit suite:
+  `npx vitest run tests/unit --exclude 'tests/unit/**/*.integration.test.ts' --reporter=dot` —
+  passed 344 files and 1,677 tests.
 
-### Next action
+### Implementation evidence
+
+- Added optional bounded structured-completion declarations to AgentWork contribution and
+  descriptor contracts. Admission validates task-schema compilation, file bounds, MIME/path
+  metadata, duplicate declarations, and deep-freezes admitted metadata.
+- Added `AgentWorkProviderRequestComposer`, which invokes the admitted system-prompt/task
+  components, validates task data against the admitted task schema, serializes the AgentWork
+  output schema, resolves ordered files under an injected approved root, and emits only safe
+  provenance/digests alongside the transient public `LlmRequest`.
+- Added Vector-owned file-boundary checks for traversal, absolute paths, forbidden names,
+  symlinks, root escape, non-regular files, MIME/image signatures, and size limits.
+- Extended the existing provider adapter to pass an optional public `CompletionOptions` root
+  while preserving the old one-argument provider call when no root is present.
+- Added deterministic unit coverage for success, ordered schemas/files, identity changes,
+  legacy-definition compatibility boundary, traversal/symlink/size rejection, and admission
+  rejection.
+
+### Commit and completion
 
 - **Owner:** B0057-02 implementation operator.
-- **Action:** rerun the full B0057-02 preflight using the corrected global Git skill reference.
-  If the gate passes, change this step from `planned` to `active` before implementing only the
-  bounded request-composition scope. Do not process sibling steps.
+- **Action:** stage only the explicit implementation, test, and selected-step paths; inspect the
+  staged diff and checks; create the exact commit `B0057-C03: Compose bounded AgentWork requests
+  for ILlmProvider`; then verify the commit hash, committed paths, final worktree, and this
+  selected-step status.
 
 Provider-backed evidence is not required unless explicitly authorized by the step's operator, and
 must not be implied by injected-provider tests.
