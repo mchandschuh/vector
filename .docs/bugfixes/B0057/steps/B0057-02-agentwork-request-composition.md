@@ -144,29 +144,41 @@ never record the password, raw prompt, or raw provider output.
 
 ### Status
 
-The prior Act attempt was blocked before implementation because the preparation record lacked
-YAML frontmatter and an authoritative `status` value. That status-only failure is repaired in
-this preparation commit. The ordered predecessor `B0057-01-provider-boundary-and-dependency.md`
-remains `implemented-unproven`; the B0057 README does not declare an explicit dependency
-override for this step.
+`planned` — no implementation was performed. The prior Act attempt was blocked by contradictory
+lifecycle state in the ordered predecessor; that status contradiction is now resolved by restoring
+the predecessor's frontmatter to `implemented-unproven`, matching its completion record and
+remaining runtime-factory proof gap.
 
-### Blocker and next action
+### Prior blocker and resolution
 
-- **Historical blocker:** the selected step's authoritative lifecycle status was missing.
+- **Resolved blocker:** `/home/michael/src/personal/vector/.docs/bugfixes/B0057/steps/B0057-01-provider-boundary-and-dependency.md`
+  no longer claims `status: completed`; its frontmatter now agrees with the completion record's
+  `implemented-unproven` disposition. Commit `75c09518130ad0bc4c0f6cfa7f5f1ec12fce13e5` is
+  retained as the historical source of the contradiction.
+
+### Next action
+
 - **Owner:** B0057 task/preparation owner.
-- **Next action:** rerun the full preflight and process B0057-02 from `status: planned`. Do not
-  claim B0057-02 implementation or completion from the prior blocked attempt.
+- **Action:** rerun the full preflight for this selected step, then implement only the bounded
+  B0057-02 request-composition scope if its dependency checks pass. Do not claim B0057-02
+  implementation or completion from the prior blocked attempt.
 
 ### Validation
 
-- `git rev-parse --show-toplevel`, branch/status, and staged/unstaged diff inspection passed;
-  repository root is `/home/michael/src/personal/vector`, branch is `master`, and the worktree
-  was clean before this status-only update.
-- Required B0057 documents, predecessor, runner sources, AgentWork/workflow sources, and public
-  LLM package sources were present and inspected.
+- The earlier blocked Act run recorded `git rev-parse --show-toplevel`, branch/status, staged/
+  unstaged diff inspection, and branch inspection; repository root was
+  `/home/michael/src/personal/vector` on `master`.
+- The selected step, B0057 README, B0057 iterator prompt, B0057-01 predecessor, runner sources,
+  AgentWork/workflow sources, and public LLM package sources were present and inspected.
+- The predecessor contradiction was confirmed by reading its frontmatter/completion record and
+  `git log`; the status-only commit is `75c09518130ad0bc4c0f6cfa7f5f1ec12fce13e5`.
+- The predecessor frontmatter was restored to `implemented-unproven`, and this step was reset to
+  `planned` so its next iterator run starts from the reconciled lifecycle state.
+- This corrective update passed frontmatter/lifecycle validation, `git diff --check`, and tracked
+  conflict-marker inspection.
 - No source implementation, provider call, PostgreSQL operation, Docker operation, focused test,
-  typecheck, or build was run because the authority gate blocked implementation.
-- The prior status-only repair was intentionally left uncommitted pending this preparation commit.
+  typecheck, or build was run because this corrective change only reconciles lifecycle metadata;
+  the next B0057-02 implementation run owns those checks.
 
 Provider-backed evidence is not required unless explicitly authorized by the step's operator, and
 must not be implied by injected-provider tests.
