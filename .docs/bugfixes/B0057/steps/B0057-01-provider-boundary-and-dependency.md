@@ -1,5 +1,5 @@
 ---
-status: implemented-unproven
+status: proven
 ---
 
 # B0057-01 — Add the ILlmProvider boundary and portable dependency
@@ -14,6 +14,7 @@ portable dependency/build strategy for the LLM package without changing any doma
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0057/README.md`
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0057/.cline-iterate/prompt.md`
 - `/home/michael/src/personal/vector/src/runner/AgentWorkerRuntimeFactory.ts`
+- `/home/michael/src/personal/vector/src/runner/AgentWorkerExecutionMode.ts`
 - `/home/michael/src/personal/vector/src/runner/ClineAdapter.ts`
 - `/home/michael/src/personal/vector/src/runner/AgentWorkerProcess.ts`
 - `/home/michael/src/personal/vector/src/core/workflow/contracts.ts`
@@ -37,6 +38,10 @@ portable dependency/build strategy for the LLM package without changing any doma
 
 ## Implement
 
+- Integrate `AgentWorkerExecutionMode` into `AgentWorkerRuntimeFactory`; the existing Cline path
+  must be selected only through explicit `cline-compatibility` mode, while
+  `structured-completion` must fail closed until the later request/lifecycle steps provide its
+  runtime implementation.
 - Add the provider adapter/factory under `src/runner/` or the narrowest generic runtime
   location established by the existing architecture.
 - Add or update TypeScript contracts for injected `ILlmProvider`, normalized request identity,
@@ -66,18 +71,18 @@ portable dependency/build strategy for the LLM package without changing any doma
 
 ## Commit
 
-`B0057-C02-followup: Harden ILlmProvider response validation`
+`B0057-C02-followup: Integrate worker-factory execution modes`
 
 ## Completion record
 
 ### Status
 
-The selected provider boundary and scoped response-envelope hardening are implemented;
-focused validation passes. The full repository suite remains non-green only in PostgreSQL
-integration tests that were run without the required bespoke disposable-container process.
-The actual worker-factory compatibility-mode selection remains unintegrated, so this step is
-implemented-unproven. Live provider execution and AgentWork lifecycle/materialization remain
-later-step scope.
+The provider boundary, response-envelope hardening, and explicit runtime-factory execution-mode
+selection are implemented and freshly validated for this step. `cline-compatibility` constructs
+the existing Cline worker path; `structured-completion` fails closed with
+`AGENT_WORKER_STRUCTURED_COMPLETION_RUNTIME_UNAVAILABLE` until B0057-02/03 provide that path.
+The step is `proven` for its bounded provider/dependency/runtime-factory scope. Live provider
+execution and AgentWork lifecycle/materialization remain later-step scope.
 
 ### Blocker history
 
@@ -101,12 +106,14 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - **Resolved authority:** The original implementation remains in
   `91879c52bc396f83d8ca7553f485036f12e0c5b1`; the scoped hardening is recorded under the
   distinct follow-up subject `B0057-C02-followup: Harden ILlmProvider response validation`.
-- **Remaining proof gap:** The standalone `AgentWorkerExecutionMode` helper and its focused
-  selector tests are now committed as a contract batch, but the helper is not yet integrated
-  into `AgentWorkerRuntimeFactory`.
-- **Next action:** Resolve the explicit compatibility-mode construction path, then re-run the
-  step's focused evidence and update this status. Do not treat the ambient PostgreSQL result as
-  fresh integration evidence; use the bespoke container process when a later step requires it.
+- **Resolved runtime gap:** `AgentWorkerExecutionMode` is integrated into
+  `AgentWorkerRuntimeFactory`; compatibility mode selects the existing Cline worker path and
+  structured mode fails closed without silently falling back.
+- **Resolved authority issue:** The prior duplicate-subject blocker is resolved by assigning this
+  correction the unique subject `B0057-C02-followup: Integrate worker-factory execution modes`.
+- **Next action:** Preserve this step's evidence and continue to B0057-02 only after this scoped
+  commit is verified. Later steps own structured request composition, lifecycle/materialization,
+  and recovery evidence.
 
 ### Evidence
 
@@ -125,11 +132,11 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
   follow-up changes before commit.
 
 ### Owner and next action
-
-- **Owner:** B0057-01 implementation/operator.
-- **Next action:** Resolve the compatibility-mode construction path before continuing to
-  B0057-02. Reserve fresh disposable PostgreSQL validation for the steps that require
-  persistence/integration evidence.
+- **Owner:** B0057-01 implementation operator.
+- **Disposition:** The authority and duplicate-subject blockers are resolved; the bounded
+  runtime-factory correction is implemented and validated below.
+- **Next action:** Continue to B0057-02. Reserve fresh disposable PostgreSQL validation for the
+  steps that require persistence/integration evidence.
 
 ### Implementation
 
@@ -141,8 +148,11 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - Added the exact public Git dependency
   `git+https://github.com/mchandschuh/llm.git#15f0aad68a138c135fada108a3455694181917f0`.
 - Added `src/runner/AgentWorkerExecutionMode.ts` and focused selector tests defining the
-  explicit `cline-compatibility` and `structured-completion` branches. Runtime-factory wiring
-  remains a later integration correction.
+  explicit `cline-compatibility` and `structured-completion` branches.
+- Integrated the selector into `AgentWorkerRuntimeFactory`; compatibility mode is the explicit
+  default, unknown modes fail closed, and structured completion does not silently fall back to
+  Cline before its later request/lifecycle implementation exists.
+- Added factory-level regression tests proving the selected creator is the only creator invoked.
 - Hardened response-envelope validation so malformed, wrong-schema, and invalid-output provider
   responses fail closed without leaking provider details.
 - Existing Cline/tool execution remains unchanged as the compatibility path.
@@ -164,7 +174,8 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - `npx vitest run tests/unit modules/habits/tests/unit --exclude "modules/sdlc/**" --reporter=dot`:
   passed 192 files and 923 tests after final edits.
 - `npx vitest run tests/unit/runner/AgentWorkerExecutionMode.test.ts --reporter=dot`: passed 2
-  tests.
+  tests before the runtime-factory correction; the final focused runner command below passed 13
+  tests across 3 files.
 - `npm run lint`: passed.
 - `docker build -f docker/vector/Dockerfile -t vector-runtime:b0057-c02-review .`: passed;
   the image imported the public `llm` API in a fresh container.
@@ -174,6 +185,18 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
   `SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string`; no focused B0057
   runner test failed. This run was not fresh-container evidence.
 - Final `git diff --check` and tracked conflict-marker inspection: passed.
+- Final focused runner suite (`npx vitest run tests/unit/runner/AgentWorkerExecutionMode.test.ts
+  tests/unit/runner/AgentLlmProviderAdapter.test.ts tests/unit/runner/AgentWorkerProcess.test.ts
+  --reporter=dot`): passed 3 files and 13 tests.
+- Final `npm run typecheck`: passed.
+- Final `npm run build -- --pretty false`: passed.
+- Final `npm run lint`: passed.
+- Final `npm ls llm --depth=0` and public `llm` import probe for `complete`, `REQUEST_SCHEMA`, and
+  `RESPONSE_SCHEMA`: passed.
+- Final Docker image build: `docker build -f docker/vector/Dockerfile -t
+  vector-runtime:b0057-c02-runtime-modes .` passed; the image compiled the worker, resolved the
+  exact lockfile dependency through `npm ci`, and exported successfully with image digest
+  `sha256:70f174ab1816f0a1faa6dc9fc92c95a124f7db48fbb13c3d1ab96784cbf4333b`.
 
 ### Limitations and non-claims
 
@@ -181,17 +204,21 @@ The adapter is a standalone provider boundary in this step. B0057-02 will compos
 prompts, schemas, and trusted files; B0057-03 will connect normalized results to the lease and
 materialization lifecycle. No live provider call, AgentWork materialization, lease recovery, or
 provider-backed operational evidence is claimed here. The full suite remains non-green because
-its PostgreSQL integration tests were run without the required bespoke fixture; B0057-04 must
-The standalone `AgentWorkerExecutionMode` helper is committed as a contract-only batch but
-remains unintegrated with `AgentWorkerRuntimeFactory`; runtime wiring and fresh worker evidence
-remain unproven. The B0056 dossier remains separate and blocked.
+its PostgreSQL integration tests were run without the required bespoke fixture; B0057-04 owns
+the later fresh integration/recovery gate. The standalone `AgentWorkerExecutionMode` helper is
+now integrated with
+`AgentWorkerRuntimeFactory`; compatibility construction is explicit and structured-completion
+selection fails closed until later B0057 steps implement it. Fresh worker, live provider,
+AgentWork materialization, and recovery evidence remain unproven. The B0056 dossier remains
+separate and blocked.
 
 ### Commit
 
-`B0057-C02-followup: Harden ILlmProvider response validation`
+`B0057-C02-followup: Integrate worker-factory execution modes`
 
 The original implementation was introduced by commit `91879c52bc396f83d8ca7553f485036f12e0c5b1`.
-This follow-up records strict response-envelope validation and deterministic malformed-response
-regression tests under a distinct subject. The status remains `implemented-unproven` because the
-compatibility-mode construction path is not integrated in this follow-up; the unrelated ambient
-PostgreSQL integration failure is retained as a later fresh-fixture limitation.
+This follow-up owns the runtime-factory execution-mode integration and its focused regression
+tests. The earlier response-envelope hardening remains in
+`e50c3ab0ae77cc38f7a77b1de8c5d9497ed46e8b`; it is not duplicated here. The unrelated ambient
+PostgreSQL integration failure is retained as a later fresh-fixture limitation. The bounded
+B0057-01 scope is proven; no completion claim is made for B0057-02 through B0057-04.

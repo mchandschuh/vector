@@ -1,5 +1,5 @@
 # B0057 — Use `ILlmProvider` for Vector AgentWork execution
-## STATUS: DESIGNED
+## STATUS: IN_PROGRESS
 
 ## Objective
 
@@ -189,4 +189,7 @@ recorded. No habits scoring completion may be claimed by B0057.
 
 ## Current status
 
-B0057 is designed only. No runtime implementation or provider-backed evidence is claimed.
+B0057 is in progress. B0057-01 has a committed provider adapter, portable dependency, closed
+response validation, and explicit runtime-factory compatibility-mode selection. B0057-02 through
+B0057-04 remain planned and own request composition, lifecycle/materialization, and fresh worker/
+recovery evidence. No live provider execution or completed AgentWork materialization is claimed.
