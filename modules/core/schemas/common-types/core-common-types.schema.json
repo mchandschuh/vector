@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vdb://schemas/core/common-types/1",
+  "title": "Vector core common types v1",
+  "description": "Trusted reusable typed schema definitions for module-owned record and relationship definitions.",
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeInstant": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "qualifiedLogicalRef": {
+      "type": "object",
+      "required": [
+        "namespace",
+        "logicalId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Namespace containing the referenced logical record."
+        },
+        "logicalId": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Stable logical identity retained across record versions."
+        },
+        "expectedLogicalType": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional type assertion checked when resolving this reference."
+        }
+      }
+    },
+    "qualifiedVersionRef": {
+      "type": "object",
+      "required": [
+        "namespace",
+        "logicalId",
+        "recordId",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Namespace containing the referenced logical record."
+        },
+        "logicalId": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Stable logical identity retained across record versions."
+        },
+        "recordId": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Exact immutable Vector record-version identifier."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Positive immutable version number paired with the exact recordId."
+        },
+        "expectedLogicalType": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional type assertion checked when resolving this reference."
+        }
+      }
+    },
+    "externalSystemRef": {
+      "type": "object",
+      "required": [
+        "system",
+        "externalId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Authoritative external system that owns the external identity."
+        },
+        "externalId": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Identifier assigned by the authoritative external system."
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Canonical URI that identifies the repository independent of mirrors."
+        },
+        "objectKind": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "External system object kind such as issue, run, commit, or release."
+        }
+      }
+    },
+    "contentDigest": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": [
+            "sha1",
+            "sha256",
+            "sha384",
+            "sha512",
+            "blake3",
+            "other"
+          ],
+          "description": "Cryptographic digest algorithm used to calculate the value."
+        },
+        "value": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Digest value encoded according to the declared algorithm."
+        },
+        "algorithmName": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Explicit name for a non-standard digest algorithm."
+        }
+      },
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "other",
+            "description": "Cryptographic digest algorithm used to calculate the value."
+          }
+        },
+        "required": [
+          "algorithm"
+        ]
+      },
+      "then": {
+        "required": [
+          "algorithmName"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "algorithmName"
+          ]
+        }
+      }
+    },
+    "actorRef": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "human",
+            "team",
+            "service",
+            "agent",
+            "system"
+          ],
+          "description": "Domain-specific subtype that refines this record or actor."
+        },
+        "id": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Stable identifier scoped to the containing record or common type."
+        },
+        "displayName": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional human-readable actor name."
+        },
+        "external": {
+          "$ref": "#/$defs/externalSystemRef",
+          "description": "Optional authoritative external identity for this actor."
+        }
+      }
+    },
+    "timeInterval": {
+      "type": "object",
+      "required": [
+        "startedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "startedAt": {
+          "$ref": "#/$defs/timeInstant",
+          "description": "UTC instant at which the represented activity began."
+        },
+        "completedAt": {
+          "$ref": "#/$defs/timeInstant",
+          "description": "UTC instant at which the represented activity completed."
+        }
+      }
+    },
+    "repositoryRevision": {
+      "type": "object",
+      "required": [
+        "repository",
+        "objectFormat",
+        "oid",
+        "dirtyState"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/qualifiedLogicalRef",
+          "description": "Namespace-qualified repository identity."
+        },
+        "objectFormat": {
+          "type": "string",
+          "enum": [
+            "sha1",
+            "sha256",
+            "other"
+          ],
+          "description": "Git object identifier algorithm used by this repository revision."
+        },
+        "oid": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Immutable object identifier for the repository revision."
+        },
+        "treeOid": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional immutable Git tree identifier associated with the revision."
+        },
+        "dirtyState": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "dirty",
+            "unknown"
+          ],
+          "description": "Whether the captured working tree was clean, dirty, or unknown."
+        },
+        "dirtyDigest": {
+          "$ref": "#/$defs/contentDigest",
+          "description": "Digest of uncommitted working-tree state when it was dirty."
+        }
+      },
+      "if": {
+        "properties": {
+          "dirtyState": {
+            "const": "dirty",
+            "description": "Whether the captured working tree was clean, dirty, or unknown."
+          }
+        },
+        "required": [
+          "dirtyState"
+        ]
+      },
+      "then": {
+        "required": [
+          "dirtyDigest"
+        ]
+      }
+    },
+    "artifactLocator": {
+      "type": "object",
+      "required": [
+        "kind",
+        "uri"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "file",
+            "symbol",
+            "module",
+            "service",
+            "api",
+            "generated-artifact",
+            "configuration",
+            "other"
+          ],
+          "description": "Domain-specific subtype that refines this record or actor."
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "Canonical URI locating the artifact."
+        },
+        "path": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional repository-relative artifact path."
+        },
+        "symbol": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional language-level symbol identifier."
+        },
+        "language": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Optional implementation language or format."
+        },
+        "range": {
+          "type": "object",
+          "required": [
+            "startLine",
+            "startColumn",
+            "endLine",
+            "endColumn"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "startLine": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zero-based start line for the source range."
+            },
+            "startColumn": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zero-based start column for the source range."
+            },
+            "endLine": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zero-based end line for the source range."
+            },
+            "endColumn": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zero-based end column for the source range."
+            }
+          },
+          "description": "Optional source range occupied by the artifact."
+        },
+        "digest": {
+          "$ref": "#/$defs/contentDigest",
+          "description": "Cryptographic digest identifying immutable artifact content."
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  }
+}

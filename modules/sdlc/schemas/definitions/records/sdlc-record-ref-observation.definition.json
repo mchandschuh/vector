@@ -1,0 +1,135 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_ref_observation",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Ref Observation schema",
+  "summary": "Versioned schema definition for SDLC ref-observation records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC ref-observation logical type.",
+  "payload": {
+    "targetLogicalType": "ref-observation",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty title for this immutable SDLC record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and deterministic output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable record content with no hidden runtime meaning."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty stable text supplied by the authoritative source."
+          },
+          "description": "Optional classification labels retained as user-visible record metadata."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned to this immutable record version."
+            }
+          },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Closed typed SDLC payload contract for this logical record type.",
+          "required": [
+            "repository",
+            "refKind",
+            "refName",
+            "targetOid",
+            "observedAt",
+            "source",
+            "movement",
+            "completeness"
+          ],
+          "properties": {
+            "repository": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/externalSystemRef",
+              "description": "Authoritative external-system identity retained for provenance and recovery."
+            },
+            "refKind": {
+              "type": "string",
+              "enum": [
+                "branch",
+                "tag",
+                "remote",
+                "pull-request",
+                "other"
+              ],
+              "description": "Observed reference namespace or kind; references remain mutable observations only."
+            },
+            "refName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Observed reference name, retained as provenance rather than immutable identity."
+            },
+            "targetOid": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immutable object identifier resolved from the observed reference at observation time."
+            },
+            "observedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC timestamp recorded as an immutable observed or declared fact."
+            },
+            "source": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+              "description": "Attributed human, service, or agent identity responsible for this action."
+            },
+            "movement": {
+              "type": "string",
+              "enum": [
+                "initial",
+                "advanced",
+                "rewound",
+                "unchanged",
+                "unknown"
+              ],
+              "description": "Observed movement classification relative to the prior retained observation."
+            },
+            "completeness": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "partial",
+                "unavailable"
+              ],
+              "description": "Completeness of local or remote reference resolution material at observation time."
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 3
+  }
+}

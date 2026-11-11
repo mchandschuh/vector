@@ -1,0 +1,330 @@
+{
+  "phase": "09",
+  "version": "1.0.0",
+  "status": "static-reuse-map",
+  "policyVersion": "phase09-policy-decisions@1.0.0",
+  "authoritativeDecisionRegistry": ".docs/workflows/sdlc/phases/09/decision-adoption.json",
+  "runtimeClaim": "not-implemented-by-P9-02",
+  "ownershipModes": [
+    "reused",
+    "compatible-extension",
+    "new-contract",
+    "deferred"
+  ],
+  "entries": [
+    {
+      "id": "human-product-idea-source",
+      "concept": "Human product idea and source provenance",
+      "mode": "reused",
+      "representation": "Selected existing P8 bounded raw-command/source provenance; exact human source/idempotency remains separate from normalized successor interpretations.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/08/steps/P8-02-bounded-command-provenance-and-intake.md",
+      "runtimeOwner": "module:sdlc intake through generic record/mutation fa\u00e7ades",
+      "phase9Owner": "P9-03",
+      "relationshipOwnership": "Phase 02 relationship governance; P9-03 must retain exact source provenance before adding product-intention links.",
+      "readinessOwnership": "No product readiness from raw prose; P9-22 owns product-level evaluation.",
+      "decisionIds": [
+        "P9-D02"
+      ]
+    },
+    {
+      "id": "product-boundary",
+      "concept": "Product and v1 boundary",
+      "mode": "compatible-extension",
+      "representation": "Reuse existing feature with an optional closed productBoundary schema extension for intended users, desired outcome, v1 inclusions/exclusions, authority, and unbound/bound repository disposition. Existing feature identity, relationship endpoints, and untilInvalidated carry policy remain unchanged.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/decisions.md",
+      "runtimeOwner": "module:sdlc; representation choice owned by P9-04",
+      "phase9Owner": "P9-04",
+      "relationshipOwnership": "P9-08 must reconcile installed endpoint allowlists and temporal carry policy before persistence.",
+      "readinessOwnership": "P9-22 owns product-boundary readiness; Workflow readiness is not implied.",
+      "decisionIds": [
+        "P9-D01"
+      ]
+    },
+    {
+      "id": "product-application-vocabulary",
+      "concept": "Product-realization application and data vocabulary",
+      "mode": "new-contract",
+      "representation": "First-class application, bounded-context, application-interface, event-contract, data-domain, and data-store records with explicit monolith/distributed-system identity; release and deployment remain separate delivery/placement records.",
+      "authoritativeContract": ".docs/bugfixes/B0025/steps/B0025-01-vocabulary-contract.md",
+      "runtimeOwner": "module:sdlc through generic records, relationship governance, and versioned mutation services",
+      "phase9Owner": "B0025-C2 through B0025-C15; P9-63 owns product-realization representation and later rows consume the vocabulary",
+      "relationshipOwnership": "Relationship endpoint, cardinality, and carry-policy compatibility remain explicitly governed before persistence; no module-private DDL or silent feature reclassification is permitted.",
+      "readinessOwnership": "P9-63 through P9-66 own product-realization and design-strategy readiness; Workflow/P6/P7 readiness remains downstream and distinct.",
+      "decisionIds": [
+        "P9-D21"
+      ]
+    },
+    {
+      "id": "planning-issue-assumption",
+      "concept": "Versioned low-risk default as attributed planning assumption",
+      "mode": "new-contract",
+      "representation": "One first-class planning-issue logical family introduced by P9-07 with an assumption-only v1 payload; P9-18 evolves the same family rather than creating a competing assumption representation.",
+      "authoritativeContract": ".docs/bugfixes/B0010/README.md",
+      "runtimeOwner": "module:sdlc through generic RecordService, MutationPlanService, and existing immutable successor/CAS/idempotency fa\u00e7ades",
+      "phase9Owner": "P9-07; P9-18 evolves the family; P9-08 owns feature-to-planning-issue endpoint/carry-policy reconciliation",
+      "relationshipOwnership": "P9-08 owns the feature --contains--> planning-issue endpoint and carry-policy change; existing evidentiary contradicts remains unrepurposed.",
+      "readinessOwnership": "P9-07 records targeted affected refs/gates only; P9-22 and downstream consumers own readiness/reconciliation, with no parallel invalidation engine.",
+      "decisionIds": [
+        "P9-D08"
+      ]
+    },
+    {
+      "id": "interaction-preference",
+      "concept": "Interaction preference",
+      "mode": "compatible-extension",
+      "representation": "Presentation-only versioned record or compatible extension; it has no semantic readiness dependency and is distinct from P8 agent profiles.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/domain-model.md",
+      "runtimeOwner": "module:sdlc through generic versioned records",
+      "phase9Owner": "P9-10",
+      "relationshipOwnership": "Phase 02 relationship governance; no semantic dependency edge is permitted from presentation preference alone.",
+      "readinessOwnership": "No semantic readiness provider; interaction lifecycle is P9-10-owned.",
+      "decisionIds": []
+    },
+    {
+      "id": "requirement",
+      "concept": "Requirement and immutable successor",
+      "mode": "reused",
+      "representation": "Existing requirement record/schema and generic immutable version/successor mechanics.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/02/schemas/README.md",
+      "runtimeOwner": "module:sdlc requirement semantics; core RecordService/versioning",
+      "phase9Owner": "P9-16/P9-17",
+      "relationshipOwnership": "Phase 02 exact endpoint assertions and successor provenance.",
+      "readinessOwnership": "P9-22 product requirements-ready; P7 readiness remains downstream and repository-scoped.",
+      "decisionIds": []
+    },
+    {
+      "id": "criterion-identity",
+      "concept": "Acceptance criterion identity and correspondence",
+      "mode": "compatible-extension",
+      "representation": "Existing nested criteria plus a product-scoped monotonic allocator/correspondence contract owned by P9-12\u2013P9-15.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/07/README.md",
+      "runtimeOwner": "module:sdlc criterion semantics through generic CAS/mutation plans",
+      "phase9Owner": "P9-12\u2013P9-15",
+      "relationshipOwnership": "P9-15 owns explicit correspondence; exact old P7 mappings become stale on requirement successors.",
+      "readinessOwnership": "P7 traceability/coverage remains authoritative after exact mappings refresh.",
+      "decisionIds": [
+        "P9-D09"
+      ]
+    },
+    {
+      "id": "planning-issue-family-evolution",
+      "concept": "Assumption, ambiguity, and contradiction",
+      "mode": "deferred",
+      "representation": "One governed planning-issue family is selected by P9-18 before P9-19 persistence.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/domain-model.md",
+      "runtimeOwner": "module:sdlc; representation owned by P9-18/P9-19",
+      "phase9Owner": "P9-18/P9-19",
+      "relationshipOwnership": "P9-18 must reconcile relationship endpoints and carry policies before any durable link.",
+      "readinessOwnership": "P9-20/P9-22 consume explicit issue/risk states; no inferred readiness from missing issues.",
+      "decisionIds": []
+    },
+    {
+      "id": "risk-classification",
+      "concept": "Risk and domain classification",
+      "mode": "compatible-extension",
+      "representation": "Structured classification evaluation/receipt or approved record representation with explicit unclassified state.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/decisions.md",
+      "runtimeOwner": "module:sdlc deterministic policy evaluator plus human authority",
+      "phase9Owner": "P9-20/P9-21",
+      "relationshipOwnership": "Phase 02 exact provenance for classification inputs and policy versions.",
+      "readinessOwnership": "P9-21 evaluates risk gates; high-impact/privacy/security states retain human/policy gates.",
+      "decisionIds": [
+        "P9-D07"
+      ]
+    },
+    {
+      "id": "clarification-request",
+      "concept": "Human question and answer history",
+      "mode": "reused",
+      "representation": "Existing clarification-request with P9 semantic equivalence, ordering, batching, and answer application policies.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/02/data-flows.md",
+      "runtimeOwner": "module:sdlc clarification fa\u00e7ade; generic version/CAS and Workflow wait/reconciliation",
+      "phase9Owner": "P9-25\u2013P9-33",
+      "relationshipOwnership": "Existing clarifies/affected-artifact governance with exact question and answer provenance.",
+      "readinessOwnership": "Existing clarification/readiness invalidation; P9-33 targets affected dependents only.",
+      "decisionIds": [
+        "P9-D10",
+        "P9-D11"
+      ]
+    },
+    {
+      "id": "architecture-decision",
+      "concept": "Architecture drivers, alternatives, and authorized decision",
+      "mode": "compatible-extension",
+      "representation": "Existing decision semantics plus a bounded Phase 09 proposal DTO; selection remains named-authority work.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/08/decisions.md",
+      "runtimeOwner": "module:sdlc proposal/finalization through generic records and CAS",
+      "phase9Owner": "P9-55\u2013P9-59",
+      "relationshipOwnership": "Exact source decision/alternative/tradeoff references through Phase 02 relationship governance.",
+      "readinessOwnership": "P9-59 architecture-ready; no Workflow dispatch readiness from a proposal alone.",
+      "decisionIds": []
+    },
+    {
+      "id": "precommit-design",
+      "concept": "Pre-commit system/component design",
+      "mode": "new-contract",
+      "representation": "A distinct product-scoped design-spec stores proposed pre-commit system design with stable nested sections and exact source refs/digests; existing design-brief remains commit-scoped.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/decisions.md",
+      "runtimeOwner": "module:sdlc generic records/relationships; P9-60 owns proposed representation and later rows own content/finalization/readiness",
+      "phase9Owner": "P9-60\u2013P9-66",
+      "relationshipOwnership": "P9-60 governs product containment and explicit revalidation/replacement for semantic source and later design-brief links; do not overload design-brief.",
+      "readinessOwnership": "P9-65 design-strategy-ready; P6 planned-commit readiness remains downstream.",
+      "decisionIds": [
+        "P9-D12",
+        "P9-D19",
+        "P9-D13"
+      ]
+    },
+    {
+      "id": "test-case-step",
+      "concept": "Test case and test step planning",
+      "mode": "reused",
+      "representation": "Existing Phase 02 test contracts; generated tests are planning artifacts, not execution evidence.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/02/README.md",
+      "runtimeOwner": "module:sdlc test semantics and Phase 02 evidence ingestion",
+      "phase9Owner": "P9-68/P9-69",
+      "relationshipOwnership": "Existing exact traceability/assertion governance.",
+      "readinessOwnership": "P9-72 consumes P7 coverage; generated tests cannot make a gate complete.",
+      "decisionIds": [
+        "P9-D14"
+      ]
+    },
+    {
+      "id": "traceability-coverage",
+      "concept": "Traceability and coverage",
+      "mode": "reused",
+      "representation": "Existing P7 exact traceability and coverage evaluator; no parallel Phase 09 evaluator.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/07/README.md",
+      "runtimeOwner": "module:sdlc P7 providers",
+      "phase9Owner": "P9-70\u2013P9-72",
+      "relationshipOwnership": "Existing exact mappings and relationship definitions; stale mappings remain stale.",
+      "readinessOwnership": "P7 coverage result is authoritative for linked handoff readiness.",
+      "decisionIds": []
+    },
+    {
+      "id": "product-work-item",
+      "concept": "Repository-scoped product implementation unit",
+      "mode": "reused",
+      "representation": "Existing work-item with exact repository/branch scope and P7-compatible gate inputs.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/readiness-and-invalidation.md",
+      "runtimeOwner": "module:sdlc work-item semantics; Workflow target registration",
+      "phase9Owner": "P9-36/P9-73/P9-74",
+      "relationshipOwnership": "Exact upstream requirement/design/test references through Phase 02 governance.",
+      "readinessOwnership": "Existing P7 eligible-scoped-work provider; no arbitrary enqueue.",
+      "decisionIds": [
+        "P9-D03",
+        "P9-D04"
+      ]
+    },
+    {
+      "id": "planned-commit",
+      "concept": "Planned commit and decomposition",
+      "mode": "reused",
+      "representation": "Existing P7 focused decomposer proposal and P6 planned-commit/readiness contract.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/decomposition-model.md",
+      "runtimeOwner": "P7 decomposer; P6 readiness/execution package",
+      "phase9Owner": "P9-77/P9-78",
+      "relationshipOwnership": "Existing exact requirement/criterion/test/predecessor and rollback references.",
+      "readinessOwnership": "P6 owns planned-commit readiness; Phase 09 adds no second planned-commit-ready authority.",
+      "decisionIds": [
+        "P9-D15"
+      ]
+    },
+    {
+      "id": "commit-scoped-design",
+      "concept": "Commit-scoped design brief",
+      "mode": "reused",
+      "representation": "Existing design-brief requiring exact planned commit, repository, and base snapshot.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/domain-model.md",
+      "runtimeOwner": "P7 design explorer and existing SDLC design-brief contract",
+      "phase9Owner": "P9-78",
+      "relationshipOwnership": "Exact planned-commit/repository/base endpoint references.",
+      "readinessOwnership": "P6 planned-commit readiness consumes the exact commit-scoped design.",
+      "decisionIds": []
+    },
+    {
+      "id": "execution-review-evidence",
+      "concept": "Execution, host observation, evidence, and independent review",
+      "mode": "reused",
+      "representation": "Existing Phase 02 evidence, Phase 06 runner/execution, Phase 07 review, and Phase 08 host-observed/review contracts.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/08/decisions.md",
+      "runtimeOwner": "external runner, Phase 02 ingestion, independent review authority",
+      "phase9Owner": "P9-79/P9-80",
+      "relationshipOwnership": "Existing exact snapshot/run/result/review and evidence applicability links.",
+      "readinessOwnership": "P8 owns execution/review readiness and disposition; model output is not evidence.",
+      "decisionIds": []
+    },
+    {
+      "id": "generic-record-mutation-boundary",
+      "concept": "Generic durable record, version, mutation, and assertion mechanics",
+      "mode": "reused",
+      "representation": "Generic Phase 02 record/version, MutationPlanService, relationship assertion, and exact-ref fa\u00e7ades.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/02/persistence.md",
+      "runtimeOwner": "core generic storage/mutation/relationship services",
+      "phase9Owner": "all durable Phase 09 rows",
+      "relationshipOwnership": "Core relationship-definition endpoint allowlists and temporal carry policies remain authoritative.",
+      "readinessOwnership": "Core exposes generic seams; domain providers own semantics and may not create private DDL.",
+      "decisionIds": []
+    },
+    {
+      "id": "workflow-target-readiness-reconciliation",
+      "concept": "Workflow target, readiness, projection, reconciliation, queue, and lease",
+      "mode": "reused",
+      "representation": "Existing generic Workflow target/readiness/reconciliation services and SDLC provider registry.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/readiness-and-invalidation.md",
+      "runtimeOwner": "workflow-core; domain module supplies target/readiness providers",
+      "phase9Owner": "P9-33/P9-36/P9-37/P9-73\u2013P9-79",
+      "relationshipOwnership": "Exact target/source/successor refs; no arbitrary queue relation.",
+      "readinessOwnership": "Workflow readiness service and existing P7/P6/P8 domain providers; Phase 09 composes, not duplicates.",
+      "decisionIds": []
+    },
+    {
+      "id": "evidence-tier-policy",
+      "concept": "Provider-free versus live evidence and promotion ownership",
+      "mode": "reused",
+      "representation": "Existing Phase 09 test-plan and Phase 08 live/provider-free audit separation.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/09/test-plan.md",
+      "runtimeOwner": "phase09 gates and dedicated audit owners",
+      "phase9Owner": "P9-54/P9-67/P9-76/P9-80",
+      "relationshipOwnership": "Evidence retains exact owner/run/profile/context provenance.",
+      "readinessOwnership": "Promotion gates consume only the required tier; provider-free evidence cannot pass live rows.",
+      "decisionIds": [
+        "P9-D17"
+      ]
+    },
+    {
+      "id": "authority-and-external-research",
+      "concept": "Human authority, external research, and agent restrictions",
+      "mode": "reused",
+      "representation": "Existing Phase 08 authority partition, trusted profile-bound tools, runner boundary, and human-answer/acceptance rules.",
+      "authoritativeContract": ".docs/workflows/sdlc/phases/08/decisions.md",
+      "runtimeOwner": "human authority, workflow/module policy, external runner",
+      "phase9Owner": "all Phase 09 rows",
+      "relationshipOwnership": "Authority/provenance fields remain exact and immutable.",
+      "readinessOwnership": "Agents cannot change readiness, answer humans, approve, dispatch, or create evidence.",
+      "decisionIds": [
+        "P9-D05",
+        "P9-D06",
+        "P9-D16",
+        "P9-D18"
+      ]
+    },
+    {
+      "id": "agent-work-definition-substrate",
+      "concept": "Generic descriptor-driven AgentWorkDefinition substrate",
+      "mode": "new-contract",
+      "representation": "Trusted module contribution is admitted as a data-only descriptor plus exact existing Workflow provider/component bindings; executable closures are not descriptor data.",
+      "authoritativeContract": ".docs/workflows/workflow/agent_work_definition_detailed_design.md",
+      "runtimeOwner": "generic Workflow core; domain modules supply trusted semantics without private DDL",
+      "phase9Owner": "P9-44 adoption; P9-45\u2013P9-53 implementation; P9-54 promotion",
+      "relationshipOwnership": "Phase 02 exact provenance and generic relationship governance; no AgentWork-specific domain relation is introduced by adoption.",
+      "readinessOwnership": "WorkflowReadinessProvider is sole semantic dispatch authority; P9-49 evaluates it inside the generic transaction.",
+      "decisionIds": [
+        "P9-D20",
+        "P9-D32",
+        "P9-D33",
+        "P9-D39"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "08",
+  "version": "1.0.0",
+  "authoritativeDocument": ".docs/workflows/sdlc/phases/08/decisions.md",
+  "adoptions": [
+    { "id": "P8-D1", "owner": "workflow-core", "constraints": ["domain-neutral-control-plane", "postgres-authoritative", "no-module-ddl", "public-dto-facades"], "routes": ["profiles", "workers", "claims", "wait", "reconciliation", "runner-control"] },
+    { "id": "P8-D2", "owner": "module:sdlc", "constraints": ["exact-intake", "opaque-execution-requirements", "role-and-language-policy", "human-answer-authority"], "routes": ["bounded-intake", "clarification-target", "successor-package", "review-policy"] },
+    { "id": "P8-D3", "owner": "runner", "constraints": ["fresh-attempt-session", "manifest-bound-tools", "isolated-workspace", "host-observed-evidence", "no-agent-database-authority"], "routes": ["cline-session", "heartbeat", "git-observation", "phase02-ingestion"] },
+    { "id": "P8-D4", "owner": "human-authority", "constraints": ["attributed-answer", "cas-protected-transition", "independent-acceptance", "no-agent-approval"], "routes": ["clarification-answer", "review-acceptance"] },
+    { "id": "P8-D5", "owner": "phase08-gate", "constraints": ["dedicated-executable-owner", "fresh-evidence", "teardown-absence", "deferred-scope-visible"], "routes": ["row-ledger", "audit-matrix", "promotion-gate"] }
+  ],
+  "openQuestions": [],
+  "deferredBeyondPhase": [
+    "general product discovery and arbitrary record discovery",
+    "arbitrary enqueue(task) and module-private DDL",
+    "transcript checkpoint or same-session continuation",
+    "notifications, callbacks, webhooks, remote transport, arbitrary MCP installation",
+    "worker fleets, concurrent repository writers, merge/push/deploy, and production orchestration",
+    "model escalation, calibrated scoring, and general-language support"
+  ]
+}

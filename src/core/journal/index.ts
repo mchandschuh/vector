@@ -1,0 +1,2 @@
+export type { GraphChangeKind, GraphChangeCausation, GraphChangeInput, GraphChange, ReadContiguousRequest, ReadContiguousResult, GraphChangeJournalEmitter, GraphChangeJournalReader } from './GraphChangeJournal.js';
+export { PostgresGraphChangeJournal } from './GraphChangeJournal.js';

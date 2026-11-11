@@ -1,0 +1,97 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_habits_habit_observation",
+  "logicalType": "schema",
+  "moduleId": "habits",
+  "title": "Habits habit-observation record schema",
+  "summary": "Versioned schema for free-text observations linked to a habit.",
+  "content": "Defines a lightweight observation envelope that preserves notes without requiring inferred completion, outcome, or causal fields.",
+  "payload": {
+    "targetLogicalType": "habit-observation",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "content", "payload", "metadata"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short human-readable title for the observation note."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise summary of the observation note."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Free-text contemporaneous note supplied by the observer without automatic causal interpretation."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty classification label associated with the observation."
+          },
+          "description": "Optional unique labels used to organize observations."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["timestamp"],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this observation version is written."
+            }
+          },
+          "description": "System and caller metadata associated with this immutable observation version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["observedAt"],
+          "properties": {
+            "observedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC instant at which the described habit context or experience was observed."
+            }
+          },
+          "description": "Minimal observation metadata; the free-text content remains the primary observation record."
+        }
+      },
+      "examples": [
+        {
+          "title": "Morning study observation",
+          "content": "The cue happened, but I only completed the minimum response and felt distracted.",
+          "payload": {
+            "observedAt": "2026-11-11T13:00:00Z"
+          },
+          "metadata": {
+            "timestamp": "2026-11-11T13:00:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "missing-notes",
+          "data": {
+            "title": "Empty observation",
+            "content": "",
+            "payload": { "observedAt": "2026-11-11T13:00:00Z" },
+            "metadata": { "timestamp": "2026-11-11T13:00:00Z" }
+          },
+          "reason": "An observation requires non-empty free-text notes."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_clarification_request",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC clarification-request schema",
+  "summary": "Versioned schema definition for SDLC clarification-request records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC clarification-request logical type.",
+  "payload": {
+    "targetLogicalType": "clarification-request",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty title for this immutable SDLC record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and deterministic output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable record content with no hidden runtime meaning."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty stable text supplied by the authoritative source."
+          },
+          "description": "Optional classification labels retained as user-visible record metadata."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned to this immutable record version."
+            }
+          },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Closed typed SDLC payload contract for this logical record type.",
+          "required": [
+            "status",
+            "requestedBy",
+            "intendedAnswerer",
+            "questions",
+            "assumptions",
+            "createdAt"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "partially-answered",
+                "answered",
+                "cancelled"
+              ],
+              "description": "Derived request status based on the immutable question states in this version."
+            },
+            "requestedBy": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+              "description": "Attributed human, service, or agent identity responsible for this action."
+            },
+            "intendedAnswerer": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+              "description": "Attributed human, service, or agent identity responsible for this action."
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC timestamp recorded as an immutable observed or declared fact."
+            },
+            "questions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "questionId",
+                  "text",
+                  "rationale",
+                  "required",
+                  "answerFormat",
+                  "affectedRefs",
+                  "blocksGates",
+                  "state"
+                ],
+                "properties": {
+                  "questionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Stable question identity preserved across answer, cancel, and reopen successor versions."
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Exact question wording that cannot be changed by an answer-bearing successor."
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reason the question is necessary and its expected impact on work or evidence."
+                  },
+                  "required": {
+                    "type": "boolean",
+                    "description": "Whether this exact question blocks the gates listed by the request author."
+                  },
+                  "answerFormat": {
+                    "type": "string",
+                    "enum": [
+                      "free-text",
+                      "single-choice",
+                      "multi-choice",
+                      "boolean"
+                    ],
+                    "description": "Declared answer encoding used to validate later attributed human answers."
+                  },
+                  "choices": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Non-empty stable text supplied by the authoritative source."
+                    },
+                    "description": "Allowed answer values when the selected answer format declares discrete choices."
+                  },
+                  "affectedRefs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["namespace", "logicalId", "recordId", "version"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "namespace": { "type": "string", "minLength": 1, "description": "Namespace containing the exact affected record version." },
+                        "logicalId": { "type": "string", "minLength": 1, "description": "Stable logical identity of the exact affected record." },
+                        "recordId": { "type": "string", "minLength": 1, "description": "Immutable physical record-version identity of the affected record." },
+                        "version": { "type": "integer", "minimum": 1, "description": "Positive immutable version number selected by this affected-record reference." }
+                      },
+                      "description": "Exact immutable Vector record version used for this scoped reference."
+                    },
+                    "description": "Exact affected record versions for which the question was created."
+                  },
+                  "blocksGates": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Non-empty stable text supplied by the authoritative source."
+                    },
+                    "description": "Explicit gate identifiers blocked by an unresolved required question."
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "answered",
+                      "cancelled"
+                    ],
+                    "description": "Current immutable question state recorded by this request version."
+                  },
+                  "answer": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "value",
+                      "answeredBy",
+                      "answeredAt"
+                    ],
+                    "properties": {
+                      "value": {
+                        "description": "Attributed answer value matching the declared question answer format."
+                      },
+                      "answeredBy": {
+                        "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+                        "description": "Attributed human, service, or agent identity responsible for this action."
+                      },
+                      "answeredAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "UTC timestamp recorded as an immutable observed or declared fact."
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "javascript",
+                          "python"
+                        ],
+                        "description": "Canonical selected language normalized by the authorized human-answer service."
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "description": "Optional human-provided explanation retained with the attributed answer."
+                      }
+                    },
+                    "description": "Attributed human answer with timestamp, normalized language, and optional explanation."
+                  }
+                }
+              },
+              "description": "Stable clarification questions with independently attributable answer state."
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Non-empty stable text supplied by the authoritative source."
+              },
+              "description": "Explicit assumptions used while questions remain unresolved; never represented as answers."
+            },
+            "extensions": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions",
+              "description": "Namespaced SDLC Workflow target/readiness metadata required to preserve exact role, language, wait, and repository scope without widening the base clarification payload."
+            },
+            "provenance": {
+              "type": "string",
+              "description": "Template, request source, or agent provenance identifier for this request version."
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 3
+  }
+}

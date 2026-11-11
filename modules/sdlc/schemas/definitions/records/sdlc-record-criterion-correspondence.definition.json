@@ -1,0 +1,50 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_criterion_correspondence",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC criterion correspondence decision schema",
+  "summary": "Closed exact-version decision record for acceptance-criterion successor correspondence.",
+  "content": "Persists explicit approved correspondence, replacement provenance, and the exact traceability refresh consequence without replacing generic immutable requirement versioning.",
+  "payload": {
+    "targetLogicalType": "criterion-correspondence",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC criterion correspondence decision envelope",
+      "description": "Closed immutable correspondence decision persisted through generic records.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable title for this correspondence decision." },
+        "summary": { "type": "string", "description": "Optional concise decision summary." },
+        "content": { "type": "string", "description": "Optional durable explanation without hidden authority." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": true, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed timestamp for this immutable decision." } }, "description": "System metadata for this decision version." },
+        "payload": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "policy", "rule", "disposition", "previous", "successor", "authority", "traceability", "provenance"], "description": "Closed explicit criterion correspondence semantics.",
+          "properties": {
+            "kind": { "const": "criterion-correspondence", "description": "Fixed classification for a criterion correspondence decision." },
+            "policy": { "type": "object", "additionalProperties": false, "required": ["id", "version"], "description": "Exact Phase 09 policy authority for criterion correspondence.", "properties": { "id": { "const": "P9-D09", "description": "Closed Phase 09 decision identifier." }, "version": { "const": "phase09-policy-decisions@1.0.0", "description": "Exact closed Phase 09 policy version." } } },
+            "rule": { "type": "object", "additionalProperties": false, "required": ["id", "version", "approved"], "description": "Explicit correspondence rule; semantic similarity is not accepted as authority.", "properties": { "id": { "const": "explicit-criterion-correspondence", "description": "Closed rule identifier.", "examples": ["explicit-criterion-correspondence"] }, "version": { "const": "phase09-criterion-correspondence@1.0.0", "description": "Exact version of the closed rule governing explicit criterion correspondence decisions." }, "approved": { "const": true, "description": "Explicit approval required before correspondence is recorded." } } },
+            "disposition": { "type": "string", "enum": ["retain", "replace"], "description": "Whether the stable criterion identity is retained or replaced." },
+            "previous": { "$ref": "#/$defs/criterionRef", "description": "Exact prior requirement and criterion semantics." },
+            "successor": { "$ref": "#/$defs/criterionRef", "description": "Exact successor requirement and criterion semantics." },
+            "authority": { "$ref": "#/$defs/actorRef", "description": "Non-agent authority accountable for this explicit rule application." },
+            "traceability": { "type": "object", "additionalProperties": false, "required": ["state", "refreshRequired", "reason", "priorExactRequirement", "priorIsCurrent"], "description": "Exact P7 traceability consequence; this record does not refresh mappings.", "properties": { "state": { "const": "stale-requires-refresh", "description": "Old exact traceability is stale after a requirement successor." }, "refreshRequired": { "const": true, "description": "A later P7-owned refresh is required." }, "reason": { "const": "EXACT_REQUIREMENT_SUCCESSOR", "description": "Stable reason for stale exact mapping state." }, "priorExactRequirement": { "$ref": "#/$defs/exactRef", "description": "Old exact requirement reference that must be refreshed in downstream mappings." }, "priorIsCurrent": { "type": "boolean", "description": "Whether the old exact reference was current before successor processing." } } },
+            "provenance": { "type": "object", "additionalProperties": false, "required": ["supersedesRelationship", "coreLineage"], "description": "Historical successor provenance selected for this decision.", "properties": { "supersedesRelationship": { "type": "boolean", "description": "Whether a governed distinct-requirement supersedes edge was persisted." }, "coreLineage": { "const": "revisionOf", "description": "Protected core immutable-version lineage remains authoritative." } } }
+          }
+        }
+      },
+      "$defs": {
+        "exactRef": { "type": "object", "additionalProperties": false, "required": ["namespace", "logicalId", "recordId", "version"], "description": "Exact immutable Vector record version reference.", "properties": { "namespace": { "type": "string", "minLength": 1, "description": "Namespace containing the record version." }, "logicalId": { "type": "string", "minLength": 1, "description": "Stable logical record identity." }, "recordId": { "type": "string", "minLength": 1, "description": "Immutable physical version identity." }, "version": { "type": "integer", "minimum": 1, "description": "Positive immutable version number." } } },
+        "criterionRef": { "type": "object", "additionalProperties": false, "required": ["requirement", "criterionId", "statement"], "description": "Exact requirement-owned criterion reference and statement.", "properties": { "requirement": { "$ref": "#/$defs/exactRef", "description": "Exact requirement version owning the criterion." }, "criterionId": { "type": "string", "pattern": "^AC-[1-9][0-9]*-[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Product-scoped monotonic criterion identity." }, "statement": { "type": "string", "minLength": 1, "description": "Exact criterion statement used for explicit semantic comparison." } } },
+        "actorRef": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "description": "Attributed non-agent authority reference.", "properties": { "kind": { "type": "string", "enum": ["human", "policy", "service", "system"], "description": "Authority category that may assert correspondence." }, "id": { "type": "string", "minLength": 1, "description": "Stable authority identity." } } }
+      },
+      "x-negativeExamples": [
+        { "name": "implicit-rule", "data": { "title": "Invalid", "payload": { "kind": "criterion-correspondence", "rule": { "id": "similarity", "version": "1", "approved": true } }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "The closed rule contract rejects textual-similarity authority." },
+        { "name": "agent-authority", "data": { "title": "Invalid", "payload": { "kind": "criterion-correspondence", "authority": { "kind": "agent", "id": "planner" } }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "Correspondence authority cannot be delegated to an agent." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

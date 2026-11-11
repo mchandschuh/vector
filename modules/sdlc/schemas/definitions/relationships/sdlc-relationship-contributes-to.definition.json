@@ -1,0 +1,41 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_contributes_to",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC contributesTo relationship definition",
+  "summary": "Governed SDLC relationship policy for the contributesTo predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC contributesTo relationship.",
+  "payload": {
+    "predicate": "contributesTo",
+    "category": "evidentiary",
+    "semanticFamily": "justification",
+    "inversePredicate": "influencedBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "evidence",
+        "decision",
+        "work-item"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "requirement",
+        "decision",
+        "work-item"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.contributesTo.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "asserted",
+    "crossNamespace": "inherit",
+    "carryPolicy": "never"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

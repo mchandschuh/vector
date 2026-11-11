@@ -1,0 +1,69 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_criterion_allocator",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC criterion-allocator state schema",
+  "summary": "Versioned generic record payload for product-scoped acceptance-criterion allocation state.",
+  "content": "Defines the closed durable allocator state persisted through generic immutable records; it grants no requirement, approval, readiness, traceability, or relationship authority.",
+  "payload": {
+    "targetLogicalType": "criterion-allocator",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC criterion-allocator state record envelope",
+      "description": "Closed product-scoped allocator state for durable monotonic acceptance-criterion identities; persistence is performed by generic record services.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable title for this immutable allocator state version." },
+        "summary": { "type": "string", "description": "Optional concise allocator state summary without approval or readiness meaning." },
+        "content": { "type": "string", "description": "Optional durable description of this allocator state without hidden mutation semantics." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label." }, "description": "Optional navigation labels for this system record." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": true, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed timestamp assigned to this immutable record version." } }, "description": "System metadata associated with this immutable allocator state version." },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "productScope", "nextNumber", "allocationPolicyVersion", "maxRetries", "allocations"],
+          "description": "Closed allocator state and retained allocation history; this payload is not a requirement or approval.",
+          "properties": {
+            "kind": { "const": "criterion-allocator-state", "description": "Fixed payload classification for durable criterion allocator state." },
+            "productScope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["namespace", "logicalId"],
+              "description": "Immutable product scope independent of mutable product-record versions.",
+              "properties": {
+                "namespace": { "type": "string", "minLength": 1, "description": "Namespace containing the product logical record." },
+                "logicalId": { "type": "string", "minLength": 1, "description": "Stable product logical identity used to derive the allocator logical ID." }
+              }
+            },
+            "nextNumber": { "type": "integer", "minimum": 1, "description": "Next positive criterion number; it is greater than every retained allocation number." },
+            "allocationPolicyVersion": { "const": "phase09-criterion-allocator@1.0.0", "description": "Exact deterministic policy version that defines criterion identity allocation semantics." },
+            "maxRetries": { "type": "integer", "minimum": 0, "maximum": 8, "description": "Bounded number of stale-CAS recovery retries; zero means the caller receives the first conflict." },
+            "allocations": {
+              "type": "array",
+              "description": "Retained allocation history that prevents silent criterion-number reuse.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["criterionId", "sourceIdempotencyKey", "requestDigest"],
+                "properties": {
+                  "criterionId": { "type": "string", "pattern": "^AC-[1-9][0-9]*-[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Stable product-scoped acceptance criterion identity allocated from this state." },
+                  "sourceIdempotencyKey": { "type": "string", "minLength": 1, "description": "Stable retry identity for the exact allocation request." },
+                  "requestDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Canonical digest of the product scope and criterion statement." }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-negativeExamples": [
+        { "name": "unsupported-policy-version", "data": { "title": "Allocator", "payload": { "kind": "criterion-allocator-state", "productScope": { "namespace": "team", "logicalId": "product-a" }, "nextNumber": 1, "allocationPolicyVersion": "phase09-criterion-allocator@2.0.0", "maxRetries": 3, "allocations": [] }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "The closed policy version const rejects an unsupported allocator policy." },
+        { "name": "retry-budget-too-large", "data": { "title": "Allocator", "payload": { "kind": "criterion-allocator-state", "productScope": { "namespace": "team", "logicalId": "product-a" }, "nextNumber": 1, "allocationPolicyVersion": "phase09-criterion-allocator@1.0.0", "maxRetries": 9, "allocations": [] }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "The bounded maximum retry contract rejects values above eight." },
+        { "name": "unknown-payload-field", "data": { "title": "Allocator", "payload": { "kind": "criterion-allocator-state", "productScope": { "namespace": "team", "logicalId": "product-a" }, "nextNumber": 1, "allocationPolicyVersion": "phase09-criterion-allocator@1.0.0", "maxRetries": 3, "allocations": [], "approved": true }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "The closed payload rejects approval-like unknown fields." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

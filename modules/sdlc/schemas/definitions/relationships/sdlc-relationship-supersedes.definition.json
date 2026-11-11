@@ -1,0 +1,41 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_supersedes",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC supersedes relationship definition",
+  "summary": "Governed SDLC relationship policy for the supersedes predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC supersedes relationship.",
+  "payload": {
+    "predicate": "supersedes",
+    "category": "evidentiary",
+    "semanticFamily": "supersession",
+    "inversePredicate": "supersededBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "requirement",
+        "decision",
+        "relationship-assertion"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "requirement",
+        "decision",
+        "relationship-assertion"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.supersedes.cardinality"
+    },
+    "acyclic": true,
+    "storageMode": "asserted",
+    "crossNamespace": "inherit",
+    "carryPolicy": "never"
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

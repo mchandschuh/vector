@@ -1,0 +1,7 @@
+import { describe, expect, it } from 'vitest';
+import { sdlcHumanInboxProvider } from '../../src/HumanInboxProvider.mjs';
+const question = { namespace: 'team', questionId: 'language', state: 'open', required: true, intendedAnswerer: { kind: 'human', id: 'owner' }, affectedRefs: [{ logicalId: 'work', version: 1 }] };
+describe('SDLC human inbox provider', () => {
+  it('orders only authorized open human questions', () => { const result = sdlcHumanInboxProvider.list([question, { ...question, questionId: 'optional', required: false }, { ...question, questionId: 'agent', intendedAnswerer: { kind: 'agent', id: 'agent' } }], { namespace: 'team' }); expect(result.questions.map((item) => item.questionId)).toEqual(['language', 'optional']); });
+  it('requires the intended human actor and invalidates dependent readiness on answer', () => { expect(sdlcHumanInboxProvider.transition(question, { kind: 'answer', actor: { kind: 'agent', id: 'owner' } })).toMatchObject({ status: 'rejected', reasons: ['HUMAN_ACTOR_REQUIRED'] }); expect(sdlcHumanInboxProvider.transition(question, { kind: 'answer', actor: { kind: 'human', id: 'owner' } })).toMatchObject({ status: 'accepted', state: 'answered', readinessReevaluation: true }); });
+});

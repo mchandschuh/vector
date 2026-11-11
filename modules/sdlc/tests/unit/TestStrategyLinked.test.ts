@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { createTestStrategyLinkedCommands } from '../../src/TestStrategyLinkedCommands.mjs';
+import { evaluateTestStrategyLinked } from '../../src/TestStrategyLinkedContract.mjs';
+
+const ref = (logicalId: string, version = 1) => ({ namespace: 'p972', logicalId, recordId: `${logicalId}-v${version}`, version });
+const product = ref('feature'); const requirement = ref('requirement'); const obligation = ref('planning-issue'); const map = ref('traceability-map');
+const coverage = (state = 'complete', reasons: any[] = []) => ({ state, policy: { id: 'p7-policy', version: '1.0.0' }, evaluator: { id: 'sdlc.policy-aware-coverage', version: '1.0.0' }, reasons, inputDigest: `sha256:${'a'.repeat(64)}` });
+const input = (coverageResult = coverage()) => ({ productRef: product, requirementRefs: [requirement], obligationRefs: [obligation], traceabilityRefs: [map], coverage: coverageResult });
+const records = (currentOverrides: Record<string, any> = {}) => ({ getHistory: async (logicalId: string) => { const value = currentOverrides[logicalId] ?? ref(logicalId); return [{ ...value, isCurrent: true }]; } });
+
+describe('P9-72 product-level test-strategy-linked evaluator', () => {
+  it('registers a closed public read-only command', () => { const command = createTestStrategyLinkedCommands()[0]; expect(command).toMatchObject({ name: 'sdlc test-strategy linked', supportsCommandFile: true }); expect(command.inputSchema.additionalProperties).toBe(false); });
+  it('returns ready with exact citations/provenance and no downstream authority', async () => { const result = await evaluateTestStrategyLinked(input(), { namespace: 'p972', records: records() }); expect(result).toMatchObject({ status: 'ready', gate: 'test-strategy-linked', authoritative: false, persistent: false, executionEvidence: false, acceptance: false, compliance: false, readiness: false, citations: { product, requirements: [requirement], obligations: [obligation], traceabilityMaps: [map] } }); expect(result.inputDigest).toMatch(/^sha256:[0-9a-f]{64}$/u); expect(Object.isFrozen(result)).toBe(true); });
+  it.each([['stale', 'stale'], ['unmapped', 'insufficient'], ['manual', 'manual-required']])('blocks P7 %s coverage without reinterpretation', async (_label, state) => { const result = await evaluateTestStrategyLinked(input(coverage(state, [{ code: state.toUpperCase(), message: 'blocked' }])), { namespace: 'p972', records: records() }); expect(result.status).toBe('not-ready'); expect(result.blockers.some((blocker: any) => blocker.code === `COVERAGE_${state.toUpperCase()}`)).toBe(true); expect(result.authoritative).toBe(false); });
+  it('blocks stale exact product input before readiness', async () => { const result = await evaluateTestStrategyLinked(input(), { namespace: 'p972', records: records({ feature: ref('feature', 2) }) }); expect(result.status).toBe('not-ready'); expect(result.blockers.some((blocker: any) => blocker.code === 'EXACT_INPUT_NOT_CURRENT')).toBe(true); });
+  it('rejects foreign references without mutation', async () => { let writes = 0; const command = createTestStrategyLinkedCommands()[0]; await expect(command.run({ ...input(), productRef: { ...product, namespace: 'foreign' } }, { namespace: 'p972', records: { ...records(), create: async () => { writes += 1; } } })).rejects.toThrowError(expect.objectContaining({ reasonCode: 'REFERENCE_INVALID' })); expect(writes).toBe(0); });
+});

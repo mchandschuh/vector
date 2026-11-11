@@ -1,0 +1,5 @@
+export interface ProjectionConsistencyReceipt { readonly mode: 'synchronous-local' | 'asynchronous-catchup'; readonly canonicalSourceSequence: string; readonly projectionSourceSequence: string; readonly status: 'current' | 'lagging' | 'failed'; readonly canonicalFallback: boolean; }
+export function projectionConsistencyReceipt(input: { local: boolean; canonicalSourceSequence: string; projectionSourceSequence: string; failed?: boolean }): ProjectionConsistencyReceipt {
+  const canonical = BigInt(input.canonicalSourceSequence); const projection = BigInt(input.projectionSourceSequence);
+  return { mode: input.local ? 'synchronous-local' : 'asynchronous-catchup', canonicalSourceSequence: input.canonicalSourceSequence, projectionSourceSequence: input.projectionSourceSequence, status: input.failed ? 'failed' : projection === canonical ? 'current' : 'lagging', canonicalFallback: input.failed || projection !== canonical };
+}

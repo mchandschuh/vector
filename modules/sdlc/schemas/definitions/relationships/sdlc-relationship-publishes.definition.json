@@ -1,0 +1,23 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_publishes",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC publishes relationship definition",
+  "summary": "Governed SDLC relationship policy for interface publication of event contracts.",
+  "content": "Defines that an application interface publishes an event contract without representing broker delivery or execution.",
+  "payload": {
+    "predicate": "publishes",
+    "category": "logical",
+    "semanticFamily": "contract",
+    "inversePredicate": "publishedBy",
+    "source": { "allowedLogicalTypes": ["application-interface"] },
+    "target": { "allowedLogicalTypes": ["event-contract"] },
+    "cardinality": { "source": "many", "target": "many", "ruleId": "sdlc.publishes.cardinality" },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": { "definitionVersion": 1 }
+}

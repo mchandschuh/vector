@@ -1,0 +1,287 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_execution_package",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC execution package schema",
+  "summary": "Finalized planning-time execution input package with exact provenance.",
+  "content": "Defines the closed finalized execution package selected before any runner-mediated implementation attempt.",
+  "payload": {
+    "targetLogicalType": "execution-package",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "vdb://schemas/sdlc/execution-package/1",
+      "title": "SDLC execution package schema record envelope",
+      "description": "Closed Vector record envelope for execution-package records; its payload is the immutable Phase 06 SDLC contract.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty title for this immutable SDLC record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and deterministic output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable record content with no hidden runtime meaning."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty stable text supplied by the authoritative source."
+          },
+          "description": "Optional classification labels retained as user-visible record metadata."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned to this immutable record version."
+            }
+          },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plannedCommit",
+            "designBrief",
+            "policy",
+            "inputDigest",
+            "instructions",
+            "validationCheckpoints",
+            "stopContract",
+            "inferenceProvenance"
+          ],
+          "properties": {
+            "plannedCommit": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact planned-commit version whose instructions are finalized by this package."
+            },
+            "designBrief": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact design-brief version from which package choices were selected."
+            },
+            "policy": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact execution-policy-profile version governing this package selection."
+            },
+            "inputDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "description": "Canonical digest of the exact planning inputs selected into this package.",
+              "examples": [
+                "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              ]
+            },
+            "instructions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Bounded deterministic implementation instruction retained in package order."
+              },
+              "description": "Finalized deterministic implementation instructions; not a runner result or agent claim."
+            },
+            "validationCheckpoints": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/exactRef",
+                "description": "Exact required test, review, or evidence checkpoint selected into the package."
+              },
+              "description": "Exact checkpoints a future runner must independently capture and ingest."
+            },
+            "stopContract": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Explicit condition requiring the future implementor to stop and request escalation."
+            },
+            "inferenceProvenance": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "producer",
+                  "version",
+                  "inputDigest",
+                  "uncertainty",
+                  "confidence",
+                  "disposition"
+                ],
+                "properties": {
+                  "producer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Attributed inference producer identity; it grants no authority by itself."
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Attributed inference producer version used while planning this package."
+                  },
+                  "inputDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "description": "Digest of the bounded inference input set used by the named producer.",
+                    "examples": [
+                      "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                    ]
+                  },
+                  "uncertainty": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Bounded uncertainty explanation evaluated only under the selected policy."
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Bounded attributed confidence signal; it cannot override any deterministic hard gate."
+                  },
+                  "disposition": {
+                    "type": "string",
+                    "enum": [
+                      "informational",
+                      "requires-human-review"
+                    ],
+                    "description": "Declared treatment of inference output; it cannot override deterministic gates."
+                  }
+                }
+              },
+              "description": "Attributed planning-time inference retained separately from human approval and evidence."
+            }
+          },
+          "description": "Closed typed SDLC payload contract for this execution-package record."
+        }
+      },
+      "$defs": {
+        "exactRef": {
+          "description": "Immutable Vector record-version identity required for every package provenance input.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "logicalId",
+            "recordId",
+            "version"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Namespace containing the exact referenced record version."
+            },
+            "logicalId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable logical identity retained across record versions."
+            },
+            "recordId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immutable physical identifier of the referenced record version."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Positive immutable version number paired with the record identifier."
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "title": "Contract example",
+          "content": "Executable Phase 06 SDLC schema example.",
+          "payload": {
+            "plannedCommit": {
+              "namespace": "team",
+              "logicalId": "plan",
+              "recordId": "plan-v1",
+              "version": 1
+            },
+            "designBrief": {
+              "namespace": "team",
+              "logicalId": "brief",
+              "recordId": "brief-v1",
+              "version": 1
+            },
+            "policy": {
+              "namespace": "team",
+              "logicalId": "policy",
+              "recordId": "policy-v1",
+              "version": 1
+            },
+            "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "instructions": [
+              "Add a generic target registration service."
+            ],
+            "validationCheckpoints": [
+              {
+                "namespace": "team",
+                "logicalId": "test",
+                "recordId": "test-v1",
+                "version": 1
+              }
+            ],
+            "stopContract": "Stop if an exact input no longer resolves.",
+            "inferenceProvenance": [
+              {
+                "producer": "planner",
+                "version": "1",
+                "inputDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "uncertainty": "No unresolved policy conflicts were observed.",
+                "confidence": 0.9,
+                "disposition": "informational"
+              }
+            ]
+          },
+          "metadata": {
+            "timestamp": "2026-09-15T00:00:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "rejects-agent-claim-as-field",
+          "data": {
+            "title": "Contract example",
+            "content": "Executable Phase 06 SDLC schema example.",
+            "payload": {
+              "instructions": [],
+              "agentApproved": true
+            },
+            "metadata": {
+              "timestamp": "2026-09-15T00:00:00Z"
+            }
+          },
+          "reason": "additionalProperties and required fields reject untrusted approval claims."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

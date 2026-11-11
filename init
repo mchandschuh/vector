@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+
+# Sourceable helper for the vector (Vector Database) CLI.
+#
+# Usage:
+#   source ./init
+#   vector hello
+#   vector init
+#   vector search "query"
+
+setopt NONOMATCH
+
+export VECTOR_ROOT_DIR=/home/michael/src/personal/vector
+
+source ~/src/shell/environment/openrouter
+
+vector_tarball_docs() {
+  tar -czf docs.tar.gz /home/michael/src/personal/vector/.docs/
+}
+
+_vector_root() {
+  echo $VECTOR_ROOT_DIR
+}
+
+VECTOR_ROOT="$(_vector_root)"
+export VECTOR_ROOT
+
+# Run vector CLI via npm run dev (uses ts-node)
+vector() {
+  npx tsx $(_vector_root)/src/cli/main.ts "$@"
+}
+
+vector_audit_all() {
+  nohup npm run audit:log-all &
+  tail -F /home/michael/src/personal/vector/audit.log \
+  | grep --line-buffered -E 'Running audit|Audit result|Aggregate audit summary|audit_exit_code|teardown='
+}
+
+vdb() {
+  vector "$@"
+}
+
+# Shortcut: Initialize database
+vector-init() {
+  vector init "$@"
+}
+
+# Shortcut: Add a record
+vector-add() {
+  vector add "$@"
+}
+
+# Shortcut: Search records
+vector-search() {
+  vector search "$@"
+}
+
+# Shortcut: List records
+vector-list() {
+  vector list "$@"
+}
+
+# Shortcut: Get a record by ID
+vector-get() {
+  vector get "$@"
+}
+
+# Shortcut: Update a record
+vector-update() {
+  vector update "$@"
+}
+
+# Shortcut: Delete a record
+vector-delete() {
+  vector delete "$@"
+}
+
+# Shortcut: Show record history
+vector-history() {
+  vector history "$@"
+}
+
+# Shortcut: Show relationships
+vector-relate() {
+  vector relate "$@"
+}
+
+# Shortcut: Run health check
+vector-doctor() {
+  vector doctor "$@"
+}
+
+# Shortcut: List schemas
+vector-schemas() {
+  vector schema:list "$@"
+}
+
+# Quick search - search and show results
+vector-qs() {
+  vector search --limit 10 "$@"
+}
+
+# Run tests
+vector-test() {
+  npm test "$@"
+}
+
+# Type check
+vector-typecheck() {
+  npm run typecheck "$@"
+}
+
+# Build the project
+vector-build() {
+  npm run build "$@"
+}
+
+# Open vector database connection
+vector-psql() {
+  psql -h localhost -U postgres -d vector "$@"
+}
+
+# Test PostgreSQL connectivity
+vector-pgtest() {
+  local db_name="${1:-vdb_test}"
+
+  echo "Testing PostgreSQL connectivity..."
+  echo ""
+
+  # Check if postgres is accepting connections
+  if ! pg_isready -h localhost -p 5432 >/dev/null 2>&1; then
+    echo "✗ PostgreSQL is not accepting connections on localhost:5432"
+    return 1
+  fi
+
+  echo "✓ PostgreSQL is running"
+
+  # Test connection to the database
+  local result
+  result=$(psql -h localhost -U postgres -d "$db_name" -t -c "SELECT 1" 2>&1)
+
+  if [ $? -eq 0 ]; then
+    echo "✓ Connected to database '$db_name'"
+
+    # Get PostgreSQL version
+    local version
+    version=$(psql -h localhost -U postgres -d "$db_name" -t -c "SELECT version()" 2>&1 | head -1)
+    echo "$version"
+
+    # Check for required extensions
+    echo ""
+    echo "Checking extensions..."
+    local ext_check
+    ext_check=$(psql -h localhost -U postgres -d "$db_name" -t -c "SELECT extname FROM pg_extension WHERE extname IN ('vector', 'age') ORDER BY extname" 2>&1)
+
+    if echo "$ext_check" | grep -q "vector"; then
+      echo "✓ pgvector extension is installed"
+    else
+      echo "✗ pgvector extension is NOT installed"
+    fi
+
+    if echo "$ext_check" | grep -q "age"; then
+      echo "✓ age extension is installed"
+    else
+      echo "✗ age extension is NOT installed"
+    fi
+
+    # Check for required tables
+    echo ""
+    echo "Checking tables..."
+    local tables=("namespaces" "logical_records" "record_versions" "relationships")
+    for table in "${tables[@]}"; do
+      if psql -h localhost -U postgres -d "$db_name" -t -c "SELECT 1 FROM $table LIMIT 1" >/dev/null 2>&1; then
+        echo "✓ $table exists"
+      else
+        echo "✗ $table does NOT exist (run migrations)"
+      fi
+    done
+
+    echo ""
+    echo "✓ PostgreSQL connectivity test passed!"
+    return 0
+  else
+    echo "✗ Failed to connect to database '$db_name'"
+    echo "  Error: $result"
+    return 1
+  fi
+}
+
+export VECTOR_ROOT
+
+echo "vector CLI loaded. Run 'vector --help' for commands."
+echo "Shortcuts: vector-init, vector-add, vector-search, vector-list, vector-get, vector-update, vector-delete"
+echo "Quick search: vector-qs 'query'"
+echo "Test DB:    vector-pgtest [database_name]"

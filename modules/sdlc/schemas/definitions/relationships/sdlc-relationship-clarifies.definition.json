@@ -1,0 +1,41 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_clarifies",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC clarifies relationship definition",
+  "summary": "Governed SDLC relationship policy for the clarifies predicate.",
+  "content": "Defines exact endpoint, direct-storage, navigation, and version revalidation policy for the SDLC clarifies relationship.",
+  "payload": {
+    "predicate": "clarifies",
+    "category": "logical",
+    "semanticFamily": "clarification",
+    "inversePredicate": "clarifiedBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "clarification-request"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "requirement",
+        "decision",
+        "work-item",
+        "change-request",
+        "feature"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.clarifies.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,67 @@
+/**
+ * Ordered, append-only PostgreSQL migration inventory.
+ *
+ * The explicit offline `vector storage migrate` command replays these migrations
+ * under one advisory lock. Entries must be idempotent and existing entries must
+ * never be reordered or changed.
+ */
+export const POSTGRES_MIGRATION_INVENTORY = [
+  '001_init.sql',
+  '002_indexes.sql',
+  '004_namespace_scoped_record_identity.sql',
+  '005_relationship_namespace_scope.sql',
+  '003_builtin_meta_schemas.sql',
+  '006_schema_active_target_uniqueness.sql',
+  '007_current_record_version_invariants.sql',
+  '008_schema_provenance.sql',
+  '009_relationship_identity_uniqueness.sql',
+  '010_module_installation_projection.sql',
+  '011_active_relationship_definitions.sql',
+  '012_relationship_policy_provenance.sql',
+  '013_installed_module_logical_identity.sql',
+  '014_phase_1_projection_hardening.sql',
+  '015_legacy_relationship_backfill.sql',
+  '016_schema_revalidation_reports.sql',
+  '017_category_specific_relationship_defaults.sql',
+  '018_module_installation_fingerprint.sql',
+  '019_module_source_revisions.sql',
+  '020_module_source_revision_fingerprint_hash.sql',
+  '021_relationship_assertions.sql',
+  '022_mutation_plan_idempotency.sql',
+  '023_temporal_primitives.sql',
+  '024_temporal_segments.sql',
+  '025_temporal_history_indexes.sql',
+  '026_temporal_projection.sql',
+  '027_temporal_jsonl_transfer.sql',
+  '028_temporal_trigger_repair.sql',
+  '029_temporal_backfill_repair_queue.sql',
+  '030_logical_relationship_identity.sql',
+  '031_temporal_read_model_projection.sql',
+  '032_namespace_temporal_force_purge.sql',
+  '033_cross_namespace_assertions.sql',
+  '034_embedding_queue.sql',
+  '035_derived_retrieval_documents.sql',
+  '036_embedding_migration_retention.sql',
+  '037_workflow_target_registration.sql',
+  '038_workflow_readiness_projection.sql',
+  '039_workflow_attempt_leases.sql',
+  '040_workflow_context_bundles.sql',
+  '041_workflow_candidates.sql',
+  '042_workflow_profile_declarations.sql',
+  '043_workflow_worker_registrations.sql',
+  '044_workflow_capability_claims.sql',
+  '045_workflow_waits.sql',
+  '046_workflow_runner_sessions.sql',
+  '047_workflow_condition_notifications.sql',
+  '048_workflow_target_execution_requirements.sql',
+  '049_workflow_profile_agent_settings.sql',
+  '050_graph_change_journal.sql',
+  '051_agent_work_definition_activation.sql',
+  '052_agent_work_discovery_batch_receipts.sql',
+  '053_agent_work_final_output_receipts.sql',
+  '054_agent_work_materialization_receipts.sql',
+  '055_vector_operations.sql',
+] as const;
+
+/** JSONL inventory now includes the P3-13 temporal-transfer compatibility marker. */
+export const JSONL_TRANSFER_MIGRATION_INVENTORY = POSTGRES_MIGRATION_INVENTORY;

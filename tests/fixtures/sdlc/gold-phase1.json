@@ -1,0 +1,31 @@
+{
+  "namespace": "gold-sdlc-phase1",
+  "records": [
+    { "logicalId": "gold_request_checkout", "logicalType": "change-request", "title": "Checkout reliability request" },
+    { "logicalId": "gold_feature_resilient_checkout", "logicalType": "feature", "title": "Resilient checkout" },
+    { "logicalId": "gold_requirement_retry_payment_v1", "logicalType": "requirement", "version": 1, "title": "Retry payment submission" },
+    { "logicalId": "gold_requirement_retry_payment_v2", "logicalType": "requirement", "version": 2, "title": "Retry payment submission with bounded retries" },
+    { "logicalId": "gold_decision_idempotency", "logicalType": "decision", "title": "Use idempotency keys" },
+    { "logicalId": "gold_work_checkout", "logicalType": "work-item", "title": "Checkout work" },
+    { "logicalId": "gold_work_retry", "logicalType": "work-item", "title": "Retry worker" },
+    { "logicalId": "gold_artifact_payment_client", "logicalType": "code-artifact", "title": "Payment client" },
+    { "logicalId": "gold_test_payment_retry", "logicalType": "test-case", "title": "Payment retry test" },
+    { "logicalId": "gold_reference_provider", "logicalType": "external-reference", "title": "Provider retry documentation" },
+    { "logicalId": "gold_generic_unrelated", "logicalType": "external-reference", "title": "Unrelated generic reference" }
+  ],
+  "relationships": [
+    { "from": "gold_request_checkout", "to": "gold_feature_resilient_checkout", "predicate": "addresses" },
+    { "from": "gold_feature_resilient_checkout", "to": "gold_requirement_retry_payment_v2", "predicate": "contains" },
+    { "from": "gold_requirement_retry_payment_v2", "to": "gold_decision_idempotency", "predicate": "constrains" },
+    { "from": "gold_work_checkout", "to": "gold_work_retry", "predicate": "decomposes" },
+    { "from": "gold_work_retry", "to": "gold_requirement_retry_payment_v2", "predicate": "implements" },
+    { "from": "gold_artifact_payment_client", "to": "gold_requirement_retry_payment_v2", "predicate": "implements" },
+    { "from": "gold_test_payment_retry", "to": "gold_requirement_retry_payment_v2", "predicate": "validates" },
+    { "from": "gold_artifact_payment_client", "to": "gold_reference_provider", "predicate": "references" },
+    { "from": "gold_generic_unrelated", "to": "gold_feature_resilient_checkout", "predicate": "related" }
+  ],
+  "negativeControls": [
+    { "from": "gold_artifact_payment_client", "to": "gold_work_retry", "predicate": "implements", "reason": "invalid endpoint type" },
+    { "from": "gold_work_retry", "to": "gold_work_checkout", "predicate": "decomposes", "reason": "cycle" }
+  ]
+}

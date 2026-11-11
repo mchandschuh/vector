@@ -1,0 +1,38 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_committed_in",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC committedIn relationship definition",
+  "summary": "Governed SDLC relationship policy for the committedIn predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC committedIn relationship.",
+  "payload": {
+    "predicate": "committedIn",
+    "category": "evidentiary",
+    "semanticFamily": "source-control",
+    "inversePredicate": "containsChangeFor",
+    "source": {
+      "allowedLogicalTypes": [
+        "code-artifact",
+        "work-item"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "git-commit-projection"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.committedIn.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "asserted",
+    "crossNamespace": "inherit",
+    "carryPolicy": "never"
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

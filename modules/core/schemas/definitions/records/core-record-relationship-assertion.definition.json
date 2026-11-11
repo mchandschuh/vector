@@ -1,0 +1,411 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_relationship_assertion",
+  "logicalType": "schema",
+  "moduleId": "core",
+  "title": "Versioned definition for relationship assertion records.",
+  "summary": "Core relationship assertion record",
+  "content": "Canonical JSON Schema 2020-12 contract for relationship-assertion records, including audited positive and negative examples.",
+  "payload": {
+    "targetLogicalType": "relationship-assertion",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "vdb://schemas/core/relationship-assertion/1",
+      "title": "Vector relationship assertion record v1",
+      "description": "Canonical future-compatible immutable assertion contract with exact endpoints and selected policy provenance.",
+      "type": "object",
+      "required": [
+        "title",
+        "content",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable durable title identifying the record for operators and search."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional concise durable synopsis used for navigation without replacing full content."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable durable explanation of the record purpose, scope, and provenance."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One non-empty classification label assigned to this record."
+          },
+          "description": "Optional unique non-empty classification labels used for filtering and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC instant at which this immutable record version was written."
+            },
+            "definitionVersion": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Optional release version of the trusted schema definition that validated this record."
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+              },
+              "additionalProperties": true,
+              "description": "Optional namespaced extension map reserved for compatible producer-specific metadata."
+            }
+          },
+          "description": "Closed system and definition metadata for this immutable record version."
+        },
+        "payload": {
+          "$idSuffix": "relationship-assertion",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "predicate",
+            "category",
+            "source",
+            "target",
+            "definitionLogicalId",
+            "definitionRecordId",
+            "status"
+          ],
+          "properties": {
+            "predicate": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Stable canonical predicate asserted between the exact immutable endpoint versions."
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "logical",
+                "evidentiary"
+              ],
+              "description": "Assertion category; lineage is lifecycle-owned and cannot be user-asserted."
+            },
+            "source": {
+              "type": "object",
+              "required": [
+                "namespace",
+                "logicalId",
+                "recordId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "namespace": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Namespace containing the referenced immutable record version."
+                },
+                "logicalId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Stable logical ID of the referenced record."
+                },
+                "recordId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Exact immutable record-version ID selected by this reference."
+                }
+              },
+              "description": "Exact immutable source endpoint version referenced by this assertion."
+            },
+            "target": {
+              "type": "object",
+              "required": [
+                "namespace",
+                "logicalId",
+                "recordId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "namespace": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Namespace containing the referenced immutable record version."
+                },
+                "logicalId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Stable logical ID of the referenced record."
+                },
+                "recordId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Exact immutable record-version ID selected by this reference."
+                }
+              },
+              "description": "Exact immutable target endpoint version referenced by this assertion."
+            },
+            "definitionLogicalId": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Stable logical ID of the relationship policy selected when this assertion was created."
+            },
+            "definitionRecordId": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Exact immutable record ID of the selected relationship policy revision."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "closed",
+                "superseded",
+                "disputed",
+                "invalidated",
+                "rejected",
+                "expired"
+              ],
+              "description": "Assertion lifecycle state; transitions and compatibility remain transactional service rules."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional durable explanation for the assertion, transition, dispute, or invalidation."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Optional normalized confidence assigned by the asserting actor or system."
+            },
+            "evidence": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": [
+                  "namespace",
+                  "logicalId",
+                  "recordId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "namespace": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                    "description": "Namespace containing the referenced immutable record version."
+                  },
+                  "logicalId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                    "description": "Stable logical ID of the referenced record."
+                  },
+                  "recordId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                    "description": "Exact immutable record-version ID selected by this reference."
+                  }
+                },
+                "description": "One exact immutable evidence record version."
+              },
+              "description": "Optional unique immutable record versions supporting this assertion."
+            },
+            "snapshot": {
+              "type": "object",
+              "required": [
+                "namespace",
+                "logicalId",
+                "recordId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "namespace": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Namespace containing the referenced immutable record version."
+                },
+                "logicalId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Stable logical ID of the referenced record."
+                },
+                "recordId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                  "description": "Exact immutable record-version ID selected by this reference."
+                }
+              },
+              "description": "Optional exact immutable snapshot record version used as contextual evidence."
+            },
+            "assertedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Optional UTC instant at which the assertion was first made."
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Optional UTC instant after which the assertion must not remain active."
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+              },
+              "additionalProperties": true,
+              "description": "Optional namespaced extension map for forward-compatible producer data."
+            }
+          },
+          "$defs": {},
+          "examples": [
+            {
+              "title": "Code implements requirement",
+              "content": "An imported review process asserted that this code version implements the requirement version.",
+              "metadata": {
+                "timestamp": "2026-07-31T12:00:00Z"
+              },
+              "payload": {
+                "predicate": "implements",
+                "category": "logical",
+                "source": {
+                  "namespace": "default",
+                  "logicalId": "code.payment",
+                  "recordId": "record_code_3"
+                },
+                "target": {
+                  "namespace": "default",
+                  "logicalId": "requirement.payment",
+                  "recordId": "record_req_2"
+                },
+                "definitionLogicalId": "relationship_definition_implements",
+                "definitionRecordId": "record_definition_4",
+                "status": "active",
+                "confidence": 0.9,
+                "evidence": [
+                  {
+                    "namespace": "default",
+                    "logicalId": "review.payment",
+                    "recordId": "record_review_1"
+                  }
+                ],
+                "assertedAt": "2026-07-31T12:00:00Z"
+              }
+            }
+          ],
+          "negative": [
+            {
+              "name": "rejects lineage assertion",
+              "data": {
+                "title": "Bad lineage",
+                "content": "Lineage is managed only by record lifecycle.",
+                "metadata": {
+                  "timestamp": "2026-07-31T12:00:00Z"
+                },
+                "payload": {
+                  "predicate": "revisionOf",
+                  "category": "lineage",
+                  "source": {
+                    "namespace": "default",
+                    "logicalId": "a",
+                    "recordId": "r1"
+                  },
+                  "target": {
+                    "namespace": "default",
+                    "logicalId": "a",
+                    "recordId": "r0"
+                  },
+                  "definitionLogicalId": "relationship_definition_core_revision_of",
+                  "definitionRecordId": "record_definition_1",
+                  "status": "active"
+                }
+              },
+              "reason": "Lineage assertions are protected lifecycle provenance, not assertion records."
+            }
+          ],
+          "description": "Closed typed domain payload governed by this core record schema."
+        }
+      },
+      "$defs": {},
+      "examples": [
+        {
+          "title": "Code implements requirement",
+          "content": "An imported review process asserted that this code version implements the requirement version.",
+          "metadata": {
+            "timestamp": "2026-07-31T12:00:00Z"
+          },
+          "payload": {
+            "predicate": "implements",
+            "category": "logical",
+            "source": {
+              "namespace": "default",
+              "logicalId": "code.payment",
+              "recordId": "record_code_3"
+            },
+            "target": {
+              "namespace": "default",
+              "logicalId": "requirement.payment",
+              "recordId": "record_req_2"
+            },
+            "definitionLogicalId": "relationship_definition_implements",
+            "definitionRecordId": "record_definition_4",
+            "status": "active",
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "namespace": "default",
+                "logicalId": "review.payment",
+                "recordId": "record_review_1"
+              }
+            ],
+            "assertedAt": "2026-07-31T12:00:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "rejects lineage assertion",
+          "data": {
+            "title": "Bad lineage",
+            "content": "Lineage is managed only by record lifecycle.",
+            "metadata": {
+              "timestamp": "2026-07-31T12:00:00Z"
+            },
+            "payload": {
+              "predicate": "revisionOf",
+              "category": "lineage",
+              "source": {
+                "namespace": "default",
+                "logicalId": "a",
+                "recordId": "r1"
+              },
+              "target": {
+                "namespace": "default",
+                "logicalId": "a",
+                "recordId": "r0"
+              },
+              "definitionLogicalId": "relationship_definition_core_revision_of",
+              "definitionRecordId": "record_definition_1",
+              "status": "active"
+            }
+          },
+          "reason": "Lineage assertions are protected lifecycle provenance, not assertion records."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "phase": "03",
+  "projectDecision": "D10",
+  "authoritativeDocument": ".docs/decisions.md#d10--phase-3-temporal-correctness-is-generic-bitemporal-and-fail-closed",
+  "adoptions": [
+    { "id": "P3-D1", "owner": "core", "constraints": ["generic-execution", "no-module-callback"], "routes": ["lifecycle" ] },
+    { "id": "P3-D2", "owner": "core", "constraints": ["canonical-segment-model", "preserve-exact-provenance"], "routes": ["direct", "assertion" ] },
+    { "id": "P3-D3", "owner": "core", "constraints": ["bitemporal", "core-clock", "unknown-valid-indeterminate"], "routes": ["write", "query" ] },
+    { "id": "P3-D4", "owner": "core", "constraints": ["append-only", "correction-cas"], "routes": ["engineering-change", "correction" ] },
+    { "id": "P3-D5", "owner": "core", "constraints": ["projection-derived", "numeric-watermark", "local-write-atomic"], "routes": ["lifecycle", "import", "rebuild" ] },
+    { "id": "P3-D6", "owner": "core", "constraints": ["never-rejected-before-persistence"], "routes": ["update", "plan", "import", "replay" ] },
+    { "id": "P3-D7", "owner": "core", "constraints": ["segment-revision-separation"], "routes": ["correction" ] },
+    { "id": "P3-D8", "owner": "core", "constraints": ["captured-policy-provenance", "no-active-definition-replay"], "routes": ["create", "replay", "query" ] },
+    { "id": "P3-D9", "owner": "core", "constraints": ["route-complete-or-fail-closed", "TEMPORAL_ROUTE_UNAVAILABLE"], "routes": ["update", "plan", "direct", "assertion", "import", "internal" ] }
+  ],
+  "openOperationalQuestions": ["retention-compaction", "selector-grammar", "postgres-range-constraint-portability"]
+}

@@ -1,0 +1,3 @@
+import { systemContextProposalInputSchema } from './SystemContextProposalContract.mjs';
+import { SystemContextProposalService } from './SystemContextProposalService.mjs';
+export function createSystemContextProposalCommands(){return[{apiVersion:1,name:'sdlc design context proposals apply',command:'sdlc design context proposals apply',describe:'Persist structured proposal-only system context without finalization or readiness authority',supportsCommandFile:true,inputSchema:systemContextProposalInputSchema,builder:y=>y.option('input',{type:'string',demandOption:true}),parse:a=>JSON.parse(String(a.input)),run:(input,context)=>new SystemContextProposalService(context.records).apply(input,{namespace:context.namespace})}];}

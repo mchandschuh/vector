@@ -1,0 +1,50 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_bounded_context",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Bounded Context schema",
+  "summary": "Versioned schema definition for explicit domain-boundary records.",
+  "content": "Defines the closed persisted Vector record envelope and bounded-context identity contract; application ownership and interface/data membership remain governed relationships.",
+  "payload": {
+    "targetLogicalType": "bounded-context",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC bounded-context record envelope",
+      "description": "A closed immutable record for one explicit domain boundary with stable identity, purpose, lifecycle, and accountable owner.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable non-empty name for this bounded-context record version." },
+        "summary": { "type": "string", "description": "Optional concise synopsis of the context's domain boundary." },
+        "content": { "type": "string", "description": "Optional durable human-readable context for this bounded-context version." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label associated with this context." }, "description": "Optional non-empty labels used to classify this bounded context." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": false, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed UTC timestamp assigned when this immutable context version is written." } }, "description": "Closed system metadata associated with this immutable bounded-context version." },
+        "payload": {
+          "type": "object",
+          "required": ["identifier", "status", "purpose", "owner"],
+          "additionalProperties": false,
+          "properties": {
+            "identifier": { "type": "string", "minLength": 1, "description": "Stable identity for the domain boundary, scoped by its owning application relationship." },
+            "status": { "type": "string", "enum": ["planned", "active", "deprecated", "retired"], "description": "Context lifecycle state: planned is being designed, active is current, deprecated is being replaced, and retired is no longer current." },
+            "purpose": { "type": "string", "minLength": 1, "description": "Non-empty statement of the domain responsibility and semantic boundary of this context." },
+            "owner": { "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef", "description": "Actor accountable for the context boundary; application ownership is represented by a governed relationship." },
+            "extensions": { "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions", "description": "Namespaced module-specific values not covered by the bounded-context identity contract." }
+          },
+          "description": "Closed bounded-context identity, lifecycle, purpose, and authority data."
+        }
+      },
+      "examples": [
+        { "title": "Ordering context", "summary": "Order lifecycle and fulfillment language.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "ordering", "status": "active", "purpose": "Own order capture, state transitions, and fulfillment intent.", "owner": { "kind": "team", "id": "commerce-platform" } } },
+        { "title": "Billing context", "summary": "Invoice and payment-account language.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "billing", "status": "planned", "purpose": "Own invoice issuance and payment-account coordination.", "owner": { "kind": "team", "id": "finance-platform" } } }
+      ],
+      "x-negativeExamples": [
+        { "name": "missing-purpose", "data": { "title": "Invalid context", "payload": { "identifier": "ordering", "status": "active", "owner": { "kind": "team", "id": "commerce" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Every bounded context requires a non-empty domain purpose." },
+        { "name": "application-identity-in-payload", "data": { "title": "Invalid context", "payload": { "identifier": "ordering", "status": "active", "purpose": "Own orders.", "owner": { "kind": "team", "id": "commerce" }, "application": "orders-service" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Application membership is a governed relationship, not an open payload field." },
+        { "name": "invalid-status", "data": { "title": "Invalid context", "payload": { "identifier": "ordering", "status": "deployed", "purpose": "Own orders.", "owner": { "kind": "team", "id": "commerce" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Context lifecycle is a closed enum and rejects deployment vocabulary." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

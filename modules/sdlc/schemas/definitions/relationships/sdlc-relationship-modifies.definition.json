@@ -1,0 +1,39 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_modifies",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC modifies relationship definition",
+  "summary": "Governed SDLC relationship policy for the modifies predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC modifies relationship.",
+  "payload": {
+    "predicate": "modifies",
+    "category": "logical",
+    "semanticFamily": "implementation",
+    "inversePredicate": "modifiedBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "work-item",
+        "git-commit-projection",
+        "execution-run"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "code-artifact"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.modifies.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

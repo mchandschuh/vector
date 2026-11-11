@@ -1,0 +1,6 @@
+{
+  "logicalId": "relationship_audit_alpha_supports",
+  "predicate": "auditAlphaSupports",
+  "category": "evidentiary",
+  "storageMode": "asserted"
+}

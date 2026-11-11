@@ -1,0 +1,33 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_habits_score_for",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "habits",
+  "title": "Habits scoreFor relationship definition",
+  "summary": "Governed relationship connecting an inferred score to the habit it evaluates.",
+  "content": "Defines the local direct relationship used to connect one habit-score record to one habit while preserving exact immutable endpoint versions.",
+  "payload": {
+    "predicate": "scoreFor",
+    "category": "logical",
+    "semanticFamily": "habits.evaluation",
+    "inversePredicate": "hasScore",
+    "source": {
+      "allowedLogicalTypes": ["habit-score"]
+    },
+    "target": {
+      "allowedLogicalTypes": ["habit"]
+    },
+    "cardinality": {
+      "source": "one",
+      "target": "many",
+      "ruleId": "habits.scoreFor.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "deny",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "monitoring": {
+    "intervalSeconds": 10,
+    "stallLimit": 3,
+    "reviewerModel": "inception/mercury-2.5",
+    "onStalled": "terminate",
+    "onFailed": "terminate",
+    "onConcerning": "alert",
+    "timeoutSeconds": 0,
+    "maxCostUsd": null,
+    "maxTokens": null
+  },
+  "summarizer": {
+    "enabled": true,
+    "intervalSeconds": 1,
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3.5-lightning:free"
+  },
+  "pipeline": {
+    "mode": "sequential",
+    "agent": {
+      "skills": [
+        ".cline/skills/process/SKILL.md",
+        ".cline/skills/domain-module-development/SKILL.md"
+      ]
+    },
+    "planner": {
+      "stepsDir": ".docs/workflows/sdlc/phases/05/steps",
+      "idPattern": "^(P5B-\\d+)-",
+      "runLabel": "Phase 5B",
+      "settlementTimeoutSeconds": 1200,
+      "agent": {
+        "model": "openai/gpt-5.6-terra"
+      }
+    },
+    "problemDecomposer": {
+      "thresholdBytes": 120000,
+      "maxImplementors": 30,
+      "maxActMemoryDumpBytes": 80000,
+      "settlementTimeoutSeconds": 1200,
+      "agent": {
+        "model": "nvidia/nemotron-3.5-lightning:free"
+      }
+    },
+    "implementor": {
+       "settlementTimeoutSeconds": 1200,
+       "agent": {
+        "model": "openai/gpt-5.6-terra"
+      }
+    }
+  }
+}

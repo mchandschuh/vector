@@ -1,0 +1,7 @@
+{
+  "logicalId": "relationship_audit_alpha_consumes",
+  "predicate": "auditAlphaConsumes",
+  "category": "logical",
+  "storageMode": "asserted",
+  "crossNamespace": "allow"
+}

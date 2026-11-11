@@ -1,0 +1,40 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_deployed_as",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC deployedAs relationship definition",
+  "summary": "Governed SDLC relationship policy for the deployedAs predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC deployedAs relationship.",
+  "payload": {
+    "predicate": "deployedAs",
+    "category": "evidentiary",
+    "semanticFamily": "release",
+    "inversePredicate": "deploys",
+    "source": {
+      "allowedLogicalTypes": [
+        "code-snapshot",
+        "workspace-snapshot",
+        "build",
+        "release"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "deployment"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.deployedAs.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "asserted",
+    "crossNamespace": "inherit",
+    "carryPolicy": "never"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_interaction_profile",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC interaction-profile schema",
+  "summary": "Versioned presentation-only interaction preferences for one exact product feature.",
+  "content": "Defines a closed interaction-profile payload that changes explanation and question presentation without granting authority or changing semantic readiness.",
+  "payload": {
+    "targetLogicalType": "interaction-profile",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC interaction-profile record envelope",
+      "description": "Closed presentation-only interaction preferences; this record contains no model, tool, workflow, approval, or product-truth authority.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable title for this immutable interaction-profile version." },
+        "summary": { "type": "string", "description": "Optional concise presentation summary without semantic product truth." },
+        "content": { "type": "string", "description": "Optional durable descriptive content for the presentation preference record." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label." }, "description": "Optional navigation labels for this presentation-only record." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": true, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed timestamp for this immutable record version." } }, "description": "System metadata attached to the immutable record version." },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "product", "preferences", "authority", "sourceRefs", "lifecycle"],
+          "description": "Closed presentation-only interaction preferences and exact provenance.",
+          "properties": {
+            "kind": { "const": "presentation-only", "description": "Fixed classification proving this payload cannot represent product truth or execution authority." },
+            "product": { "$ref": "#/$defs/exactRef", "description": "Exact same-namespace feature version whose interaction presentation this profile serves." },
+            "preferences": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["technicalLevel", "plainLanguageFirst", "explainTermsOnFirstUse", "preferredQuestionBatchSize", "showRecommendationBeforeDetail", "includeTradeoffs", "includeTechnicalDetailOnRequest"],
+              "description": "Presentation preferences only; none changes required controls or semantic readiness.",
+              "properties": {
+                "technicalLevel": { "type": "string", "enum": ["guided", "product-aware", "technical", "mixed"], "description": "Preferred explanation level; it changes wording, not required governance." },
+                "plainLanguageFirst": { "type": "boolean", "description": "When true, present plain-language explanation before specialized terminology." },
+                "explainTermsOnFirstUse": { "type": "boolean", "description": "When true, explain a technical term at its first presentation." },
+                "preferredQuestionBatchSize": { "type": "integer", "minimum": 1, "maximum": 20, "description": "Preferred number of independent questions presented together; it does not authorize or reorder dependent questions." },
+                "showRecommendationBeforeDetail": { "type": "boolean", "description": "When true, present a recommendation summary before optional supporting detail." },
+                "includeTradeoffs": { "type": "boolean", "description": "When true, include tradeoff explanations when available." },
+                "includeTechnicalDetailOnRequest": { "type": "boolean", "description": "When true, offer technical detail when requested without suppressing required information." }
+              }
+            },
+            "authority": { "$ref": "#/$defs/actorRef", "description": "Human authority who supplied or authorized these presentation preferences; this is not execution or approval authority." },
+            "sourceRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exactRef" }, "description": "Exact source versions supporting this presentation preference change." },
+            "lifecycle": {
+              "type": "object", "additionalProperties": false, "required": ["sourceIdempotencyKey", "requestDigest"], "description": "Immutable lifecycle provenance for replay and successor detection.",
+              "properties": {
+                "sourceIdempotencyKey": { "type": "string", "minLength": 1, "description": "Stable source retry identity for this exact preference request." },
+                "requestDigest": { "$ref": "#/$defs/sha256Digest", "description": "Canonical digest of the product, preferences, authority, and source refs." },
+                "predecessor": { "$ref": "#/$defs/exactRef", "description": "Exact prior interaction-profile version when this payload is a successor." }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "sha256Digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Canonical SHA-256 digest with the sha256: prefix.", "examples": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] },
+        "exactRef": { "type": "object", "additionalProperties": false, "required": ["namespace", "logicalId", "recordId", "version"], "description": "Exact immutable same-namespace record version reference.", "properties": { "namespace": { "type": "string", "minLength": 1, "description": "Namespace containing the referenced record version." }, "logicalId": { "type": "string", "minLength": 1, "description": "Stable logical identity of the referenced record." }, "recordId": { "type": "string", "minLength": 1, "description": "Immutable physical record-version identity." }, "version": { "type": "integer", "minimum": 1, "description": "Positive immutable version number." } } },
+        "actorRef": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "description": "Attributed preference authority without execution or approval capabilities.", "properties": { "kind": { "const": "human", "description": "Only a human may supply interaction preferences." }, "id": { "type": "string", "minLength": 1, "description": "Stable human authority identity." } } }
+      },
+      "x-negativeExamples": [
+        { "name": "agent-authority", "data": { "title": "Interaction", "payload": { "kind": "presentation-only", "authority": { "kind": "agent", "id": "agent-1" } }, "metadata": { "timestamp": "2026-09-23T00:00:00Z" } }, "reason": "The authority kind const rejects agent attribution." },
+        { "name": "workflow-capability-field", "data": { "title": "Interaction", "payload": { "kind": "presentation-only", "preferences": {}, "capabilityIds": ["cap.execute"] }, "metadata": { "timestamp": "2026-09-23T00:00:00Z" } }, "reason": "The closed payload rejects execution capability fields." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

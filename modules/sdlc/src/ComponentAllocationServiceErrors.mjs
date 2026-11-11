@@ -1,0 +1,1 @@
+export class DesignSpecValidatorError extends Error{constructor(reasonCode,message,violations=[]){super(message);this.name='DesignSpecValidatorError';this.reasonCode=reasonCode;this.code=`SDLC_DESIGN_SPEC_${reasonCode}`;this.violations=violations;}}

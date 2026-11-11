@@ -1,0 +1,51 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_data_store",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Data Store schema",
+  "summary": "Versioned schema definition for physical or logical persistence resources.",
+  "content": "Defines the closed persisted Vector record envelope and data-store identity contract without conflating persistence resources with data-domain ownership or deployment placement.",
+  "payload": {
+    "targetLogicalType": "data-store",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC data-store record envelope",
+      "description": "A closed immutable record for one physical or logical persistence resource that may persist governed data domains.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable non-empty name for this data-store record version." },
+        "summary": { "type": "string", "description": "Optional concise synopsis of the store's persistence role." },
+        "content": { "type": "string", "description": "Optional durable human-readable context for this data-store version." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label associated with this data store." }, "description": "Optional non-empty labels used to classify this data store." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": false, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed UTC timestamp assigned when this immutable data-store version is written." } }, "description": "Closed system metadata associated with this immutable data-store version." },
+        "payload": {
+          "type": "object",
+          "required": ["identifier", "kind", "technology", "status", "owner"],
+          "additionalProperties": false,
+          "properties": {
+            "identifier": { "type": "string", "minLength": 1, "description": "Stable identity for the persistence resource independent of deployment placement." },
+            "kind": { "type": "string", "enum": ["relational", "document", "key-value", "graph", "object", "search", "stream", "file", "other"], "description": "Persistence form: relational, document, key-value, graph, object, search, stream, file, or an explicitly classified alternative." },
+            "technology": { "type": "string", "minLength": 1, "description": "Non-empty technology or service family used by the store, such as PostgreSQL, S3, or Redis; credentials and connection secrets are excluded." },
+            "status": { "type": "string", "enum": ["planned", "active", "deprecated", "retired"], "description": "Store lifecycle state: planned is being designed, active is current, deprecated is being replaced, and retired is no longer current." },
+            "owner": { "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef", "description": "Actor accountable for the persistence resource's lifecycle and policy; data-domain ownership is separate." },
+            "extensions": { "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions", "description": "Namespaced module-specific values not covered by the data-store identity contract." }
+          },
+          "description": "Closed data-store identity, persistence technology, lifecycle, and authority data."
+        }
+      },
+      "examples": [
+        { "title": "Orders primary database", "summary": "Relational persistence for order records.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "orders-primary", "kind": "relational", "technology": "PostgreSQL", "status": "active", "owner": { "kind": "team", "id": "commerce-platform" } } },
+        { "title": "Catalog object store", "summary": "Object persistence for catalog media.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "catalog-media", "kind": "object", "technology": "S3-compatible object storage", "status": "planned", "owner": { "kind": "team", "id": "catalog" } } }
+      ],
+      "x-negativeExamples": [
+        { "name": "missing-technology", "data": { "title": "Invalid store", "payload": { "identifier": "orders-primary", "kind": "relational", "status": "active", "owner": { "kind": "team", "id": "commerce" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Every data store requires a technology family." },
+        { "name": "deployment-placement-in-store", "data": { "title": "Invalid store", "payload": { "identifier": "orders-primary", "kind": "relational", "technology": "PostgreSQL", "status": "active", "owner": { "kind": "team", "id": "commerce" }, "environment": "production" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Deployment environment is separate placement vocabulary and is rejected from store identity." },
+        { "name": "domain-ownership-in-store", "data": { "title": "Invalid store", "payload": { "identifier": "orders-primary", "kind": "relational", "technology": "PostgreSQL", "status": "active", "owner": { "kind": "team", "id": "commerce" }, "dataDomain": "orders" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Data-domain persistence is a governed relationship, not a store identity field." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

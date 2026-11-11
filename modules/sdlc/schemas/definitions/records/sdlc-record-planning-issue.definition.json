@@ -1,0 +1,159 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_planning_issue",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC planning-issue schema",
+  "summary": "Versioned same-family schema for assumption, ambiguity, and contradiction planning issues.",
+  "content": "Defines the closed persisted Vector record envelope and evolved planning-issue payload contract; B0010 assumptions remain compatible while P9-18 adds ambiguity and contradiction representations.",
+  "payload": {
+    "targetLogicalType": "planning-issue",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable non-empty title for this immutable planning issue version." },
+        "summary": { "type": "string", "description": "Optional concise summary for deterministic navigation of this planning issue." },
+        "content": { "type": "string", "description": "Optional durable human-readable content without hidden runtime semantics." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty stable label retained as planning issue metadata." }, "description": "Optional non-empty labels used to classify this planning issue for navigation." },
+        "metadata": {
+          "type": "object",
+          "required": ["timestamp"],
+          "additionalProperties": true,
+          "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed UTC timestamp assigned to this immutable record version." } },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "state", "materiality", "statement", "product", "owner", "sourceRefs", "affectedRefs", "affectedGates"],
+          "description": "Closed same-family planning-issue payload for assumptions, ambiguities, and contradictions; lifecycle mutation remains a separate service.",
+          "properties": {
+            "kind": { "type": "string", "enum": ["assumption", "ambiguity", "contradiction"], "description": "Planning issue kind in the evolved B0010-compatible family." },
+            "state": { "type": "string", "enum": ["active", "review-required", "expired", "resolved", "rejected", "superseded"], "description": "Bounded lifecycle state of this immutable planning-issue version; rejected and superseded are durable dispositions owned by P9-19." },
+            "materiality": { "type": "string", "enum": ["non-blocking", "blocking"], "description": "Whether this assumption blocks only named gates or remains non-blocking." },
+            "statement": { "type": "string", "minLength": 1, "description": "Non-empty human-readable statement of the applied policy assumption." },
+            "product": { "$ref": "#/$defs/exactRef", "description": "Exact immutable product or feature version to which the assumption applies." },
+            "owner": { "$ref": "#/$defs/actorRef", "description": "Authority responsible for assumption review and follow-up." },
+            "sourceRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exactRef" }, "description": "Exact immutable source versions consulted by the policy evaluation." },
+            "affectedRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exactRef" }, "description": "Exact known semantic dependents affected by this assumption." },
+            "affectedGates": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Bounded gate identifier explicitly affected by this assumption." }, "uniqueItems": true, "description": "Explicit gate identifiers; blocking is never implicit or global." },
+            "provenance": { "type": "object", "additionalProperties": false, "required": ["producer", "policyVersion", "contextDigest"], "description": "Exact producer, policy, and bounded context provenance for this representation.", "properties": { "producer": { "type": "string", "minLength": 1, "description": "Producer identity or deterministic service." }, "policyVersion": { "type": "string", "minLength": 1, "description": "Exact planning-issue representation policy version." }, "contextDigest": { "$ref": "#/$defs/sha256Digest", "description": "Digest of bounded source context." } } },
+            "assumption": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["origin", "defaultId", "appliedValue", "appliedValueDigest", "policy", "applicability", "appliedBy"],
+              "description": "Durable attribution and applicability evidence for the applied policy default.",
+              "properties": {
+                "origin": { "const": "policy-default", "description": "Origin classification proving this value came from an adopted policy default." },
+                "defaultId": { "type": "string", "minLength": 1, "description": "Stable identifier of the default within the adopted policy." },
+                "appliedValue": { "description": "Exact JSON-compatible value snapshot applied by the policy output." },
+                "appliedValueDigest": { "$ref": "#/$defs/sha256Digest", "description": "Canonical SHA-256 digest of the exact applied value snapshot." },
+                "policy": {
+                  "description": "Exact adopted policy identity and immutable content digest authorizing this default.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "version", "digest"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1, "description": "Stable identity of the adopted policy authorizing this default." },
+                    "version": { "type": "string", "minLength": 1, "description": "Exact adopted policy version used for this applicability decision." },
+                    "digest": { "$ref": "#/$defs/sha256Digest", "description": "Canonical SHA-256 digest of the adopted policy content." }
+                  }
+                },
+                "applicability": {
+                  "description": "Deterministic evaluator identity, positive result, and exact inputs used for eligibility.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["evaluatorId", "evaluatorVersion", "result", "inputRefs", "inputDigest"],
+                  "properties": {
+                    "evaluatorId": { "type": "string", "minLength": 1, "description": "Stable identity of the deterministic applicability evaluator." },
+                    "evaluatorVersion": { "type": "string", "minLength": 1, "description": "Exact evaluator version used to produce the eligibility result." },
+                    "result": { "const": "eligible-low-risk", "description": "Positive policy result required before an assumption can be persisted." },
+                    "inputRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exactRef" }, "description": "Exact immutable input versions consulted by the evaluator." },
+                    "inputDigest": { "$ref": "#/$defs/sha256Digest", "description": "Canonical SHA-256 digest of the evaluator input set." }
+                  }
+                },
+                "appliedBy": { "$ref": "#/$defs/actorRef", "description": "Deterministic service actor that materialized the assumption, not a human-fact assertion." }
+              }
+            },
+            "ambiguity": { "type": "object", "additionalProperties": false, "required": ["question", "rationale"], "description": "Bounded unresolved ambiguity details.", "properties": { "question": { "type": "string", "minLength": 1, "description": "Question that remains unresolved." }, "rationale": { "type": "string", "minLength": 1, "description": "Why the ambiguity affects planning." } } },
+            "contradiction": { "type": "object", "additionalProperties": false, "required": ["claims"], "description": "Competing claims retained without reusing the evidentiary contradicts predicate.", "properties": { "claims": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1, "description": "One competing claim." }, "description": "Competing claims requiring explicit later resolution." }, "resolutionRequired": { "type": "boolean", "description": "Whether explicit resolution is required; representation does not resolve it." } } },
+            "review": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["triggers"],
+              "description": "Closed review triggers and optional expiry state for later reevaluation.",
+              "properties": {
+                "triggers": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "enum": ["policy-superseded", "applicability-input-superseded", "expires-at", "explicit-review"], "description": "Closed event that requires review or expiry of the assumption." },
+                  "description": "One or more deterministic events that trigger assumption review."
+                },
+                "expiresAt": { "type": "string", "format": "date-time", "description": "UTC expiry instant required when the expires-at trigger is selected." }
+              },
+              "allOf": [
+                {
+                  "if": { "properties": { "triggers": { "description": "Review trigger list inspected to determine whether expiry time is required.", "contains": { "const": "expires-at", "description": "Expiry trigger requiring an explicit expiresAt timestamp." } } }, "required": ["triggers"] },
+                  "then": { "required": ["expiresAt"] },
+                  "else": { "not": { "required": ["expiresAt"] } }
+                }
+              ]
+            },
+            "extensions": { "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions", "description": "Namespaced lifecycle metadata retained without broadening the semantic planning-issue payload." }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "kind": { "const": "assumption", "description": "Selects the B0010 policy-default assumption detail branch." } }, "required": ["kind"] },
+              "then": { "required": ["assumption"], "not": { "anyOf": [{ "required": ["ambiguity"] }, { "required": ["contradiction"] }] } }
+            },
+            {
+              "if": { "properties": { "kind": { "const": "ambiguity", "description": "Selects the bounded unresolved ambiguity detail branch." } }, "required": ["kind"] },
+              "then": { "required": ["ambiguity"], "not": { "anyOf": [{ "required": ["assumption"] }, { "required": ["contradiction"] }] } }
+            },
+            {
+              "if": { "properties": { "kind": { "const": "contradiction", "description": "Selects the competing-claims contradiction detail branch." } }, "required": ["kind"] },
+              "then": { "required": ["contradiction"], "not": { "anyOf": [{ "required": ["assumption"] }, { "required": ["ambiguity"] }] } }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "exactRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "logicalId", "recordId", "version"],
+          "properties": {
+            "namespace": { "type": "string", "minLength": 1, "description": "Namespace containing the exact referenced record version." },
+            "logicalId": { "type": "string", "minLength": 1, "description": "Stable logical identity of the exact referenced record." },
+            "recordId": { "type": "string", "minLength": 1, "description": "Immutable physical identity of the exact referenced record version." },
+            "version": { "type": "integer", "minimum": 1, "description": "Positive immutable version number of the referenced record." }
+          }
+        },
+        "actorRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "type": "string", "minLength": 1, "description": "Closed authority kind responsible for the referenced action or review." },
+            "id": { "type": "string", "minLength": 1, "description": "Stable authority identity within the declared actor kind." }
+          }
+        },
+        "sha256Digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "x-negativeExamples": [
+        { "name": "unknown-payload-field", "data": { "title": "Invalid", "payload": { "kind": "assumption", "unexpected": true }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "The payload is closed and rejects unknown properties." },
+        { "name": "missing-kind-details", "data": { "title": "Invalid", "payload": { "kind": "contradiction", "state": "active", "materiality": "blocking", "statement": "Conflicting.", "product": {}, "owner": {}, "sourceRefs": [], "affectedRefs": [], "affectedGates": [], "provenance": {} }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "Each evolved planning-issue kind requires its own closed details." },
+        { "name": "missing-exact-version", "data": { "title": "Invalid", "payload": { "kind": "assumption", "product": { "namespace": "team", "logicalId": "feature", "recordId": "record" } }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "Every exact reference requires an immutable version." },
+        { "name": "expiry-trigger-without-time", "data": { "title": "Invalid", "payload": { "kind": "assumption", "review": { "triggers": ["expires-at"] } }, "metadata": { "timestamp": "2026-09-22T00:00:00Z" } }, "reason": "An expires-at trigger requires expiresAt." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

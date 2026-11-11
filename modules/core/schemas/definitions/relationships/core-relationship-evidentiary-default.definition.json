@@ -1,0 +1,16 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_core_evidentiary_default",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "core",
+  "title": "Core permissive evidentiary relationship default",
+  "summary": "Compatibility policy for genuinely generic evidentiary relationships.",
+  "content": "The protected evidentiary default policy allows generic evidence relationships when no named governed predicate is requested.",
+  "payload": {
+    "isDefault": true,
+    "category": "evidentiary"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

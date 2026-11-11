@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vdb://schemas/core/module-installation/1",
+  "title": "Vector module installation record v1",
+  "description": "Canonical persisted provenance and lifecycle contract for a trusted domain-module installation.",
+  "type": "object",
+  "required": [
+    "title",
+    "content",
+    "payload",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable durable title identifying the record for operators and search."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional concise durable synopsis used for navigation without replacing full content."
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable durable explanation of the record purpose, scope, and provenance."
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One non-empty classification label assigned to this record."
+      },
+      "description": "Optional unique non-empty classification labels used for filtering and retrieval."
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "timestamp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "System-managed UTC instant at which this immutable record version was written."
+        },
+        "definitionVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional release version of the trusted schema definition that validated this record."
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+          },
+          "additionalProperties": true,
+          "description": "Optional namespaced extension map reserved for compatible producer-specific metadata."
+        }
+      },
+      "description": "Closed system and definition metadata for this immutable record version."
+    },
+    "payload": {
+      "$idSuffix": "module-installation",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moduleId",
+        "moduleVersion",
+        "sourceKind",
+        "sourceLocation",
+        "canonicalSourceLocation",
+        "entrypoint",
+        "apiVersion",
+        "status",
+        "installedAt",
+        "installedBy"
+      ],
+      "properties": {
+        "moduleId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$",
+          "description": "Immutable lowercase module protocol identifier; never inferred from a directory or display name."
+        },
+        "moduleVersion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Release version declared by the verified module manifest and active runtime identity."
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "local-path",
+            "package"
+          ],
+          "description": "Verified source resolution mechanism used to load this exact module release."
+        },
+        "sourceLocation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Configured source locator retained as provenance; it never grants authorization or identity."
+        },
+        "canonicalSourceLocation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verifier-resolved canonical source locator used only for executable runtime provenance."
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+\\.(?:js|mjs|cjs)$",
+          "description": "Verified module-relative JavaScript entrypoint selected by the trusted source verifier."
+        },
+        "sourceIntegrity": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "Optional verified SHA-256 tree digest of the trusted module release."
+        },
+        "apiVersion": {
+          "const": 1,
+          "description": "Core domain-module API version implemented by the verified module release."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "disabled",
+            "unavailable"
+          ],
+          "description": "Current namespace-scoped lifecycle state of this persisted module installation."
+        },
+        "installedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC instant at which the module installation lifecycle revision was recorded."
+        },
+        "installedBy": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+          "description": "Stable actor or system identifier that performed this installation lifecycle action."
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+              },
+              "additionalProperties": true,
+              "description": "Optional namespaced extension map for forward-compatible producer data."
+            }
+          },
+          "description": "Closed optional installation configuration with explicit compatible extension space."
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+          },
+          "additionalProperties": true,
+          "description": "Optional namespaced extension map for forward-compatible producer data."
+        }
+      },
+      "$defs": {},
+      "examples": [
+        {
+          "title": "Install SDLC module",
+          "content": "Trusted SDLC module installed after source verification.",
+          "metadata": {
+            "timestamp": "2026-07-31T12:00:00Z"
+          },
+          "payload": {
+            "moduleId": "sdlc",
+            "moduleVersion": "1.0.0",
+            "sourceKind": "local-path",
+            "sourceLocation": "/trusted/modules/sdlc",
+            "canonicalSourceLocation": "/trusted/modules/sdlc",
+            "entrypoint": "index.js",
+            "sourceIntegrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "apiVersion": 1,
+            "status": "active",
+            "installedAt": "2026-07-31T12:00:00Z",
+            "installedBy": "core.installer"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "name": "rejects display-name module identity",
+          "data": {
+            "title": "Bad",
+            "content": "Bad module ID example.",
+            "metadata": {
+              "timestamp": "2026-07-31T12:00:00Z"
+            },
+            "payload": {
+              "moduleId": "SDLC Module",
+              "moduleVersion": "1",
+              "sourceKind": "package",
+              "sourceLocation": "sdlc",
+              "canonicalSourceLocation": "sdlc",
+              "entrypoint": "index.js",
+              "apiVersion": 1,
+              "status": "active",
+              "installedAt": "2026-07-31T12:00:00Z",
+              "installedBy": "core.installer"
+            }
+          },
+          "reason": "moduleId must use the stable lowercase module-ID grammar."
+        }
+      ],
+      "description": "Closed typed domain payload governed by this core record schema."
+    }
+  },
+  "$defs": {},
+  "examples": [
+    {
+      "title": "Install SDLC module",
+      "content": "Trusted SDLC module installed after source verification.",
+      "metadata": {
+        "timestamp": "2026-07-31T12:00:00Z"
+      },
+      "payload": {
+        "moduleId": "sdlc",
+        "moduleVersion": "1.0.0",
+        "sourceKind": "local-path",
+        "sourceLocation": "/trusted/modules/sdlc",
+        "canonicalSourceLocation": "/trusted/modules/sdlc",
+        "entrypoint": "index.js",
+        "sourceIntegrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "apiVersion": 1,
+        "status": "active",
+        "installedAt": "2026-07-31T12:00:00Z",
+        "installedBy": "core.installer"
+      }
+    }
+  ],
+  "x-negativeExamples": [
+    {
+      "name": "rejects display-name module identity",
+      "data": {
+        "title": "Bad",
+        "content": "Bad module ID example.",
+        "metadata": {
+          "timestamp": "2026-07-31T12:00:00Z"
+        },
+        "payload": {
+          "moduleId": "SDLC Module",
+          "moduleVersion": "1",
+          "sourceKind": "package",
+          "sourceLocation": "sdlc",
+          "canonicalSourceLocation": "sdlc",
+          "entrypoint": "index.js",
+          "apiVersion": 1,
+          "status": "active",
+          "installedAt": "2026-07-31T12:00:00Z",
+          "installedBy": "core.installer"
+        }
+      },
+      "reason": "moduleId must use the stable lowercase module-ID grammar."
+    }
+  ]
+}

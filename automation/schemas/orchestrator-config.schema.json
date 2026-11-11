@@ -1,0 +1,504 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vdb://automation/orchestrator-config/1",
+  "title": "automation/orchestrator.js configuration",
+  "description": "Configuration object accepted by automation/orchestrator.js, either via --config <path-to-json-file> or piped to stdin. The supported form is one direct in-process pipeline plus optional monitoring and centralized summarizer settings. A direct pipeline declares its shared host-loaded skill policy at pipeline.agent and optional per-role scalar or skill overrides at each stage's agent object; retired role-level model, provider, thinking, and skills keys are rejected. The legacy step_iterator form remains schema-recognized only so the CLI can fail with an explicit migration message; it must not be combined with pipeline. IMPORTANT: whenever this schema changes, update it and automation/README.md's orchestrator section in the same commit, and add a matching accept/reject fixture under automation/test/fixtures/orchestrator/configs/ -- see automation/README.md's 'Keeping the orchestrator config schema up to date' section for the full procedure.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "monitoring": {
+      "$ref": "#/$defs/monitoring",
+      "description": "Optional overrides for the Monitor's periodic reviewer loop; every field has a documented default, so this whole key may be omitted."
+    },
+    "step_iterator": {
+      "$ref": "#/$defs/stepIteratorTask",
+      "description": "Present only when this config targets the 'step_iterator' registered agentic task. Mutually exclusive with any other registered task key (exactly one task key is required)."
+    },
+    "pipeline": {
+      "$ref": "#/$defs/pipeline",
+      "description": "Direct in-process planner → problem decomposer → sequential implementor pipeline. This is the supported orchestration form; it is mutually exclusive with the legacy step_iterator task key."
+    },
+    "summarizer": {
+      "$ref": "#/$defs/summarizer",
+      "description": "Optional centralized, non-authoritative current-stage event-log summarizer. Pipeline roles do not call or depend on it."
+    }
+  },
+  "oneOf": [
+    { "required": ["pipeline"], "not": { "required": ["step_iterator"] }, "description": "The supported direct role-pipeline configuration branch." },
+    { "required": ["step_iterator"], "not": { "required": ["pipeline"] }, "description": "The legacy child-process configuration branch, accepted only to provide an explicit migration error." }
+  ],
+  "examples": [
+    {
+      "pipeline": {
+        "mode": "sequential",
+        "agent": {
+          "skills": [
+            ".cline/skills/process/SKILL.md",
+            ".cline/skills/domain-module-development/SKILL.md"
+          ]
+        },
+        "planner": {
+          "stepsDir": "automation/test/fixtures/step_iterator/steps",
+          "agent": { "model": "openai/gpt-5.6-luna" }
+        },
+        "problemDecomposer": {
+          "thresholdBytes": 120000,
+          "maxImplementors": 3,
+          "maxActMemoryDumpBytes": 80000,
+          "agent": { "model": "inception/mercury-2.5" }
+        },
+        "implementor": {
+          "agent": {
+            "model": "openai/gpt-5.6-luna",
+            "skills": [".cline/skills/process/SKILL.md"]
+          }
+        }
+      }
+    }
+  ],
+  "x-negativeExamples": [
+    {
+      "name": "rejects two agentic-task keys in one config",
+      "data": {
+        "step_iterator": {
+          "stepsDir": "steps"
+        },
+        "another_task": {
+          "someOption": true
+        }
+      },
+      "reason": "additionalProperties: false on the root object rejects any key besides 'monitoring', 'pipeline', and the legacy 'step_iterator' migration key."
+    },
+    {
+      "name": "rejects an invalid monitoring.onFailed action",
+      "data": {
+        "monitoring": {
+          "onFailed": "ignore"
+        },
+        "step_iterator": {
+          "stepsDir": "steps"
+        }
+      },
+      "reason": "monitoring.onFailed must be one of the verdictAction enum values ('alert' or 'terminate'); 'ignore' is not a recognized action."
+    },
+    {
+      "name": "rejects a non-positive monitoring.stallLimit",
+      "data": {
+        "monitoring": {
+          "stallLimit": 0
+        },
+        "step_iterator": {
+          "stepsDir": "steps"
+        }
+      },
+      "reason": "monitoring.stallLimit must be a positive integer because zero would disable the consecutive-review threshold while still appearing configured."
+    },
+    {
+      "name": "rejects a direct pipeline without base skills",
+      "data": {
+        "pipeline": {
+          "mode": "sequential",
+          "agent": {},
+          "planner": { "stepsDir": "steps" },
+          "problemDecomposer": { "thresholdBytes": 10, "maxImplementors": 1, "maxActMemoryDumpBytes": 10 },
+          "implementor": {}
+        }
+      },
+      "reason": "pipeline.agent requires skills so every direct role has explicit host-loaded common instructions in addition to the resolver's mandatory process baseline."
+    },
+    {
+      "name": "rejects unknown stage agent settings",
+      "data": {
+        "pipeline": {
+          "mode": "sequential",
+          "agent": { "skills": [".cline/skills/process/SKILL.md"] },
+          "planner": { "stepsDir": "steps", "agent": { "unknownSetting": true } },
+          "problemDecomposer": { "thresholdBytes": 10, "maxImplementors": 1, "maxActMemoryDumpBytes": 10 },
+          "implementor": {}
+        }
+      },
+      "reason": "agentConfig has additionalProperties: false, preventing misspelled or unimplemented stage agent settings from silently changing role policy."
+    },
+    {
+      "name": "rejects retired planner-only skills",
+      "data": {
+        "pipeline": {
+          "mode": "sequential",
+          "agent": { "skills": [".cline/skills/process/SKILL.md"] },
+          "planner": { "stepsDir": "steps", "skills": [".cline/skills/domain-module-development/SKILL.md"] },
+          "problemDecomposer": { "thresholdBytes": 10, "maxImplementors": 1, "maxActMemoryDumpBytes": 10 },
+          "implementor": {}
+        }
+      },
+      "reason": "plannerRole has additionalProperties: false; skills must be declared in pipeline.agent or planner.agent so the resolver applies them rather than silently ignoring a legacy key."
+    },
+    {
+      "name": "rejects retired direct-role model",
+      "data": {
+        "pipeline": {
+          "mode": "sequential",
+          "agent": { "skills": [".cline/skills/process/SKILL.md"] },
+          "planner": { "stepsDir": "steps", "model": "openai/gpt-5.6-luna" },
+          "problemDecomposer": { "thresholdBytes": 10, "maxImplementors": 1, "maxActMemoryDumpBytes": 10 },
+          "implementor": {}
+        }
+      },
+      "reason": "plannerRole has additionalProperties: false; a role model must be declared as planner.agent.model so it inherits the shared pipeline agent policy and cannot be silently ignored as a retired key."
+    },
+    {
+      "name": "rejects non-positive direct-role settlement timeout",
+      "data": {
+        "pipeline": {
+          "mode": "sequential",
+          "agent": { "skills": [".cline/skills/process/SKILL.md"] },
+          "planner": { "stepsDir": "steps", "settlementTimeoutSeconds": 0 },
+          "problemDecomposer": { "thresholdBytes": 10, "maxImplementors": 1, "maxActMemoryDumpBytes": 10 },
+          "implementor": {}
+        }
+      },
+      "reason": "Each direct role's settlementTimeoutSeconds has minimum: 1 because zero or a negative value would immediately time out a normal role execution."
+    }
+  ],
+  "$defs": {
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed configuration for direct role execution in one shared checkout. Only sequential execution is supported because implementors may edit files and run tests.",
+      "required": ["mode", "agent", "planner", "problemDecomposer", "implementor"],
+      "properties": {
+        "mode": { "type": "string", "const": "sequential", "description": "Execution mode. Only sequential is permitted; parallel implementors are unsafe in a shared checkout.", "examples": ["sequential"] },
+        "agent": { "allOf": [{ "$ref": "#/$defs/agentConfig" }, { "required": ["skills"], "description": "The base agent policy must explicitly declare at least one configured skill; the resolver also enforces the process-skill baseline." }], "description": "Required common agent policy inherited by planner, problem decomposer, and every implementor package. Its skills are host-loaded before every role invocation; a stage agent object may override scalar fields or replace its non-mandatory skill list." },
+        "planner": { "$ref": "#/$defs/plannerRole", "description": "Plan-only role configuration that produces the memory-dump handoff." },
+        "problemDecomposer": { "$ref": "#/$defs/problemDecomposerRole", "description": "Read-only role configuration that routes large handoffs into bounded ACT packages." },
+        "implementor": { "$ref": "#/$defs/implementorRole", "description": "ACT-only role configuration used once for every allocated package." }
+      }
+    },
+    "summarizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Centralized operator commentary service. It reads bounded filtered event-log excerpts, has no tools, and cannot affect pipeline success/failure.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false, "description": "Enable periodic current-stage summaries. Omitted means disabled so existing runs do not add model requests unexpectedly." },
+        "intervalSeconds": { "type": "number", "exclusiveMinimum": 0, "default": 5, "description": "Seconds between best-effort summary requests while a direct role is active.", "examples": [5] },
+        "provider": { "type": ["string", "null"], "default": null, "description": "Provider id for summarizer requests. null uses the configured default provider." },
+        "model": { "type": "string", "minLength": 1, "default": "nvidia/nemotron-3.5-lightning:free", "description": "Provider-qualified model used for concise summaries. The default is a free OpenRouter text model." }
+      }
+    },
+    "agentConfig": {
+      "type": "object", "additionalProperties": false,
+      "description": "Common direct-role model and skill policy. At a role stage, scalar values override this base; a present stage skills list replaces the base skills while the process skill remains mandatory.",
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "description": "Provider id used by this role when set, for example 'openrouter'." },
+        "model": { "type": "string", "minLength": 1, "description": "Provider-qualified model id used by this role when set.", "examples": ["openai/gpt-5.6-luna"] },
+        "thinking": { "type": "string", "minLength": 1, "description": "Reasoning effort forwarded as the SDK reasoningEffort value when set.", "examples": ["medium", "high"] },
+        "skills": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "description": "Repository-relative or absolute path to one host-loaded skill document." }, "description": "Skill documents injected into this role prompt. The process skill is always included even when omitted here; stage presence replaces base skills.", "examples": [[".cline/skills/process/SKILL.md", ".cline/skills/domain-module-development/SKILL.md"]] }
+      }
+    },
+    "plannerRole": {
+      "type": "object", "additionalProperties": false,
+      "description": "Planner role configuration. It reuses step discovery inputs but never enters ACT mode.",
+      "required": ["stepsDir"],
+      "properties": {
+        "stepsDir": { "type": "string", "description": "Directory containing step markdown files, relative to repository root or absolute.", "examples": ["automation/test/fixtures/step_iterator/steps"] },
+        "idPattern": { "type": "string", "description": "JavaScript regular expression with a capture group for step ids.", "examples": ["^(P5A-\\d+)-"] },
+        "todo": { "type": "string", "description": "Optional ledger path; defaults to the parent todo.md of stepsDir." },
+        "agent": { "$ref": "#/$defs/agentConfig", "description": "Optional planner-specific override of the inherited pipeline agent policy. Put planner provider, model, thinking, or replacement skills here; retired planner-level scalar and skills keys are rejected." },
+        "settlementTimeoutSeconds": { "type": "integer", "minimum": 1, "default": 120, "description": "Maximum seconds the planner role may take to settle before the pipeline reports a direct-role wait timeout. When omitted, the runtime uses the documented 120-second default.", "examples": [120] },
+        "runLabel": { "type": "string", "description": "Optional human-readable prompt label." }
+      }
+    },
+    "problemDecomposerRole": {
+      "type": "object", "additionalProperties": false,
+      "description": "Read-only problem decomposer limits and model configuration.",
+      "required": ["thresholdBytes", "maxImplementors", "maxActMemoryDumpBytes"],
+      "properties": {
+        "thresholdBytes": { "type": "integer", "minimum": 1, "description": "UTF-8 byte size above which the decomposer model is invoked.", "examples": [120000] },
+        "maxImplementors": { "type": "integer", "minimum": 1, "description": "Maximum sequential ACT packages accepted from the decomposer.", "examples": [3] },
+        "maxActMemoryDumpBytes": { "type": "integer", "minimum": 1, "description": "Maximum UTF-8 byte size of each generated ACT handoff.", "examples": [80000] },
+        "agent": { "$ref": "#/$defs/agentConfig", "description": "Optional problem-decomposer-specific override of the inherited pipeline agent policy. Put decomposer provider, model, thinking, or replacement skills here; retired decomposer-level scalar keys are rejected." },
+        "settlementTimeoutSeconds": { "type": "integer", "minimum": 1, "default": 120, "description": "Maximum seconds the problem decomposer role may take to settle before the pipeline reports a direct-role wait timeout. When omitted, the runtime uses the documented 120-second default.", "examples": [120] }
+      }
+    },
+    "implementorRole": {
+      "type": "object", "additionalProperties": false,
+      "description": "ACT implementor model configuration applied sequentially to each allocated package.",
+      "properties": {
+        "agent": { "$ref": "#/$defs/agentConfig", "description": "Optional ACT-implementor-specific override of the inherited pipeline agent policy. Put implementor provider, model, thinking, or replacement skills here; retired implementor-level scalar keys are rejected." },
+        "settlementTimeoutSeconds": { "type": "integer", "minimum": 1, "default": 120, "description": "Maximum seconds each ACT implementor role may take to settle before the pipeline reports a direct-role wait timeout. When omitted, the runtime uses the documented 120-second default.", "examples": [120] }
+      }
+    },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Options for the Monitor's periodic reviewer loop. All fields are optional; see automation/README.md for defaults and rationale.",
+      "properties": {
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 120,
+          "description": "How often, in seconds, the Monitor starts a new reviewer session to inspect the monitored task's status.json/run.log delta."
+        },
+        "stallLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Number of consecutive reviewer verdicts whose cause is 'stalled' before the Monitor applies monitoring.onStalled. This is separate from step_iterator.stallLimit, which counts child steps that fail to close.",
+          "examples": [
+            3
+          ]
+        },
+        "reviewerModel": {
+          "type": "string",
+          "default": "inception/mercury-2.5",
+          "description": "Model id (provider-qualified) used for the reviewer session. The reviewer never edits the repo (enableTools: false), so a cheap tool-calling-capable model is sufficient; see automation/README.md for current pricing evidence.",
+          "examples": [
+            "inception/mercury-2.5",
+            "minimax/minimax-m3"
+          ]
+        },
+        "reviewerProvider": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Provider id for the reviewer session, e.g. 'openrouter'. null means 'use the last-used provider from ~/.cline/data/settings/providers.json', the same fallback step_iterator.js itself uses."
+        },
+        "onStalled": {
+          "$ref": "#/$defs/verdictAction",
+          "default": "terminate",
+          "description": "Action taken when a poll's verdict bucket is 'stalled' (no meaningful new activity, no clear failure signal)."
+        },
+        "onFailed": {
+          "$ref": "#/$defs/verdictAction",
+          "default": "terminate",
+          "description": "Action taken when a poll's verdict bucket is 'failed' (a deterministic or reviewer-judged failure cause fired)."
+        },
+        "onConcerning": {
+          "$ref": "#/$defs/verdictAction",
+          "default": "alert",
+          "description": "Action taken when a poll's verdict bucket is 'concerning' (the reviewer is not confident which case applies). Defaults to 'alert', never 'terminate', so genuine ambiguity never silently kills a healthy process."
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Wall-clock budget, in seconds, for the whole monitored run, measured from when the Monitor starts polling. 0 means no timeout (ignored by default, matching step_iterator.js's own --plan-timeout/--act-timeout '0 = none' convention)."
+        },
+        "maxCostUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": null,
+          "description": "If set, a deterministic cost-budget check fires once the monitored task's cumulative status.json/summary.json runTotals.costUsd field meets or exceeds this US-dollar value. null disables the check."
+        },
+        "maxTokens": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": null,
+          "description": "If set, a deterministic token-budget check fires once the monitored task's cumulative runTotals input+output token count meets or exceeds this value. null disables the check."
+        }
+      }
+    },
+    "verdictAction": {
+      "type": "string",
+      "enum": [
+        "alert",
+        "terminate"
+      ],
+      "description": "How the Monitor responds to a verdict bucket. 'alert': logs and sends a desktop notification via notify-send only, never touches the monitored child process. 'terminate': does the same AND sends SIGINT to the monitored child process (graceful, mirroring step_iterator.js's own cline.abort()-then-confirm-exit cancellation posture -- never SIGKILL)."
+    },
+    "stepIteratorTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Maps directly onto automation/step_iterator.js's own CLI flags; see StepIteratorTaskAdapter.buildArgv() and automation/README.md's step_iterator.js flag reference for the authoritative meaning of each field. Exactly one of stepsDir/stepsGlob is required.",
+      "properties": {
+        "stepsDir": {
+          "type": "string",
+          "description": "Directory of step markdown files, relative to the repository root or an absolute path. Becomes step_iterator.js's --steps-dir; internally resolves to '<stepsDir>/*.md'. Required unless stepsGlob is given.",
+          "examples": [
+            ".docs/workflows/sdlc/phases/05/steps"
+          ]
+        },
+        "stepsGlob": {
+          "type": "string",
+          "description": "Glob pattern (supports '*' and '**') for scanning multiple phase/module step directories in one run. Becomes --steps-glob. When set, 'todo' becomes required (there is no single implied parent directory to default it from).",
+          "examples": [
+            ".docs/workflows/sdlc/phases/*/steps/*.md"
+          ]
+        },
+        "todo": {
+          "type": "string",
+          "description": "Implementation-ledger checklist path, relative to the repository root or absolute. Becomes --todo. Defaults to the sibling 'todo.md' one directory above stepsDir when stepsDir is used instead of stepsGlob.",
+          "examples": [
+            ".docs/workflows/sdlc/phases/05/todo.md"
+          ]
+        },
+        "idPattern": {
+          "type": "string",
+          "description": "JavaScript regular expression, as a string, with exactly one capturing group that extracts a step's id from its filename. Becomes --id-pattern. Default (when omitted): '^([A-Za-z][A-Za-z0-9]*-\\d+)-', matching filenames like 'P4-06-....md'.",
+          "examples": [
+            "^(P5A-\\d+)-",
+            "^(P5B-\\d+)-",
+            "^([A-Za-z][A-Za-z0-9]*-\\d+)-"
+          ]
+        },
+        "checkboxPattern": {
+          "type": "string",
+          "description": "Checkbox-detection regular expression template, as a string, where the literal placeholder '{id}' is substituted with the (regex-escaped) step id before matching against the ledger. Becomes --checkbox-pattern. Default (when omitted): '^- \\[x\\] \\*\\*{id}\\b', matching ledger rows like '- [x] **P4-06 ...'.",
+          "examples": [
+            "^- \\[x\\] \\*\\*{id}\\b"
+          ]
+        },
+        "runLabel": {
+          "type": "string",
+          "description": "Human-readable label substituted into every plan/act prompt and log line for this run, e.g. as 'one <runLabel> implementation-ledger step'. Becomes --run-label. Defaults to a label derived from the resolved steps/todo path (e.g. a '.../phases/04/...' path defaults to 'Phase 04').",
+          "examples": [
+            "Phase 5A",
+            "Phase 5B"
+          ]
+        },
+        "runId": {
+          "type": "string",
+          "description": "Identifier for this step_iterator.js invocation. Becomes --run-id. Prefixes the default log directory and names the final '<runId>.status.json' file. Defaults to an ISO-8601 timestamp with punctuation stripped (e.g. '20260911T181905Z') when omitted. The orchestrator pins this value itself before spawning the child so its own log-directory guess (StepIteratorTaskAdapter.resolveLogDir()) always matches the child's actual directory -- do not rely on step_iterator.js's own timestamp default when driving it through the orchestrator."
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional required-reading skill document paths, each becoming one repeated --skill flag. Additive to step_iterator.js's own default ('.cline/skills/process/SKILL.md'), never a replacement for it.",
+          "examples": [
+            [
+              ".cline/skills/domain-module-development/SKILL.md"
+            ]
+          ]
+        },
+        "closingGates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional shell commands the act turn must run and pass before closing a step, each becoming one repeated --closing-gate flag. Additive to step_iterator.js's five built-in defaults (npm run typecheck; npm run lint; git diff --check; npm run check:audit-manifest; npm run check:audit-matrix-coverage), never a replacement for them."
+        },
+        "logDir": {
+          "type": "string",
+          "description": "Explicit override for step_iterator.js's log output directory, relative to the repository root or absolute. Becomes --log-dir. When omitted, defaults to 'automation/.step-logs/<runId>-<slug>'. Two runs targeting the same stepsDir/stepsGlob MUST use distinct logDir values (or distinct runId values) or the later run will truncate the earlier run's run.log/status.json/summary.json.",
+          "examples": [
+            "automation/.step-logs/phase05-5a-resume"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "description": "Model id (provider-qualified) used for BOTH the plan and act turns. Becomes --model. Overridden per-turn by planModel/actModel if those are also set.",
+          "examples": [
+            "minimax/minimax-m3"
+          ]
+        },
+        "modelChain": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Ordered provider-qualified model ids used for both turns. The first entry is used initially; the next entry is selected only after an output-token-limit failure. Becomes repeated --model-chain flags. Explicit planModel/actModel overrides take precedence for that turn.",
+          "examples": [["minimax/minimax-m3", "openai/gpt-5.6-luna"]]
+        },
+        "planModel": {
+          "type": "string",
+          "description": "Model id used for the plan turn only, overriding 'model' and modelChain for that turn. Becomes --plan-model."
+        },
+        "actModel": {
+          "type": "string",
+          "description": "Model id used for the act turn only, overriding 'model' for that turn. Becomes --act-model."
+        },
+        "provider": {
+          "type": "string",
+          "description": "Provider id for both turns, e.g. 'openrouter'. Becomes --provider. Defaults to the last-used provider from ~/.cline/data/settings/providers.json when omitted."
+        },
+        "thinking": {
+          "type": "string",
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "description": "Reasoning-effort level requested from the model for both turns, from no explicit reasoning budget ('none') up to the most extensive ('xhigh'). Becomes --thinking."
+        },
+        "planTimeout": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Plan-turn wall-clock timeout in seconds. Becomes --plan-timeout. 0 means no timeout (default)."
+        },
+        "actTimeout": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Act-turn wall-clock timeout in seconds. Becomes --act-timeout. 0 means no timeout (default)."
+        },
+        "maxAttemptsPerStep": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum plan+act attempt retries for a single step before giving up on it and moving to the run's failure handling. Becomes --max-attempts-per-step. Defaults to 3 when omitted."
+        },
+        "maxIterations": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total plan+act session budget across the whole run (every attempt of every step counts two sessions against this budget). Becomes --max-iterations. Defaults to 40 when omitted."
+        },
+        "stallLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of consecutive steps that must fail to close (regardless of remaining attempt/iteration budget) before the whole run aborts with a 'stalled' status. Becomes --stall-limit. Defaults to 2 when omitted. NOTE: Consider the impact of intervalSeconds on stallLimit's behavior, smaller intervalSeconds may require higher stallLimit values."
+        },
+        "continueOnFailure": {
+          "type": "boolean",
+          "description": "When true, a step that exhausts its attempt budget without closing is skipped rather than halting the whole run. Becomes the --continue-on-failure flag (present/absent, no value)."
+        },
+        "only": {
+          "type": "string",
+          "description": "Comma-separated step ids (or a shared-prefix bare-number shorthand, e.g. '6' for 'P4-06') restricting the run to exactly those steps. Becomes --only.",
+          "examples": [
+            "P4-06,P4-09"
+          ]
+        },
+        "startAt": {
+          "type": "string",
+          "description": "Step id (or bare-number shorthand) to begin at, skipping every step before it in discovery order -- use this to resume a run past steps that are already proven. Becomes --start-at.",
+          "examples": [
+            "P5A-10"
+          ]
+        },
+        "force": {
+          "type": "boolean",
+          "description": "When true, re-runs steps whose ledger row is already checked instead of skipping them. Becomes the --force flag (present/absent, no value)."
+        },
+        "skipMemoryDump": {
+          "type": "boolean",
+          "description": "When true, skips the plan session's second-turn markdown handoff-record write before handing off to the act session. Becomes the --skip-memory-dump flag (present/absent, no value)."
+        },
+        "verboseEvents": {
+          "type": "boolean",
+          "description": "When true, logs the full raw, unfiltered SDK event stream (including per-token streaming deltas) instead of the default filtered (final-content-only) event stream. Becomes the --verbose-events flag (present/absent, no value)."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "stepsDir"
+          ]
+        },
+        {
+          "required": [
+            "stepsGlob"
+          ]
+        }
+      ]
+    }
+  }
+}

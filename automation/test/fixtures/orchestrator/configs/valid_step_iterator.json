@@ -1,0 +1,13 @@
+{
+  "monitoring": {
+    "intervalSeconds": 1,
+    "stallLimit": 3,
+    "onStalled": "terminate",
+    "onFailed": "terminate",
+    "onConcerning": "alert"
+  },
+  "step_iterator": {
+    "stepsDir": "automation/test/fixtures/step_iterator/steps",
+    "modelChain": ["inception/mercury-2.5", "openai/gpt-5.6-luna"]
+  }
+}

@@ -1,0 +1,31 @@
+import { sdlcGraphAnswerProvider } from './SdlcGraphAnswerProvider.mjs';
+
+const ADAPTER_ID = 'sdlc.p9-25-graph-answer-composition';
+const ADAPTER_VERSION = '1.0.0';
+const REF_SCHEMA = { type: 'object', additionalProperties: false, required: ['namespace', 'logicalId', 'recordId', 'version'], description: 'Exact immutable reference supplied as bounded downstream graph context.', properties: { namespace: { type: 'string', minLength: 1, description: 'Namespace containing the exact referenced record.' }, logicalId: { type: 'string', minLength: 1, description: 'Stable logical identity of the exact referenced record.' }, recordId: { type: 'string', minLength: 1, description: 'Immutable physical identity of the exact referenced record version.' }, version: { type: 'integer', minimum: 1, description: 'Positive exact record version.' } } };
+
+export const graphAnswerCompositionInputSchema = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema', title: 'SDLC P9-25 graph-answer composition input', description: 'Closed bounded request that composes the existing P7 graph-answer provider for Phase 09 consumers without changing traversal, authority, or semantic truth.', type: 'object', additionalProperties: false, required: ['anchor'], properties: { anchor: { type: 'string', minLength: 1, description: 'Logical graph anchor passed unchanged to the P7 provider.' }, namespace: { type: 'string', minLength: 1, description: 'Optional namespace scope; cross-namespace values fail closed.' }, predicates: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, description: 'Allow-listed relationship predicate requested from P7.' }, description: 'Optional bounded predicate scope passed unchanged to P7.' }, maxDepth: { type: 'integer', minimum: 0, maximum: 3, description: 'P7 maximum traversal depth; values outside the P7 bound fail closed.', examples: [2] }, maxNodes: { type: 'integer', minimum: 1, maximum: 100, description: 'P7 maximum returned nodes.', examples: [50] }, maxPaths: { type: 'integer', minimum: 1, maximum: 100, description: 'P7 maximum returned paths.', examples: [50] }, issueRefs: { type: 'array', maxItems: 16, items: REF_SCHEMA, description: 'Optional exact current issue references consumed by the Phase 09 caller; they do not authorize resolution.' }, affectedRefs: { type: 'array', maxItems: 16, items: REF_SCHEMA, description: 'Optional exact affected-record references consumed as bounded context; they do not broaden traversal.' } }, examples: [{ anchor: 'feature.product', predicates: ['references', 'requires'], maxDepth: 2, issueRefs: [{ namespace: 'team', logicalId: 'issue.1', recordId: 'issue-v1', version: 1 }] }], 'x-negativeExamples': [{ name: 'cross-namespace-issue', data: { anchor: 'feature.product', issueRefs: [{ namespace: 'other', logicalId: 'issue.1', recordId: 'issue-v1', version: 1 }] }, reason: 'Exact consumer refs must remain in the selected provider namespace.' }, { name: 'approval-field', data: { anchor: 'feature.product', approved: true }, reason: 'The adapter accepts no approval or human-answer authority field.' }] };
+
+export async function composeGraphAnswerForPhase09(request, context) {
+  const normalized = normalize(request, context?.namespace);
+  if (normalized.error) return Object.freeze({ adapter: { id: ADAPTER_ID, version: ADAPTER_VERSION }, provider: null, result: normalized.error, consumedRefs: { issueRefs: [], affectedRefs: [] }, authority: nonAuthority() });
+  const providerResult = await sdlcGraphAnswerProvider.answer(normalized.providerRequest, context);
+  return Object.freeze({ adapter: { id: ADAPTER_ID, version: ADAPTER_VERSION }, provider: { id: providerResult.provider.id, version: providerResult.provider.version }, result: providerResult, consumedRefs: { issueRefs: Object.freeze(normalized.issueRefs), affectedRefs: Object.freeze(normalized.affectedRefs) }, authority: nonAuthority() });
+}
+
+function normalize(request, namespace) {
+  if (!isObject(request) || !nonEmpty(request.anchor)) return { error: unavailable('QUERY_SCOPE_INVALID') };
+  if (request.namespace !== undefined && request.namespace !== namespace) return { error: unavailable('QUERY_NAMESPACE_NOT_AUTHORIZED') };
+  const issueRefs = refs(request.issueRefs, namespace); const affectedRefs = refs(request.affectedRefs, namespace);
+  if (issueRefs.error || affectedRefs.error) return { error: unavailable(issueRefs.error ?? affectedRefs.error) };
+  return { providerRequest: { ...request, namespace }, issueRefs, affectedRefs };
+}
+function refs(value, namespace) { if (value === undefined) return []; if (!Array.isArray(value) || value.length > 16) return { error: 'CONSUMER_REFS_INVALID' }; for (const ref of value) { if (!isObject(ref) || !nonEmpty(ref.namespace) || !nonEmpty(ref.logicalId) || !nonEmpty(ref.recordId) || !Number.isInteger(ref.version) || ref.version < 1) return { error: 'CONSUMER_REFS_INVALID' }; if (ref.namespace !== namespace) return { error: 'CONSUMER_REF_NAMESPACE_NOT_AUTHORIZED' }; } return value.map((ref) => ({ namespace: ref.namespace, logicalId: ref.logicalId, recordId: ref.recordId, version: ref.version })).sort(compareRefs); }
+function compareRefs(left, right) { return `${left.namespace}\u0000${left.logicalId}\u0000${left.recordId}\u0000${left.version}`.localeCompare(`${right.namespace}\u0000${right.logicalId}\u0000${right.recordId}\u0000${right.version}`); }
+function unavailable(code) { return Object.freeze({ state: 'unavailable', provider: { id: 'sdlc.authorized-graph-answer', version: '1.0.0' }, question: { anchor: null, namespace: null }, scope: { bounds: null }, sources: [], paths: [], freshness: { kind: 'not-read', stale: false }, provenance: { source: 'none', query: 'bounded-authorized-current-graph', warnings: [code] }, omitted: [], authority: nonAuthority(), nonAuthority: 'This result is unavailable commentary and has no authority.' }); }
+function nonAuthority() { return Object.freeze({ isHumanDecision: false, isApproval: false, isReadinessOverride: false, isAcceptance: false }); }
+function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function nonEmpty(value) { return typeof value === 'string' && value.trim().length > 0; }
+
+export { ADAPTER_ID, ADAPTER_VERSION };

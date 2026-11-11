@@ -1,0 +1,116 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_schema",
+  "logicalType": "schema",
+  "moduleId": "core",
+  "title": "Core schema-definition record",
+  "summary": "Versioned definition for the core schema meta-schema.",
+  "content": "Defines the persisted Vector record envelope for versioned schema definition records.",
+  "payload": {
+    "targetLogicalType": "schema",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Core schema-definition record",
+      "description": "A versioned Vector schema record that governs one target logical type.",
+      "type": "object",
+      "required": [
+        "title",
+        "content",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable, non-empty name for this record or definition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and search."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable durable documentation describing this record or definition."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional classification labels used for filtering and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this record version is written."
+            }
+          },
+          "additionalProperties": true,
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "targetLogicalType",
+            "schemaFormat",
+            "schemaDialect",
+            "jsonSchema"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "targetLogicalType": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Logical record type governed by the embedded JSON Schema."
+            },
+            "schemaFormat": {
+              "const": "json-schema",
+              "description": "Persisted schema representation format; Vector currently supports JSON Schema only."
+            },
+            "schemaDialect": {
+              "const": "https://json-schema.org/draft/2020-12/schema",
+              "description": "Persisted JSON Schema dialect used to compile and validate this schema definition."
+            },
+            "jsonSchema": {
+              "type": "object",
+              "description": "JSON Schema that validates the persisted Vector record envelope for targetLogicalType."
+            },
+            "embedding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "template": {
+                  "type": "string",
+                  "description": "Optional template used to construct embedding text for records governed by this schema."
+                },
+                "excludeFields": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Optional names of record fields excluded from generated embedding text."
+                },
+                "maxChars": {
+                  "type": "number",
+                  "description": "Optional maximum number of characters retained in generated embedding text."
+                }
+              },
+              "description": "Optional embedding-generation configuration persisted with this schema definition."
+            }
+          },
+          "description": "Typed domain data governed by this schema."
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

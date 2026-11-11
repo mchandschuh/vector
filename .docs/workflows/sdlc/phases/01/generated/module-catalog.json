@@ -1,0 +1,1885 @@
+{
+  "formatVersion": 1,
+  "generatedFrom": [
+    "modules/core/module-catalog.json",
+    "modules/habits/module-catalog.json",
+    "modules/personal/module-catalog.json",
+    "modules/sdlc/module-catalog.json",
+    "modules/temporal-portability-audit/module-catalog.json"
+  ],
+  "entries": [
+    {
+      "artifact": "modules/core/schemas/definitions/records/core-record-module-installation.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "module-installation",
+      "supportStatement": "Protected core bootstrap schema schema_module_installation required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "schema_module_installation",
+      "title": "Core module-installation record"
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/records/core-record-relationship-assertion.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "relationship-assertion",
+      "supportStatement": "Protected core bootstrap schema schema_relationship_assertion required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "schema_relationship_assertion",
+      "title": "Versioned definition for relationship assertion records."
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/records/core-record-relationship-type-definition.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "relationship-type-definition",
+      "supportStatement": "Protected core bootstrap schema schema_relationship_type_definition required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "schema_relationship_type_definition",
+      "title": "Core relationship-type-definition record"
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/records/core-record-schema-definition.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "schema",
+      "supportStatement": "Protected core bootstrap schema schema_schema required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "schema_schema",
+      "title": "Core schema-definition record"
+    },
+    {
+      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "habit",
+      "supportStatement": "Initial Atomic Habits definition with cue, craving, response, reward, objective, and lifecycle state.",
+      "runtimePrerequisites": [],
+      "moduleId": "habits",
+      "logicalId": "schema_habits_habit",
+      "title": "Habits habit record schema"
+    },
+    {
+      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit-observation.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "habit-observation",
+      "supportStatement": "Free-text habit observation record linked to one habit without inferred completion, cause, or outcome claims.",
+      "runtimePrerequisites": [],
+      "moduleId": "habits",
+      "logicalId": "schema_habits_habit_observation",
+      "title": "Habits habit-observation record schema"
+    },
+    {
+      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit-score.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "habit-score",
+      "supportStatement": "Inference-oriented ten-dimension habit evaluation with explicit horizon, confidence, rationale, and nullable scores.",
+      "runtimePrerequisites": [],
+      "moduleId": "habits",
+      "logicalId": "schema_habits_habit_score",
+      "title": "Habits habit-score record schema"
+    },
+    {
+      "artifact": "modules/personal/schemas/definitions/records/personal-record-note.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "note",
+      "supportStatement": "Initial normalized personal knowledge note contract selected for generic record persistence and retrieval.",
+      "runtimePrerequisites": [],
+      "moduleId": "personal",
+      "logicalId": "schema_personal_note",
+      "title": "Personal note schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-application.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "application",
+      "supportStatement": "First-class product-realizing application identity contract selected by the B0025 vocabulary amendment; realization, dependency, release, deployment, and P9 consumer behavior remain separately governed.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_application",
+      "title": "SDLC Application schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-application-interface.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "application-interface",
+      "supportStatement": "First-class callable/query/command/integration boundary contract selected by the B0025 vocabulary amendment; exposure, implementation, event publication, and deployment endpoints remain separately governed.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_application_interface",
+      "title": "SDLC Application Interface schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-bounded-context.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "bounded-context",
+      "supportStatement": "First-class domain-boundary identity contract selected by the B0025 vocabulary amendment; application ownership and interface/data membership remain separately governed relationships.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_bounded_context",
+      "title": "SDLC Bounded Context schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-build.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "build",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_build",
+      "title": "SDLC Build schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-change-request.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "change-request",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_change_request",
+      "title": "SDLC Change Request schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-clarification-request.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "clarification-request",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_clarification_request",
+      "title": "SDLC clarification-request schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-code-artifact.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "code-artifact",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_code_artifact",
+      "title": "SDLC Code Artifact schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-code-snapshot.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "code-snapshot",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_code_snapshot",
+      "title": "SDLC Code Snapshot schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-component.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "component",
+      "supportStatement": "First-class application-internal component identity contract selected by the B0025 vocabulary amendment; application membership and dependency/implementation relationships remain separately governed.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_component",
+      "title": "SDLC Component schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-criterion-allocator.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "criterion-allocator",
+      "supportStatement": "Phase 09 durable product-scoped allocator state persisted through generic immutable records and expected-version CAS; it grants no requirement, approval, readiness, traceability, or relationship authority.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_criterion_allocator",
+      "title": "SDLC criterion-allocator state schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-criterion-correspondence.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "criterion-correspondence",
+      "supportStatement": "Phase 09 explicit criterion successor correspondence persisted through generic immutable records; it records provenance and stale-traceability consequences without granting acceptance or coverage authority.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_criterion_correspondence",
+      "title": "SDLC criterion correspondence decision schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-data-domain.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "data-domain",
+      "supportStatement": "First-class governed business/data ownership contract selected by the B0025 vocabulary amendment; physical storage remains a separate data-store record and relationship.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_data_domain",
+      "title": "SDLC Data Domain schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-data-store.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "data-store",
+      "supportStatement": "First-class physical/logical persistence resource contract selected by the B0025 vocabulary amendment; data-domain ownership and deployment placement remain separate relationships/records.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_data_store",
+      "title": "SDLC Data Store schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-decision.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "decision",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_decision",
+      "title": "SDLC Decision schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-deployment.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "deployment",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_deployment",
+      "title": "SDLC Deployment schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-design-brief.definition.json",
+      "kind": "record",
+      "installStatus": "phase-6-enabled",
+      "logicalType": "design-brief",
+      "supportStatement": "Phase 6 planning contract selected for generic Workflow target resolution; dispatch and runner behavior remain separately unavailable.",
+      "runtimePrerequisites": [
+        "generic-workflow-target-registration"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_design_brief",
+      "title": "SDLC design brief schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-design-spec.definition.json",
+      "kind": "record",
+      "installStatus": "phase-9-enabled",
+      "logicalType": "design-spec",
+      "supportStatement": "P9-60 proposal-only pre-commit design contract selected for generic record and relationship persistence; finalization and design readiness remain separately unavailable.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_design_spec",
+      "title": "SDLC pre-commit design specification schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-event-contract.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "event-contract",
+      "supportStatement": "First-class immutable/versioned event and message contract selected by the B0025 vocabulary amendment; publication, subscription, broker delivery, and execution remain separately governed.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_event_contract",
+      "title": "SDLC Event Contract schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-evidence.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "evidence",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_evidence",
+      "title": "SDLC Evidence schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-package.definition.json",
+      "kind": "record",
+      "installStatus": "phase-6-enabled",
+      "logicalType": "execution-package",
+      "supportStatement": "Phase 6 finalized planning package selected for generic Workflow target resolution; it is not a runner result or authority grant.",
+      "runtimePrerequisites": [
+        "generic-workflow-target-registration"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_execution_package",
+      "title": "SDLC execution package schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-policy-profile.definition.json",
+      "kind": "record",
+      "installStatus": "phase-6-enabled",
+      "logicalType": "execution-policy-profile",
+      "supportStatement": "Phase 6 policy vocabulary selected for exact planning references and programmatic readiness evaluation; durable dispatch remains separately unavailable.",
+      "runtimePrerequisites": [
+        "generic-workflow-target-registration"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_execution_policy_profile",
+      "title": "SDLC execution policy profile schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-result.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "execution-result",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_execution_result",
+      "title": "SDLC Execution Result schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-run.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "execution-run",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_execution_run",
+      "title": "SDLC Execution Run schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-external-dependency.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "external-dependency",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_external_dependency",
+      "title": "SDLC External Dependency schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-external-reference.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "external-reference",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_external_reference",
+      "title": "SDLC External Reference schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-feature.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "feature",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_feature",
+      "title": "SDLC Feature schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-git-commit-projection.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "git-commit-projection",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_git_commit_projection",
+      "title": "SDLC Git Commit Projection schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-interaction-profile.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "interaction-profile",
+      "supportStatement": "Phase 09 presentation-only interaction preference contract; it grants no Workflow, model, tool, approval, or semantic readiness authority.",
+      "runtimePrerequisites": [
+        "phase-09-interaction-profile-lifecycle"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_interaction_profile",
+      "title": "SDLC interaction-profile schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-planned-commit.definition.json",
+      "kind": "record",
+      "installStatus": "phase-6-enabled",
+      "logicalType": "planned-commit",
+      "supportStatement": "Phase 6 exact planned-commit target selected for generic Workflow registration; it does not make readiness, queueing, or execution available.",
+      "runtimePrerequisites": [
+        "generic-workflow-target-registration",
+        "sdlc-planned-commit-target-provider"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_planned_commit",
+      "title": "SDLC planned commit schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-planning-issue.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "planning-issue",
+      "supportStatement": "Evolved Phase 09 planning-issue family preserves B0010 assumptions and adds closed ambiguity/contradiction representation; lifecycle behavior remains separately owned by later Phase 09 steps.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_planning_issue",
+      "title": "SDLC planning-issue schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-product.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "product",
+      "supportStatement": "First-class product identity and closed product-boundary contract selected by the B0025 vocabulary amendment; product/application services and P9 consumer migration remain separately owned.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_product",
+      "title": "SDLC Product schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-ref-observation.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "ref-observation",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_ref_observation",
+      "title": "SDLC Ref Observation schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-release.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "release",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_release",
+      "title": "SDLC Release schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-repository.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "repository",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_repository",
+      "title": "SDLC Repository schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-repository-alias.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "repository-alias",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_repository_alias",
+      "title": "SDLC Repository Alias schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-requirement.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "requirement",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_requirement",
+      "title": "SDLC Requirement schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-review.definition.json",
+      "kind": "record",
+      "installStatus": "phase-2-enabled",
+      "logicalType": "review",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_review",
+      "title": "SDLC Review schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-test-case.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "test-case",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_test_case",
+      "title": "SDLC Test Case schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-traceability-map.definition.json",
+      "kind": "record",
+      "installStatus": "phase-7-enabled",
+      "logicalType": "traceability-map",
+      "supportStatement": "Phase 7 exact traceability tuple selected for installed deterministic registration and traversal; it does not evaluate coverage or acceptance.",
+      "runtimePrerequisites": [
+        "phase-2-exact-evidence-contracts"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_traceability_map",
+      "title": "SDLC exact traceability map schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-work-item.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "work-item",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_work_item",
+      "title": "SDLC Work Item schema"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-workspace-snapshot.definition.json",
+      "kind": "record",
+      "installStatus": "future-reserved",
+      "logicalType": "workspace-snapshot",
+      "supportStatement": "Reserved vocabulary only; The current record schema is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "schema_sdlc_workspace_snapshot",
+      "title": "SDLC Workspace Snapshot schema"
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-revision-of.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-system",
+      "predicate": "revisionOf",
+      "supportStatement": "Protected core system policy; lifecycle-owned and never user or module authored.",
+      "runtimePrerequisites": [
+        "core-record-version-lifecycle"
+      ],
+      "moduleId": "core",
+      "logicalId": "relationship_definition_core_revision_of",
+      "title": "Core revisionOf system lineage policy",
+      "inversePredicate": "hasRevision",
+      "sourceTypes": [],
+      "targetTypes": [],
+      "storageMode": "materialized",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-default.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-bootstrap",
+      "supportStatement": "Core bootstrap policy required for generic relationship initialization.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "relationship_definition_core_default",
+      "title": "Core permissive relationship default"
+    },
+    {
+      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-evidentiary-default.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-bootstrap",
+      "supportStatement": "Core bootstrap policy required for generic evidentiary relationship initialization.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ],
+      "moduleId": "core",
+      "logicalId": "relationship_definition_core_evidentiary_default",
+      "title": "Core permissive evidentiary relationship default"
+    },
+    {
+      "artifact": "modules/habits/schemas/definitions/relationships/habits-relationship-observation-of.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "observationOf",
+      "supportStatement": "Direct local relationship connecting a free-text observation record to its habit.",
+      "runtimePrerequisites": [],
+      "moduleId": "habits",
+      "logicalId": "relationship_definition_habits_observation_of",
+      "title": "Habits observationOf relationship definition",
+      "inversePredicate": "hasObservation",
+      "sourceTypes": [
+        "habit-observation"
+      ],
+      "targetTypes": [
+        "habit"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/habits/schemas/definitions/relationships/habits-relationship-score-for.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "scoreFor",
+      "supportStatement": "Direct local relationship connecting an inferred habit score record to the habit it evaluates.",
+      "runtimePrerequisites": [],
+      "moduleId": "habits",
+      "logicalId": "relationship_definition_habits_score_for",
+      "title": "Habits scoreFor relationship definition",
+      "inversePredicate": "hasScore",
+      "sourceTypes": [
+        "habit-score"
+      ],
+      "targetTypes": [
+        "habit"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-addresses.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "addresses",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_addresses",
+      "title": "SDLC addresses relationship definition",
+      "inversePredicate": "addressedBy",
+      "sourceTypes": [
+        "change-request",
+        "work-item"
+      ],
+      "targetTypes": [
+        "requirement",
+        "feature"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-branched-from.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "branchedFrom",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_branched_from",
+      "title": "SDLC branchedFrom relationship definition",
+      "inversePredicate": "sourceForBranch",
+      "sourceTypes": [
+        "ref-observation"
+      ],
+      "targetTypes": [
+        "git-commit-projection",
+        "ref-observation"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-built-as.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "builtAs",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_built_as",
+      "title": "SDLC builtAs relationship definition",
+      "inversePredicate": "buildOf",
+      "sourceTypes": [
+        "code-snapshot",
+        "workspace-snapshot",
+        "code-artifact"
+      ],
+      "targetTypes": [
+        "build"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "allow"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-causes.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "causes",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_causes",
+      "title": "SDLC causes relationship definition",
+      "inversePredicate": "causedBy",
+      "sourceTypes": [
+        "evidence",
+        "decision",
+        "execution-result"
+      ],
+      "targetTypes": [
+        "change-request",
+        "requirement",
+        "decision",
+        "execution-result"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-claims-to-fulfill.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "claimsToFulfill",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_claims_to_fulfill",
+      "title": "SDLC claimsToFulfill relationship definition",
+      "inversePredicate": "claimedFulfilledBy",
+      "sourceTypes": [
+        "work-item",
+        "code-artifact"
+      ],
+      "targetTypes": [
+        "requirement"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-clarifies.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "clarifies",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_clarifies",
+      "title": "SDLC clarifies relationship definition",
+      "inversePredicate": "clarifiedBy",
+      "sourceTypes": [
+        "clarification-request"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision",
+        "work-item",
+        "change-request",
+        "feature"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-committed-in.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "committedIn",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_committed_in",
+      "title": "SDLC committedIn relationship definition",
+      "inversePredicate": "containsChangeFor",
+      "sourceTypes": [
+        "code-artifact",
+        "work-item"
+      ],
+      "targetTypes": [
+        "git-commit-projection"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-compatible-with.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "compatibleWith",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_compatible_with",
+      "title": "SDLC compatibleWith relationship definition",
+      "inversePredicate": "compatibleWith",
+      "sourceTypes": [
+        "release",
+        "component",
+        "external-dependency"
+      ],
+      "targetTypes": [
+        "release",
+        "component",
+        "external-dependency"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "allow"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-constrains.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "constrains",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_constrains",
+      "title": "SDLC constrains relationship definition",
+      "inversePredicate": "constrainedBy",
+      "sourceTypes": [
+        "requirement",
+        "decision"
+      ],
+      "targetTypes": [
+        "requirement",
+        "component",
+        "code-artifact",
+        "decision",
+        "repository",
+        "feature",
+        "change-request",
+        "work-item",
+        "test-case",
+        "external-reference",
+        "external-dependency",
+        "build",
+        "code-snapshot",
+        "deployment",
+        "evidence",
+        "execution-result",
+        "execution-run",
+        "git-commit-projection",
+        "ref-observation",
+        "release",
+        "review",
+        "workspace-snapshot",
+        "design-spec"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-consumes.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "consumes",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_consumes",
+      "title": "SDLC consumes relationship definition",
+      "inversePredicate": "consumedBy",
+      "sourceTypes": [
+        "component",
+        "repository"
+      ],
+      "targetTypes": [
+        "external-dependency",
+        "component"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "allow"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contains.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "contains",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_contains",
+      "title": "SDLC contains relationship definition",
+      "inversePredicate": "containedBy",
+      "sourceTypes": [
+        "repository",
+        "feature",
+        "namespace",
+        "product",
+        "application",
+        "bounded-context"
+      ],
+      "targetTypes": [
+        "repository",
+        "feature",
+        "requirement",
+        "decision",
+        "change-request",
+        "work-item",
+        "code-artifact",
+        "test-case",
+        "external-reference",
+        "component",
+        "planning-issue",
+        "design-spec",
+        "bounded-context",
+        "application-interface"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contradicts.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "contradicts",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_contradicts",
+      "title": "SDLC contradicts relationship definition",
+      "inversePredicate": "contradictedBy",
+      "sourceTypes": [
+        "evidence",
+        "execution-result",
+        "review"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contributes-to.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "contributesTo",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_contributes_to",
+      "title": "SDLC contributesTo relationship definition",
+      "inversePredicate": "influencedBy",
+      "sourceTypes": [
+        "evidence",
+        "decision",
+        "work-item"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision",
+        "work-item"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-decomposes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "decomposes",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_decomposes",
+      "title": "SDLC decomposes relationship definition",
+      "inversePredicate": "componentOf",
+      "sourceTypes": [
+        "feature",
+        "requirement",
+        "product",
+        "work-item"
+      ],
+      "targetTypes": [
+        "requirement",
+        "work-item"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-depends-on.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "dependsOn",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_depends_on",
+      "title": "SDLC dependsOn relationship definition",
+      "inversePredicate": "dependedOnBy",
+      "sourceTypes": [
+        "component",
+        "code-artifact",
+        "repository",
+        "application"
+      ],
+      "targetTypes": [
+        "component",
+        "external-dependency",
+        "repository",
+        "application"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-deployed-as.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "deployedAs",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_deployed_as",
+      "title": "SDLC deployedAs relationship definition",
+      "inversePredicate": "deploys",
+      "sourceTypes": [
+        "code-snapshot",
+        "workspace-snapshot",
+        "build",
+        "release"
+      ],
+      "targetTypes": [
+        "deployment"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-derived-from.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "derivedFrom",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_derived_from",
+      "title": "SDLC derivedFrom relationship definition",
+      "inversePredicate": "sourceOf",
+      "sourceTypes": [
+        "code-artifact",
+        "code-snapshot",
+        "git-commit-projection",
+        "evidence",
+        "design-brief"
+      ],
+      "targetTypes": [
+        "code-artifact",
+        "git-commit-projection",
+        "evidence",
+        "design-spec"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-evidenced-by.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "evidencedBy",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_evidenced_by",
+      "title": "SDLC evidencedBy relationship definition",
+      "inversePredicate": "evidenceFor",
+      "sourceTypes": [
+        "relationship-assertion",
+        "requirement",
+        "decision"
+      ],
+      "targetTypes": [
+        "evidence",
+        "execution-result",
+        "review"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-executed-against.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "executedAgainst",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_executed_against",
+      "title": "SDLC executedAgainst relationship definition",
+      "inversePredicate": "usedByExecution",
+      "sourceTypes": [
+        "execution-run"
+      ],
+      "targetTypes": [
+        "code-snapshot",
+        "workspace-snapshot"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-executes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "executes",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_executes",
+      "title": "SDLC executes relationship definition",
+      "inversePredicate": "executedBy",
+      "sourceTypes": [
+        "execution-run"
+      ],
+      "targetTypes": [
+        "test-case"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-exposes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "exposes",
+      "supportStatement": "First-class application-to-interface exposure policy selected by B0025; static policy grants no runtime authorization.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_exposes",
+      "title": "SDLC exposes relationship definition",
+      "inversePredicate": "exposedBy",
+      "sourceTypes": [
+        "application"
+      ],
+      "targetTypes": [
+        "application-interface"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-implements.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "implements",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_implements",
+      "title": "SDLC implements relationship definition",
+      "inversePredicate": "implementedBy",
+      "sourceTypes": [
+        "code-artifact",
+        "component",
+        "work-item"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-invalidated-by.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "invalidatedBy",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_invalidated_by",
+      "title": "SDLC invalidatedBy relationship definition",
+      "inversePredicate": "invalidates",
+      "sourceTypes": [
+        "relationship-assertion",
+        "decision",
+        "requirement"
+      ],
+      "targetTypes": [
+        "evidence",
+        "execution-run",
+        "review"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-justified-by.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "justifiedBy",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_justified_by",
+      "title": "SDLC justifiedBy relationship definition",
+      "inversePredicate": "justifies",
+      "sourceTypes": [
+        "decision",
+        "requirement"
+      ],
+      "targetTypes": [
+        "evidence",
+        "requirement",
+        "decision"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-merged-into.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "mergedInto",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_merged_into",
+      "title": "SDLC mergedInto relationship definition",
+      "inversePredicate": "receivedMergeFrom",
+      "sourceTypes": [
+        "ref-observation"
+      ],
+      "targetTypes": [
+        "ref-observation",
+        "git-commit-projection"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-modifies.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "modifies",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_modifies",
+      "title": "SDLC modifies relationship definition",
+      "inversePredicate": "modifiedBy",
+      "sourceTypes": [
+        "work-item",
+        "git-commit-projection",
+        "execution-run"
+      ],
+      "targetTypes": [
+        "code-artifact"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-owns.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "owns",
+      "supportStatement": "First-class application/context ownership policy selected by B0025; static one-owner semantics remain registered-but-not-enforced until runtime relationship proof.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_owns",
+      "title": "SDLC owns relationship definition",
+      "inversePredicate": "ownedBy",
+      "sourceTypes": [
+        "application",
+        "bounded-context"
+      ],
+      "targetTypes": [
+        "bounded-context",
+        "data-domain"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-persists.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "persists",
+      "supportStatement": "First-class data-store-to-data-domain persistence policy selected by B0025; static policy grants no data access authority.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_persists",
+      "title": "SDLC persists relationship definition",
+      "inversePredicate": "persistedIn",
+      "sourceTypes": [
+        "data-store"
+      ],
+      "targetTypes": [
+        "data-domain"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-produces.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "produces",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_produces",
+      "title": "SDLC produces relationship definition",
+      "inversePredicate": "producedBy",
+      "sourceTypes": [
+        "execution-run",
+        "work-item",
+        "build"
+      ],
+      "targetTypes": [
+        "code-artifact",
+        "execution-result",
+        "evidence",
+        "build"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-provided-by.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "providedBy",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_provided_by",
+      "title": "SDLC providedBy relationship definition",
+      "inversePredicate": "provides",
+      "sourceTypes": [
+        "component",
+        "external-dependency"
+      ],
+      "targetTypes": [
+        "repository",
+        "repository-alias"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "allow"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-publishes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "publishes",
+      "supportStatement": "First-class interface-to-event-contract publication policy selected by B0025; static policy grants no broker delivery authority.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_publishes",
+      "title": "SDLC publishes relationship definition",
+      "inversePredicate": "publishedBy",
+      "sourceTypes": [
+        "application-interface"
+      ],
+      "targetTypes": [
+        "event-contract"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-realizes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "realizes",
+      "supportStatement": "First-class application-to-product realization policy selected by the B0025 vocabulary amendment; static relationship policy remains registered-but-not-enforced until later runtime installation/direct-validation proof.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_realizes",
+      "title": "SDLC realizes relationship definition",
+      "inversePredicate": "realizedBy",
+      "sourceTypes": [
+        "application"
+      ],
+      "targetTypes": [
+        "product"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-references.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "references",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_references",
+      "title": "SDLC references relationship definition",
+      "inversePredicate": "referencedBy",
+      "sourceTypes": [
+        "repository",
+        "feature",
+        "requirement",
+        "decision",
+        "change-request",
+        "work-item",
+        "code-artifact",
+        "test-case",
+        "external-reference"
+      ],
+      "targetTypes": [
+        "repository",
+        "feature",
+        "requirement",
+        "decision",
+        "change-request",
+        "work-item",
+        "code-artifact",
+        "test-case",
+        "external-reference"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-release-contains.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "releaseContains",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_release_contains",
+      "title": "SDLC releaseContains relationship definition",
+      "inversePredicate": "containedInRelease",
+      "sourceTypes": [
+        "release"
+      ],
+      "targetTypes": [
+        "component",
+        "build",
+        "code-snapshot",
+        "external-dependency"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "allow"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-requires.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "requires",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_requires",
+      "title": "SDLC requires relationship definition",
+      "inversePredicate": "requiredBy",
+      "sourceTypes": [
+        "requirement",
+        "work-item",
+        "component"
+      ],
+      "targetTypes": [
+        "requirement",
+        "component",
+        "external-dependency"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-resolved-by.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "resolvedBy",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_resolved_by",
+      "title": "SDLC resolvedBy relationship definition",
+      "inversePredicate": "resolves",
+      "sourceTypes": [
+        "clarification-request"
+      ],
+      "targetTypes": [
+        "decision",
+        "requirement",
+        "external-reference"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-review-of.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "reviewOf",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_review_of",
+      "title": "SDLC reviewOf relationship definition",
+      "inversePredicate": "reviewedBy",
+      "sourceTypes": [
+        "review"
+      ],
+      "targetTypes": [
+        "product",
+        "feature",
+        "requirement",
+        "design-spec",
+        "planned-commit",
+        "test-case",
+        "work-item",
+        "code-artifact",
+        "change-request",
+        "code-snapshot"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-satisfies.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "satisfies",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_satisfies",
+      "title": "SDLC satisfies relationship definition",
+      "inversePredicate": "satisfiedBy",
+      "sourceTypes": [
+        "component",
+        "release",
+        "evidence"
+      ],
+      "targetTypes": [
+        "requirement"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-similar-to.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "similarTo",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_similar_to",
+      "title": "SDLC similarTo relationship definition",
+      "inversePredicate": "similarTo",
+      "sourceTypes": [
+        "repository",
+        "feature",
+        "requirement",
+        "decision",
+        "change-request",
+        "work-item",
+        "code-artifact",
+        "test-case"
+      ],
+      "targetTypes": [
+        "repository",
+        "feature",
+        "requirement",
+        "decision",
+        "change-request",
+        "work-item",
+        "code-artifact",
+        "test-case"
+      ],
+      "storageMode": "materialized",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-subscribes-to.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "subscribesTo",
+      "supportStatement": "First-class interface-to-event-contract subscription policy selected by B0025; static policy grants no broker delivery authority.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_subscribes_to",
+      "title": "SDLC subscribesTo relationship definition",
+      "inversePredicate": "subscribedBy",
+      "sourceTypes": [
+        "application-interface"
+      ],
+      "targetTypes": [
+        "event-contract"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-supersedes.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "supersedes",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_supersedes",
+      "title": "SDLC supersedes relationship definition",
+      "inversePredicate": "supersededBy",
+      "sourceTypes": [
+        "requirement",
+        "decision",
+        "relationship-assertion"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision",
+        "relationship-assertion"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-supports.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "supports",
+      "supportStatement": "Phase 2 contract is complete and selected by the module release; runtime behavior remains limited to installed generic capabilities.",
+      "runtimePrerequisites": [],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_supports",
+      "title": "SDLC supports relationship definition",
+      "inversePredicate": "supportedBy",
+      "sourceTypes": [
+        "evidence",
+        "execution-result",
+        "review"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision"
+      ],
+      "storageMode": "asserted",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-tracks.definition.json",
+      "kind": "relationship",
+      "installStatus": "future-reserved",
+      "predicate": "tracks",
+      "supportStatement": "Reserved vocabulary only; The current relationship policy is not contract-complete or runtime-supported.",
+      "runtimePrerequisites": [
+        "future-runtime-and-contract-completion"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_tracks",
+      "title": "SDLC tracks relationship definition",
+      "inversePredicate": "trackedBy",
+      "sourceTypes": [
+        "work-item",
+        "change-request"
+      ],
+      "targetTypes": [
+        "external-reference"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-validates.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "validates",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ],
+      "moduleId": "sdlc",
+      "logicalId": "relationship_definition_sdlc_validates",
+      "title": "SDLC validates relationship definition",
+      "inversePredicate": "validatedBy",
+      "sourceTypes": [
+        "test-case",
+        "review"
+      ],
+      "targetTypes": [
+        "requirement",
+        "decision"
+      ],
+      "storageMode": "direct",
+      "crossNamespace": "inherit"
+    },
+    {
+      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableAlways.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "portableAlways",
+      "supportStatement": "Synthetic generic temporal portability policy fixture.",
+      "runtimePrerequisites": [],
+      "moduleId": "temporal-portability-audit",
+      "logicalId": "relationship_temporal_portability_always",
+      "title": "Portable always policy",
+      "inversePredicate": "portableAlwaysBy",
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableNever.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "portableNever",
+      "supportStatement": "Synthetic generic temporal portability policy fixture.",
+      "runtimePrerequisites": [],
+      "moduleId": "temporal-portability-audit",
+      "logicalId": "relationship_temporal_portability_never",
+      "title": "Portable never policy",
+      "inversePredicate": "portableNeverBy",
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableRecompute.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "portableRecompute",
+      "supportStatement": "Synthetic generic temporal portability policy fixture.",
+      "runtimePrerequisites": [],
+      "moduleId": "temporal-portability-audit",
+      "logicalId": "relationship_temporal_portability_recompute",
+      "title": "Portable recompute policy",
+      "inversePredicate": "portableRecomputedBy",
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableRevalidate.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "portableRevalidate",
+      "supportStatement": "Synthetic generic temporal portability policy fixture.",
+      "runtimePrerequisites": [],
+      "moduleId": "temporal-portability-audit",
+      "logicalId": "relationship_temporal_portability_revalidate",
+      "title": "Portable revalidate policy",
+      "inversePredicate": "portableRevalidatedBy",
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    },
+    {
+      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableUntil.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-2-enabled",
+      "predicate": "portableUntil",
+      "supportStatement": "Synthetic generic temporal portability policy fixture.",
+      "runtimePrerequisites": [],
+      "moduleId": "temporal-portability-audit",
+      "logicalId": "relationship_temporal_portability_untilInvalidated",
+      "title": "Portable until invalidated policy",
+      "inversePredicate": "portableUntilBy",
+      "storageMode": "direct",
+      "crossNamespace": "deny"
+    }
+  ]
+}

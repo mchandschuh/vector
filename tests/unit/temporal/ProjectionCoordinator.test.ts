@@ -1,0 +1,3 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ProjectionCoordinator } from '../../../src/core/temporal/ProjectionCoordinator.js';
+describe('ProjectionCoordinator', () => { it('locks a namespace projection and records the canonical numeric watermark', async () => { const tx = { query: vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([{ source_sequence: '12' }]), execute: vi.fn().mockResolvedValue(1) }; const value = await new ProjectionCoordinator({ withTransaction: async (work) => work(tx as never) }).markRebuilt('work', 'current', '2026-01-01T00:00:00Z'); expect(value).toBe('12'); expect(tx.query.mock.calls[0][1]).toEqual(['temporal-projection:work:current']); expect(tx.execute.mock.calls[0][0]).toContain("'current'"); }); });

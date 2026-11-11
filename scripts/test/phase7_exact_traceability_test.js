@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+import { auditDatabaseFromArgv } from '../auditConfiguration.js';
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+
+/** P7-02 strict fresh-process PostgreSQL audit for installed SDLC exact traceability commands. */
+import { randomUUID } from 'node:crypto';
+import { createContext } from '../../src/core/cli/ContextFactory.ts';
+import { createExactTraceabilityCommands } from '../../modules/sdlc/src/ExactTraceabilityCommands.mjs';
+
+const strict = process.argv.includes('--strict');
+const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
+const namespace = `p702_${suffix}`;
+const config = {
+  provider: 'postgresql',
+  database: { host: auditDatabase.host, port: Number(auditDatabase.port), database: auditDatabase.database, user: auditDatabase.user, password: auditDatabase.password, ssl: auditDatabase.ssl },
+  embedding: { provider: 'openrouter', model: 'test', apiKey: 'test', dimensions: 1536 }, logging: { level: 'info', format: 'text' }, modules: { trustedLocalRoots: [], allowPackageResolution: false, requiredIntegrity: true, installCandidates: [] }, cwd: process.cwd(), resolvedAt: new Date(),
+};
+const steps = new Map();
+const invariants = {
+  U2_EXACT_BIDIRECTIONAL_TUPLES: { description: 'Exact criterion and invariant tuples traverse both directions through test steps, checkpoints, result, snapshot, evidence, and review references.', required: ['H1', 'B1', 'B2'] },
+  U2_IDENTIFIER_AND_FRESHNESS_RULES: { description: 'Supplied upstream identifiers are preserved and a changed exact requirement makes the original mapping stale.', required: ['B1', 'B3'] },
+  U2_FAILS_CLOSED_AND_NON_PERSISTENT: { description: 'Unauthorized allocation, unresolved, and duplicate mappings are rejected with deterministic state and named read-after-rejection proof.', required: ['N1', 'N2', 'N3', 'N4', 'N5'] },
+  U2_FIXTURES_TORN_DOWN: { description: 'The generated PostgreSQL namespace and every fixture record are removed and proven absent.', required: ['T1', 'T2'] },
+};
+let built; let context; let register; let query; let refs = {};
+
+function exact(created) { return Object.freeze({ namespace: created.namespace, logicalId: created.logicalId, recordId: created.recordId, version: created.version }); }
+async function add(logicalType, logicalId, payload) { return exact(await context.records.create({ namespace, logicalType, logicalId, title: logicalId, payload })); }
+async function step(id, title, purpose, operation, checks, proves = []) {
+  let output; let error; let exit = 0;
+  try { output = await operation(); } catch (caught) { exit = 1; error = caught; output = { code: caught?.code, message: caught instanceof Error ? caught.message : String(caught) }; }
+  const assertions = checks.map(([label, test]) => { let passed = false; try { passed = Boolean(test({ output, error, exit })); } catch { /* report failed assertion */ } return { label, passed }; });
+  const passed = exit === 0 && assertions.every((assertion) => assertion.passed);
+  steps.set(id, { id, title, purpose, output, exit, assertions, proves, passed });
+  console.log(`\n${'='.repeat(100)}\nSTEP ${id} — ${title}\nPurpose: ${purpose}\nRaw safe result:\n${JSON.stringify(output, null, 2)}`);
+  console.log(`ASSERTION ${exit === 0 ? 'PASS' : 'FAIL'} expected exit 0`); for (const assertion of assertions) console.log(`ASSERTION ${assertion.passed ? 'PASS' : 'FAIL'} ${assertion.label}`); console.log(`${passed ? 'PASS' : 'FAIL'} ${id}`);
+  return output;
+}
+function criterionMapping(id = 'AC-1-hello-render') { return { subject: { kind: 'criterion', requirement: refs.requirement, criterionId: id }, test: { testCase: refs.testCase, stepId: 'STEP-render' }, checkpoint: { plannedCommit: refs.plan, id: 'STEP-render' }, observed: { result: refs.result, snapshot: refs.snapshot, evidence: refs.evidence, review: refs.review, completionDecision: refs.completionDecision } }; }
+function invariantMapping() { return { subject: { kind: 'invariant', requirement: refs.requirement, invariantId: 'INV-no-error' }, test: { testCase: refs.testCase, stepId: 'STEP-render' }, checkpoint: { plannedCommit: refs.plan, id: 'STEP-render' }, observed: { result: refs.result, snapshot: refs.snapshot, evidence: refs.evidence, review: refs.review, completionDecision: refs.completionDecision } }; }
+
+console.log('Phase 07 P7-02 Exact Traceability Audit');
+console.log(`Mode: ${strict ? 'strict' : 'report'}; fixture namespace: ${namespace}`);
+console.log('Positive scope: exact immutable mapping registration/traversal, upstream criterion/invariant identity preservation, freshness, rejection safety, and teardown.');
+console.log('Non-goals: criterion allocation, coverage sufficiency, policy selection, execution dispatch, human answers, review acceptance, or module-owned DDL.');
+for (const [id, invariant] of Object.entries(invariants)) console.log(`INVARIANT ${id}: ${invariant.description}`);
+try {
+  built = createContext({ config, jsonMode: true, dryRun: false }); context = built.context;
+  context.namespace = namespace;
+  [register, query] = createExactTraceabilityCommands();
+  await step('H1', 'Seed exact Phase 02 and Phase 06 references', 'Create one exact requirement, test step, planned checkpoint, result, snapshot, evidence, and review chain in a generated namespace.', async () => {
+    await context.namespaces.create(namespace, 'Generated P7-02 exact traceability fixture');
+    refs.repository = await add('repository', 'repository', { canonicalUrl: 'https://example.test/trace', objectFormat: 'sha256' });
+    refs.requirement = await add('requirement', 'requirement', { kind: 'functional', status: 'active', acceptanceCriteria: [{ id: 'AC-1-hello-render', statement: 'Render hello.' }], invariants: [{ id: 'INV-no-error', statement: 'Never throw.' }] });
+    refs.testCase = await add('test-case', 'test-case', { kind: 'acceptance', status: 'active', steps: [{ id: 'STEP-render', action: 'Run app.', expected: 'Hello.' }] });
+    refs.snapshot = await add('code-snapshot', 'code-snapshot', { formatVersion: 1, capturedAt: '2026-09-16T00:00:00Z', repository: { system: 'git', externalId: 'trace' }, canonicalDigest: { algorithm: 'sha256', value: 'a'.repeat(64) }, completeness: 'complete', components: [{ kind: 'head', digest: { algorithm: 'sha256', value: 'b'.repeat(64) }, availability: 'available' }] });
+    refs.plan = await add('planned-commit', 'planned-commit', { status: 'planned', parentWorkItem: refs.requirement, acceptanceCriteria: [{ requirement: refs.requirement, criterionId: 'AC-1-hello-render' }], invariants: [{ requirement: refs.requirement, invariantId: 'INV-no-error' }], plannedTests: [{ test: refs.testCase, stepId: 'STEP-render' }], changeBoundary: { locators: ['src/**'] }, predecessors: [], rollbackBoundary: { description: 'Revert.' }, repository: refs.repository, branch: 'main', baseSnapshot: refs.snapshot, executionPolicy: refs.repository, executionPackage: refs.repository, readinessInputs: { decisions: [], clarifications: [], contexts: [] }, completionPolicy: 'review', updatePolicy: { successorOn: [], staleOn: [], reapprovalOn: [] } });
+    refs.result = await add('execution-result', 'execution-result', { outcome: 'passed', observedAt: '2026-09-16T00:00:00Z', summary: 'hello', coverage: 'complete', artifact: { availability: 'available' } });
+    refs.evidence = await add('evidence', 'evidence', { kind: 'report', observedAt: '2026-09-16T00:00:00Z', source: { system: 'ci', externalId: '1' }, issuer: { kind: 'service', id: 'ci' }, mediaType: 'text/plain', artifact: { availability: 'available' }, verification: { state: 'verified' }, scope: [refs.result] });
+    refs.review = await add('review', 'review', { round: 1, reviewer: { kind: 'human', id: 'reviewer' }, reviewedAt: '2026-09-16T00:00:00Z', disposition: 'approved', completeness: 'complete', reviewedSnapshot: refs.snapshot, findings: [{ id: 'F1', state: 'resolved' }] });
+    refs.completionDecision = await add('decision', 'completion-decision', { kind: 'other', status: 'accepted', alternatives: [{ id: 'complete', summary: 'Completion disposition is retained but not interpreted by P7-02.', outcome: 'selected' }] });
+    return refs;
+  }, [['all exact source references created', ({ output }) => Object.values(output).length === 9 && Object.values(output).every((ref) => ref.recordId && ref.version === 1)]], ['U2_EXACT_BIDIRECTIONAL_TUPLES']);
+  await step('B1', 'Register exact criterion and invariant mappings', 'Use the public mapping command and generic mutation-plan façade to persist two distinct immutable tuples.', async () => ({ criterion: await register.run({ idempotencyKey: 'criterion', mapping: criterionMapping() }, context), invariant: await register.run({ idempotencyKey: 'invariant', mapping: invariantMapping() }, context) }), [['both mappings persisted through receipts', ({ output }) => output.criterion.persisted && output.invariant.persisted && output.criterion.receipt.operationReceipts.length === 1]], ['U2_EXACT_BIDIRECTIONAL_TUPLES', 'U2_IDENTIFIER_AND_FRESHNESS_RULES']);
+  await step('B2', 'Traverse exact mappings forward and reverse', 'Query the public façade from criterion and test-step anchors and retain exact observed chain references.', async () => ({ forward: await query.run({ direction: 'forward', anchor: { kind: 'subject', requirement: refs.requirement, identifier: 'AC-1-hello-render' } }, context), reverse: await query.run({ direction: 'reverse', anchor: { kind: 'test-step', testCase: refs.testCase, stepId: 'STEP-render' } }, context) }), [['forward criterion traversal is mapped', ({ output }) => output.forward.state === 'mapped' && output.forward.mappings.length === 1], ['reverse test-step traversal retains criterion and invariant tuples', ({ output }) => output.reverse.state === 'mapped' && output.reverse.mappings.length === 2 && output.reverse.mappings.every((entry) => entry.payload.observed.result.recordId === refs.result.recordId && entry.payload.observed.review.recordId === refs.review.recordId && entry.payload.observed.completionDecision.recordId === refs.completionDecision.recordId)]], ['U2_EXACT_BIDIRECTIONAL_TUPLES']);
+  await step('N1', 'Reject Phase 07 criterion allocation', 'Attempt to allocate a criterion through the mapping command, which is unauthorized because allocation belongs to the upstream owner.', async () => register.run({ idempotencyKey: 'allocate', allocation: true, mapping: criterionMapping() }, context), [['mapping command rejects criterion allocation', ({ output }) => output.status === 'rejected' && output.persisted === false && output.reasons.includes('CRITERION_ALLOCATION_NOT_AUTHORIZED')]], ['U2_FAILS_CLOSED_AND_NON_PERSISTENT']);
+  await step('N2', 'Reject unresolved criterion mapping', 'Attempt a mapping for an unowned upstream criterion without allocating or inferring an identity.', async () => register.run({ idempotencyKey: 'unowned', mapping: criterionMapping('AC-2-unowned') }, context), [['unowned criterion rejects deterministically', ({ output }) => output.status === 'rejected' && output.persisted === false && output.reasons.includes('CRITERION_NOT_OWNED_BY_REQUIREMENT')]], ['U2_FAILS_CLOSED_AND_NON_PERSISTENT']);
+  await step('N3', 'Read after rejection', 'Read durable maps after unauthorized and unresolved rejection and prove no additional mapping persisted.', async () => context.records.list({ namespace, logicalType: 'traceability-map', limit: 20 }), [['only criterion and invariant mappings persist', ({ output }) => output.total === 2 && output.records.length === 2]], ['U2_FAILS_CLOSED_AND_NON_PERSISTENT']);
+  await step('N4', 'Reject duplicate conflicting mapping', 'Attempt to re-register the exact already-mapped criterion tuple with a new source identity.', async () => register.run({ idempotencyKey: 'duplicate', mapping: criterionMapping() }, context), [['duplicate tuple rejects without a write', ({ output }) => output.status === 'rejected' && output.persisted === false && output.reasons.includes('TRACEABILITY_MAPPING_CONFLICT')]], ['U2_FAILS_CLOSED_AND_NON_PERSISTENT']);
+  await step('N5', 'Read after conflicting rejection', 'Count generated mapping records after duplicate rejection and require the original two only.', async () => context.records.list({ namespace, logicalType: 'traceability-map', limit: 20 }), [['only criterion and invariant mappings persist', ({ output }) => output.total === 2 && output.records.length === 2]], ['U2_FAILS_CLOSED_AND_NON_PERSISTENT']);
+  await step('B3', 'Report stale mapping after exact requirement successor', 'Update the requirement to a successor version and require the original mapping to remain historical but stale.', async () => { const successor = await context.records.update('requirement', { expectedVersion: 1, payload: { kind: 'functional', status: 'active', acceptanceCriteria: [{ id: 'AC-1-hello-render', statement: 'Render hello.' }], invariants: [{ id: 'INV-no-error', statement: 'Never throw.' }] }, changeReason: 'successor' }, namespace); return query.run({ direction: 'forward', anchor: { kind: 'subject', requirement: refs.requirement, identifier: 'AC-1-hello-render' } }, context).then((report) => ({ successor: exact(successor), report })); }, [['original mapping is stale rather than silently retargeted', ({ output }) => output.successor.version === 2 && output.report.state === 'stale' && output.report.reasons.includes('CITED_REFERENCE_NOT_CURRENT')]], ['U2_IDENTIFIER_AND_FRESHNESS_RULES']);
+} catch (error) { console.error(`AUDIT HARNESS ERROR: ${error instanceof Error ? error.stack : String(error)}`); steps.set('HARNESS', { id: 'HARNESS', title: 'Audit harness', output: { message: String(error) }, exit: 1, assertions: [], passed: false }); }
+finally {
+  await step('T1', 'Delete generated traceability fixture state', 'Delete the generated namespace through the generic public namespace façade with force-enabled fixture cleanup; no module-specific table exists.', async () => { if (!context) return { skipped: true }; await context.namespaces.delete(namespace, true); return { deletedNamespace: namespace }; }, [['teardown completed', ({ output }) => output.skipped || output.deletedNamespace === namespace]], ['U2_FIXTURES_TORN_DOWN']);
+  await step('T2', 'Prove generated traceability fixture absence', 'Read PostgreSQL after teardown and require no namespace, records, or mapping records remain.', async () => { if (!context) return { skipped: true }; return { namespaces: await context.storage.query('SELECT name FROM namespaces WHERE name = $1', [namespace]), records: await context.storage.query('SELECT logical_id FROM logical_records WHERE namespace = $1', [namespace]), maps: await context.storage.query('SELECT record_id FROM record_versions WHERE namespace = $1 AND logical_type = $2', [namespace, 'traceability-map']) }; }, [['fixture state is absent', ({ output }) => output.skipped || (output.namespaces.length === 0 && output.records.length === 0 && output.maps.length === 0)]], ['U2_FIXTURES_TORN_DOWN']);
+  if (built) await built.close();
+}
+console.log(`\n${'='.repeat(100)}\nStep summary`); let allStepsPassed = true; for (const result of steps.values()) { console.log(`${result.passed ? 'PASS' : 'FAIL'} ${result.id}: ${result.title}`); allStepsPassed &&= result.passed; }
+console.log('\nInvariant proof summary'); let allInvariantsProven = true; for (const [id, invariant] of Object.entries(invariants)) { const missing = invariant.required.filter((stepId) => !steps.get(stepId)?.passed); const proven = missing.length === 0; console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${id} [${invariant.required.join(', ')}]${proven ? '' : ` missing/failed: ${missing.join(', ')}`}`); allInvariantsProven &&= proven; }
+const success = allStepsPassed && allInvariantsProven; console.log(`\nAudit result: ${success ? 'PASS' : 'FAIL'}`); if (strict && !success) process.exit(1);

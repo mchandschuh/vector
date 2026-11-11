@@ -1,0 +1,33 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_habits_observation_of",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "habits",
+  "title": "Habits observationOf relationship definition",
+  "summary": "Governed relationship connecting a free-text observation to its habit.",
+  "content": "Defines the local direct relationship used to connect one habit-observation record to the habit it describes without asserting an outcome or cause.",
+  "payload": {
+    "predicate": "observationOf",
+    "category": "logical",
+    "semanticFamily": "habits.observation",
+    "inversePredicate": "hasObservation",
+    "source": {
+      "allowedLogicalTypes": ["habit-observation"]
+    },
+    "target": {
+      "allowedLogicalTypes": ["habit"]
+    },
+    "cardinality": {
+      "source": "one",
+      "target": "many",
+      "ruleId": "habits.observationOf.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "deny",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

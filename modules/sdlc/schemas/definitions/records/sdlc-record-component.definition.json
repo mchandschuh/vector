@@ -1,0 +1,91 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_component",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Component schema",
+  "summary": "Versioned schema definition for application-internal SDLC component records.",
+  "content": "Defines the closed persisted Vector record envelope and component identity contract for modules, services, packages, libraries, and APIs inside an application.",
+  "payload": {
+    "targetLogicalType": "component",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC component record envelope",
+      "description": "A closed immutable SDLC component record representing one application-internal part without replacing application, release, or deployment identity.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable non-empty name for this component record version." },
+        "summary": { "type": "string", "description": "Optional concise synopsis of the component's internal application role." },
+        "content": { "type": "string", "description": "Optional durable human-readable context for this component version." },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label associated with this component version." },
+          "description": "Optional non-empty labels used to classify this component for navigation and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": ["timestamp"],
+          "additionalProperties": false,
+          "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed UTC timestamp assigned when this immutable component version is written." } },
+          "description": "Closed system metadata associated with this immutable component record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": ["kind", "identifier", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["library", "service", "module", "package", "api", "worker", "other"],
+              "description": "Component form: library is reusable code, service is an internal independently addressable part, module is a cohesive application module, package is a distributable code unit, api is an internal interface-bearing part, worker is a background part, and other is an explicitly classified alternative."
+            },
+            "identifier": { "type": "string", "minLength": 1, "description": "Stable component identity within its owning application context, such as a module or package name." },
+            "status": {
+              "type": "string",
+              "enum": ["planned", "active", "deprecated", "retired"],
+              "description": "Component lifecycle state: planned is being designed, active is current, deprecated is being replaced, and retired is no longer current."
+            },
+            "version": { "type": "string", "minLength": 1, "description": "Optional component domain version or release label; it does not identify a deployment." },
+            "owner": { "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef", "description": "Optional attributed actor accountable for the component's internal lifecycle; application membership remains relationship-governed." },
+            "extensions": { "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions", "description": "Namespaced module-specific values not covered by the component identity contract." }
+          },
+          "description": "Closed application-internal component identity, lifecycle, optional version, and ownership context."
+        }
+      },
+      "examples": [
+        {
+          "title": "Order domain module",
+          "summary": "A cohesive module inside a monolithic application.",
+          "metadata": { "timestamp": "2026-09-29T12:00:00Z" },
+          "payload": { "kind": "module", "identifier": "orders", "status": "active", "owner": { "kind": "team", "id": "commerce-platform" } }
+        },
+        {
+          "title": "Payment adapter service",
+          "summary": "An internal service component owned by an application.",
+          "metadata": { "timestamp": "2026-09-29T12:00:00Z" },
+          "payload": { "kind": "service", "identifier": "payment-adapter", "status": "active", "version": "2.1", "owner": { "kind": "team", "id": "payments" } }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "missing-component-identifier",
+          "data": { "title": "Invalid component", "payload": { "kind": "module", "status": "active" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "Every component requires a stable identifier."
+        },
+        {
+          "name": "deployment-field-is-not-component-identity",
+          "data": { "title": "Invalid component", "payload": { "kind": "service", "identifier": "orders", "status": "active", "deploymentEnvironment": "production" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "The closed component payload rejects deployment identity fields."
+        },
+        {
+          "name": "unknown-component-kind",
+          "data": { "title": "Invalid component", "payload": { "kind": "deployment", "identifier": "orders", "status": "active" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "Component kind is a closed enum and rejects deployment."
+        }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 3 }
+}

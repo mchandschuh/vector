@@ -1,0 +1,33 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_core_revision_of",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "core",
+  "title": "Core revisionOf system lineage policy",
+  "summary": "Protected system-managed immutable record-version ancestry policy.",
+  "content": "Only the Vector record-version lifecycle may materialize revisionOf. It links an immutable version to its immediate predecessor of the same logical record and is never user or module authored.",
+  "payload": {
+    "predicate": "revisionOf",
+    "category": "lineage",
+    "semanticFamily": "lineage",
+    "inversePredicate": "hasRevision",
+    "source": {
+      "allowedLogicalTypes": []
+    },
+    "target": {
+      "allowedLogicalTypes": []
+    },
+    "cardinality": {
+      "source": "one",
+      "target": "many",
+      "ruleId": "core.revisionOf.cardinality"
+    },
+    "acyclic": true,
+    "storageMode": "materialized",
+    "crossNamespace": "deny",
+    "carryPolicy": "system-managed"
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

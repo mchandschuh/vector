@@ -1,0 +1,28 @@
+{
+  "pipeline": {
+    "mode": "sequential",
+    "agent": {
+      "provider": "openrouter",
+      "skills": [
+        ".cline/skills/process/SKILL.md",
+        ".cline/skills/domain-module-development/SKILL.md"
+      ]
+    },
+    "planner": {
+      "stepsDir": "automation/test/fixtures/step_iterator/steps",
+      "settlementTimeoutSeconds": 120,
+      "agent": { "model": "openai/gpt-5.6-luna" }
+    },
+    "problemDecomposer": {
+      "thresholdBytes": 120000,
+      "maxImplementors": 3,
+      "maxActMemoryDumpBytes": 80000,
+      "settlementTimeoutSeconds": 120,
+      "agent": { "model": "inception/mercury-2.5" }
+    },
+    "implementor": {
+      "settlementTimeoutSeconds": 120,
+      "agent": { "model": "openai/gpt-5.6-luna" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "phase": "06",
+  "projectDecision": "D13",
+  "authoritativeDocument": ".docs/decisions.md#d13--phase-06-workflowsdlc-automatic-execution-is-interlaced-policy-gated-and-runner-observed",
+  "adoptions": [
+    { "id": "P6-D1", "owner": "workflow-core", "constraints": ["domain-neutral-control-plane", "sdlc-first-provider", "public-facades-only", "no-module-ddl"], "routes": ["workflow-target-provider", "sdlc-planned-commit"] },
+    { "id": "P6-D2", "owner": "sdlc", "constraints": ["hard-gates-first", "policy-selected-auto-dispatch-or-escalation", "attributed-inference-not-authority", "no-universal-human-approval"], "routes": ["readiness-evaluation"] },
+    { "id": "P6-D3", "owner": "workflow-core", "constraints": ["finalized-package-exact-reference", "deterministic-redacted-bounded-handoff", "compiler-not-agent", "no-model-invocation"], "routes": ["context-bundle-compilation"] },
+    { "id": "P6-D4", "owner": "workflow-core", "constraints": ["postgres-authoritative", "deterministic-queue", "no-in-memory-authority", "no-module-ddl"], "routes": ["readiness-projection", "queue", "attempt", "lease"] },
+    { "id": "P6-D5", "owner": "runner", "constraints": ["isolated-workspace", "lease-scoped-capability", "independent-git-command-capture", "no-agent-database-authority"], "routes": ["runner-claim", "runner-execute", "runner-capture"] },
+    { "id": "P6-D6", "owner": "phase02", "constraints": ["runner-observed-ingestion", "source-idempotency", "executed-not-recorded-no-replay", "candidate-history", "agent-assertion-not-evidence"], "routes": ["phase02-ingestion", "candidate-completion", "repair-feedback"] },
+    { "id": "P6-D7", "owner": "sdlc", "constraints": ["phase06-w1-through-w6", "phase07-review-and-human-unblocking", "w8-w10-deferred"], "routes": ["phase-delivery-boundary"] }
+  ],
+  "openOperationalQuestions": [
+    "runner-transport-authentication-and-capability-rotation",
+    "worktree-container-isolation-and-host-enforcement",
+    "workflow-operational-schema-normalization-migration-and-retention"
+  ]
+}

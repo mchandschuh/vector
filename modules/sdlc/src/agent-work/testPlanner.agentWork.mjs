@@ -1,0 +1,22 @@
+import { createHash } from 'node:crypto';
+import { SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_ID, SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_VERSION } from '../RepositoryBoundPlanningWorkflowTargetProvider.mjs';
+import { sdlcRepositoryBoundPlanningWorkflowReadinessProvider } from '../RepositoryBoundPlanningWorkflowReadinessProvider.mjs';
+import { sdlcRepositoryBoundPlanningWorkflowContextProvider } from '../RepositoryBoundPlanningWorkflowContextProvider.mjs';
+import { validateTestCaseProposal } from '../TestCaseProposalContract.mjs';
+
+export const TEST_PLANNER_DEFINITION_ID = 'sdlc.test-planner';
+export const TEST_PLANNER_DEFINITION_VERSION = '1.0.0';
+export const TEST_PLANNER_PROFILE_ID = 'sdlc.test-planner@1';
+export const TEST_PLANNER_TOOL_IDS = Object.freeze(['sdlc.test-planner.read-bounded-context@1', 'sdlc.test-planner.propose@1']);
+const local = (componentId, implementation) => Object.freeze({ componentId, implementation });
+
+export const testPlannerAgentWork = Object.freeze({
+  definition: { definitionId: TEST_PLANNER_DEFINITION_ID, definitionVersion: TEST_PLANNER_DEFINITION_VERSION, profile: { profileId: TEST_PLANNER_PROFILE_ID, declarationVersion: 1 }, modelSelection: { mode: 'profile-primary', modelIndex: 0 }, triggers: { recordEvents: ['record-created', 'record-version-created'], logicalTypes: ['work-item', 'requirement', 'design-spec'], relationshipEvents: ['relationship-created', 'relationship-retired'], predicates: ['references', 'supports', 'validates'] }, targets: { logicalTypes: ['work-item'], requireExactVersion: true, maxTargetsPerSourceChange: 1 }, graphAccess: { exactLogicalTypes: ['work-item', 'requirement', 'design-spec', 'decision'], incomingPredicates: ['references', 'supports', 'validates'], outgoingPredicates: ['references', 'supports', 'validates'], currentQueryLogicalTypes: ['requirement', 'design-spec', 'decision'], maxTraversalDepth: 1 }, bounds: { maxBatchSize: 20, maxOutcomesPerBatch: 20, maxTargetsPerSourceChange: 1, maxRecordReads: 32, maxRelationshipReads: 32, maxContextRefs: 40, maxContextBytes: 32000, maxRenderedPromptBytes: 32000, maxToolCount: 2 }, toolOperationIds: TEST_PLANNER_TOOL_IDS, workspace: { mode: 'none', networkPolicy: 'none' }, freshness: { mode: 'current-target-required', recheckAt: ['queue-admission', 'claim', 'context', 'materialization'] }, scheduling: { priorityClass: 'normal' }, output: { outputContractId: 'sdlc.test-case-proposal.v1', resultSchema: { type: 'object', additionalProperties: false }, allowedOutcomeKinds: ['proposal', 'blocked'], materializationMode: 'final-output-only' } },
+  workflow: { providerId: SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_ID, providerVersion: SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_VERSION, targetProvider: { kind: 'existing-provider' }, readinessProvider: { kind: 'existing-provider' } },
+  context: local('sdlc.test-planner.context.v1', async ({ target, records, workflow }) => sdlcRepositoryBoundPlanningWorkflowContextProvider.compileContext(target, records, workflow)),
+  systemPrompt: local('sdlc.test-planner.system-prompt.v1', async (context) => `Propose bounded test cases and STEP-* entries using only exact current context. The internal context inputDigest is the agent-facing contextDigest that must be copied into proposal provenance. Do not execute tests, create evidence, calculate coverage, finalize tests, approve, dispatch, or mutate storage. Context digest: ${context.inputDigest}.`),
+  prompt: local('sdlc.test-planner.prompt.v1', async (context) => `Produce one bounded test-case proposal with exact source refs and addressable steps. Cite only ${context.inputRefs.length} exact inputs.`),
+  validate: local('sdlc.test-planner.validate.v1', async ({ input, hostContext }) => validateTestCaseProposal(input, { namespace: hostContext?.commonNamespace })),
+});
+
+export const testPlannerCompatibility = Object.freeze({ definitionId: TEST_PLANNER_DEFINITION_ID, definitionVersion: TEST_PLANNER_DEFINITION_VERSION, profileId: TEST_PLANNER_PROFILE_ID, toolOperationIds: TEST_PLANNER_TOOL_IDS, providerId: SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_ID, providerVersion: SDLC_REPOSITORY_BOUND_PLANNING_PROVIDER_VERSION, outputContractId: 'sdlc.test-case-proposal.v1' });

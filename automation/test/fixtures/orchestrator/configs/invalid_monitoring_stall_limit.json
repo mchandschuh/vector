@@ -1,0 +1,8 @@
+{
+  "monitoring": {
+    "stallLimit": 0
+  },
+  "step_iterator": {
+    "stepsDir": "automation/test/fixtures/step_iterator/steps"
+  }
+}

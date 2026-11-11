@@ -1,0 +1,16 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_core_default",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "core",
+  "title": "Core permissive relationship default",
+  "summary": "Compatibility policy for genuinely generic relationships.",
+  "content": "The protected default policy allows generic relationships when no named governed predicate is requested.",
+  "payload": {
+    "isDefault": true,
+    "category": "logical"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

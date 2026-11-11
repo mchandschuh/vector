@@ -1,0 +1,43 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_depends_on",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC dependsOn relationship definition",
+  "summary": "Governed SDLC relationship policy for the dependsOn predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC dependsOn relationship.",
+  "payload": {
+    "predicate": "dependsOn",
+    "category": "logical",
+    "semanticFamily": "dependency",
+    "inversePredicate": "dependedOnBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "component",
+        "code-artifact",
+        "repository",
+        "application"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "component",
+        "external-dependency",
+        "repository",
+        "application"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.dependsOn.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

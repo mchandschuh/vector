@@ -1,0 +1,33 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_realizes",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC realizes relationship definition",
+  "summary": "Governed SDLC relationship policy for application realization of products.",
+  "content": "Defines the direct product-realization relationship without conflating application identity with release or deployment placement.",
+  "payload": {
+    "predicate": "realizes",
+    "category": "logical",
+    "semanticFamily": "realization",
+    "inversePredicate": "realizedBy",
+    "source": {
+      "allowedLogicalTypes": ["application"]
+    },
+    "target": {
+      "allowedLogicalTypes": ["product"]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.realizes.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "untilInvalidated"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

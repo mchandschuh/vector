@@ -1,0 +1,38 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_claims_to_fulfill",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC claimsToFulfill relationship definition",
+  "summary": "Governed SDLC relationship policy for the claimsToFulfill predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC claimsToFulfill relationship.",
+  "payload": {
+    "predicate": "claimsToFulfill",
+    "category": "logical",
+    "semanticFamily": "implementation",
+    "inversePredicate": "claimedFulfilledBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "work-item",
+        "code-artifact"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "requirement"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.claimsToFulfill.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

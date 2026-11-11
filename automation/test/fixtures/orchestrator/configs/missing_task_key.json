@@ -1,0 +1,5 @@
+{
+  "monitoring": {
+    "intervalSeconds": 60
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "namespace": "gold-sdlc-phase2",
+  "exactRefs": {
+    "requirementV1": { "logicalId": "gold_requirement_retry_payment", "recordId": "req_retry_v1", "version": 1 },
+    "requirementV2": { "logicalId": "gold_requirement_retry_payment", "recordId": "req_retry_v2", "version": 2 },
+    "test": { "logicalId": "gold_test_payment_retry", "recordId": "test_retry_v1", "version": 1 },
+    "artifact": { "logicalId": "gold_artifact_payment_client", "recordId": "artifact_client_v1", "version": 1 }
+  },
+  "snapshots": [
+    { "logicalId": "gold_snapshot_clean", "recordId": "snapshot_clean_v1", "version": 1, "dirtyState": "clean", "canonicalDigest": "sha256:clean" },
+    { "logicalId": "gold_snapshot_dirty", "recordId": "snapshot_dirty_v1", "version": 1, "dirtyState": "dirty", "canonicalDigest": "sha256:dirty" }
+  ],
+  "runs": [
+    { "logicalId": "gold_run_pass", "outcome": "passed", "snapshotRef": "snapshot_clean_v1", "testRef": "test_retry_v1", "claimRef": "req_retry_v1" },
+    { "logicalId": "gold_run_fail", "outcome": "failed", "snapshotRef": "snapshot_clean_v1", "testRef": "test_retry_v1", "claimRef": "req_retry_v1" },
+    { "logicalId": "gold_run_skipped", "outcome": "skipped", "snapshotRef": "snapshot_clean_v1", "testRef": "test_retry_v1", "claimRef": "req_retry_v1" },
+    { "logicalId": "gold_run_error", "outcome": "error", "snapshotRef": "snapshot_dirty_v1", "testRef": "test_retry_v1", "claimRef": "req_retry_v1" },
+    { "logicalId": "gold_run_rerun", "outcome": "passed", "snapshotRef": "snapshot_clean_v1", "testRef": "test_retry_v1", "claimRef": "req_retry_v1", "reruns": "gold_run_fail" }
+  ],
+  "assertions": [
+    { "logicalId": "gold_assert_support", "predicate": "supports", "evidenceRun": "gold_run_pass", "targetRef": "req_retry_v1", "state": "eligible" },
+    { "logicalId": "gold_assert_contradict", "predicate": "contradicts", "evidenceRun": "gold_run_fail", "targetRef": "req_retry_v1", "state": "eligible" },
+    { "logicalId": "gold_assert_stale", "predicate": "supports", "evidenceRun": "gold_run_pass", "targetRef": "req_retry_v2", "state": "stale" },
+    { "logicalId": "gold_assert_unsupported", "predicate": "supports", "evidenceRun": "gold_run_skipped", "targetRef": "req_retry_v1", "state": "unverifiable" }
+  ],
+  "review": { "logicalId": "gold_review_approved", "reviewedSnapshotRef": "snapshot_clean_v1", "laterSnapshotRef": "snapshot_dirty_v1", "state": "invalidated" },
+  "evidence": [
+    { "logicalId": "gold_evidence_verified", "verification": "verified", "availability": "available" },
+    { "logicalId": "gold_evidence_unverified", "verification": "unverified", "availability": "available" }
+  ],
+  "work": [
+    { "logicalId": "gold_work_with_output", "status": "completed", "artifactRef": "artifact_client_v1" },
+    { "logicalId": "gold_work_without_output", "status": "completed", "artifactRef": null }
+  ],
+  "clarification": {
+    "logicalId": "gold_clarification", "intendedAnswerer": { "kind": "human", "id": "product-owner" },
+    "questions": [
+      { "questionId": "q-decision", "state": "answered", "required": true, "answerArtifact": "gold_decision_retry_policy" },
+      { "questionId": "q-gate", "state": "open", "required": true, "blocksGates": ["implementation-start"] },
+      { "questionId": "q-assumption", "state": "open", "required": false, "assumption": "Retry only idempotent provider failures." }
+    ]
+  },
+  "orphanClarification": { "logicalId": "gold_orphan_clarification", "status": "open", "intendedAnswerer": null, "affectedRefs": [] }
+}

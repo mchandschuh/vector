@@ -1,0 +1,11 @@
+{
+  "step_iterator": {
+    "stepsDir": "automation/test/fixtures/step_iterator/steps"
+  },
+  "pipeline": {
+    "mode": "sequential",
+    "planner": { "stepsDir": "automation/test/fixtures/step_iterator/steps" },
+    "problemDecomposer": { "thresholdBytes": 100, "maxImplementors": 1, "maxActMemoryDumpBytes": 100 },
+    "implementor": {}
+  }
+}

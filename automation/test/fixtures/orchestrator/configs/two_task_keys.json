@@ -1,0 +1,8 @@
+{
+  "step_iterator": {
+    "stepsDir": "automation/test/fixtures/step_iterator/steps"
+  },
+  "another_task": {
+    "someOption": true
+  }
+}

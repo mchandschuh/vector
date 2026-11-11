@@ -1,0 +1,39 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_resolved_by",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC resolvedBy relationship definition",
+  "summary": "Governed SDLC relationship policy for the resolvedBy predicate.",
+  "content": "Defines exact endpoint, direct-storage, navigation, and version revalidation policy for the SDLC resolvedBy relationship.",
+  "payload": {
+    "predicate": "resolvedBy",
+    "category": "logical",
+    "semanticFamily": "clarification",
+    "inversePredicate": "resolves",
+    "source": {
+      "allowedLogicalTypes": [
+        "clarification-request"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "decision",
+        "requirement",
+        "external-reference"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.resolvedBy.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_code_snapshot",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Code Snapshot schema",
+  "summary": "Versioned schema definition for SDLC code-snapshot records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC code-snapshot logical type.",
+  "payload": {
+    "targetLogicalType": "code-snapshot",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty title for this immutable SDLC record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and deterministic output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable record content with no hidden runtime meaning."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty stable text supplied by the authoritative source."
+          },
+          "description": "Optional classification labels retained as user-visible record metadata."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned to this immutable record version."
+            }
+          },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Closed typed SDLC payload contract for this logical record type.",
+          "required": [
+            "formatVersion",
+            "capturedAt",
+            "repository",
+            "canonicalDigest",
+            "completeness",
+            "components"
+          ],
+          "properties": {
+            "formatVersion": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Canonical snapshot serialization format version used for digest reconstruction."
+            },
+            "capturedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC timestamp recorded as an immutable observed or declared fact."
+            },
+            "repository": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/externalSystemRef",
+              "description": "Authoritative external-system identity retained for provenance and recovery."
+            },
+            "canonicalDigest": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/contentDigest",
+              "description": "Cryptographic digest identifying the referenced immutable material."
+            },
+            "dirtyState": {
+              "type": "string",
+              "enum": ["clean", "dirty"],
+              "description": "Derived capture state; dirty snapshots retain patch/index scope and cannot prove only their base commit."
+            },
+            "completeness": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "partial",
+                "unavailable"
+              ],
+              "description": "Completeness of selected repository, configuration, and environment components."
+            },
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "digest",
+                  "availability"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Selected component kind such as head, index, patch, config, or toolchain."
+                  },
+                  "digest": {
+                    "$ref": "vdb://schemas/core/common-types/1#/$defs/contentDigest",
+                    "description": "Cryptographic digest identifying the referenced immutable material."
+                  },
+                  "availability": {
+                    "type": "string",
+                    "enum": [
+                      "available",
+                      "expired",
+                      "deleted",
+                      "unavailable"
+                    ],
+                    "description": "Availability of material required to recompute this selected component."
+                  },
+                  "redaction": {
+                    "type": "string",
+                    "description": "Explicit redaction classification applied before persistence."
+                  }
+                }
+              },
+              "description": "Canonical ordered snapshot components included in the snapshot digest."
+            },
+            "exclusions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Non-empty stable text supplied by the authoritative source."
+              },
+              "description": "Explicit material excluded from this snapshot under the declared capture policy."
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 3
+  }
+}

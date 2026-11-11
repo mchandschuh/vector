@@ -1,0 +1,141 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_application",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Application schema",
+  "summary": "Versioned schema definition for independently identifiable product-realizing application records.",
+  "content": "Defines the closed persisted Vector record envelope and application identity contract without conflating application identity with product realization, release, deployment, or repository binding.",
+  "payload": {
+    "targetLogicalType": "application",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC application record envelope",
+      "description": "A closed immutable SDLC application record describing one independently identifiable product-realizing software system.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty name for this application record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis of the application's product-realizing role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable context for this application version."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty navigation label associated with this application version."
+          },
+          "description": "Optional non-empty labels used to classify this application for navigation and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": ["timestamp"],
+          "additionalProperties": false,
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this immutable application version is written."
+            }
+          },
+          "description": "Closed system metadata associated with this immutable application record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": ["kind", "status", "topology", "owner"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["monolith", "service", "worker", "platform", "other"],
+              "description": "Application form: monolith is one application with internal components, service is an independently identifiable service application, worker is an independently identifiable background application, platform is a product-realizing platform, and other is an explicitly classified alternative."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["planned", "active", "deprecated", "retired"],
+              "description": "Application lifecycle state: planned is being designed, active is current, deprecated is being replaced, and retired is no longer current."
+            },
+            "topology": {
+              "type": "string",
+              "enum": ["monolith", "distributed-member", "standalone"],
+              "description": "System topology role: monolith identifies one application containing internal parts, distributed-member identifies one independently identifiable member of a distributed product system, and standalone identifies an application not currently modeled as part of a distributed product system."
+            },
+            "owner": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+              "description": "Attributed human, team, service, agent, or system accountable for the application's identity and lifecycle; this is not deployment authority."
+            },
+            "repositoryRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "vdb://schemas/core/common-types/1#/$defs/qualifiedLogicalRef",
+                "description": "Namespace-qualified repository identity associated with the application; repository binding is optional context and does not define application identity."
+              },
+              "description": "Optional repository identities associated with this application; exact repository versions and deployment observations belong to separate contracts."
+            },
+            "extensions": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions",
+              "description": "Namespaced module-specific values not covered by the application identity contract."
+            }
+          },
+          "description": "Closed application identity, lifecycle, topology, ownership, and optional repository context."
+        }
+      },
+      "examples": [
+        {
+          "title": "Household planning monolith",
+          "summary": "One monolithic application realizing a product through internal components.",
+          "metadata": { "timestamp": "2026-09-29T12:00:00Z" },
+          "payload": {
+            "kind": "monolith",
+            "status": "active",
+            "topology": "monolith",
+            "owner": { "kind": "team", "id": "household-products" },
+            "repositoryRefs": [{ "namespace": "team", "logicalId": "meal-planner-repository" }]
+          }
+        },
+        {
+          "title": "Order service",
+          "summary": "One independently identifiable member of a distributed product system.",
+          "metadata": { "timestamp": "2026-09-29T12:00:00Z" },
+          "payload": {
+            "kind": "service",
+            "status": "active",
+            "topology": "distributed-member",
+            "owner": { "kind": "team", "id": "commerce-platform" }
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "missing-application-owner",
+          "data": { "title": "Invalid application", "payload": { "kind": "service", "status": "active", "topology": "distributed-member" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "Every application requires an accountable owner."
+        },
+        {
+          "name": "unknown-deployment-identity-field",
+          "data": { "title": "Invalid application", "payload": { "kind": "service", "status": "active", "topology": "distributed-member", "owner": { "kind": "team", "id": "commerce-platform" }, "deploymentEnvironment": "production" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "Application identity is closed and deployment environment belongs to separate deployment vocabulary."
+        },
+        {
+          "name": "invalid-topology",
+          "data": { "title": "Invalid application", "payload": { "kind": "service", "status": "active", "topology": "deployment", "owner": { "kind": "team", "id": "commerce-platform" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } },
+          "reason": "Topology is a closed enum and rejects deployment as an application topology."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

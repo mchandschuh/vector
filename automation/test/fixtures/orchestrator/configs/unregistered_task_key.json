@@ -1,0 +1,6 @@
+{
+  "monitoring": {},
+  "future_task_runner": {
+    "someOption": true
+  }
+}

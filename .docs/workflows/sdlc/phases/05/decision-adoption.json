@@ -1,0 +1,20 @@
+{
+  "phase": "05",
+  "projectDecision": "D12",
+  "authoritativeDocument": ".docs/decisions.md#d12--phase-5-embedding-and-retrieval-are-mandatory-queued-retry-bounded-and-authorization-safe",
+  "adoptions": [
+    { "id": "P5-D1", "owner": "core", "constraints": ["mandatory-embedding-lifecycle", "record-kind-exempt-for-system-and-schema", "no-provider-is-doctor-hard-error"], "routes": ["record-create", "record-update", "mutation-plan", "jsonl-import"] },
+    { "id": "P5-D2", "owner": "core", "constraints": ["whole-record-text-builder", "metadata-excluded"], "routes": ["embedding-text-build"] },
+    { "id": "P5-D3", "owner": "core", "constraints": ["generic-queue-table", "no-module-ddl", "no-module-scheduler"], "routes": ["embedding-queue", "embedding-worker", "embedding-status"] },
+    { "id": "P5-D4", "owner": "core", "constraints": ["bounded-exponential-backoff", "terminal-failed-state", "explicit-requeue-required"], "routes": ["embedding-worker"] },
+    { "id": "P5-D5", "owner": "core", "constraints": ["row-claim-skip-locked", "no-double-completion"], "routes": ["embedding-worker"] },
+    { "id": "P5-D6", "owner": "core", "constraints": ["provider-change-requeues-eligible", "rolling-window-eta", "no-persisted-throughput-state"], "routes": ["embedding-queue", "doctor", "embedding-status"] },
+    { "id": "P5-D7", "owner": "core", "constraints": ["exact-source-provenance", "invalidated-on-source-change", "never-proof"], "routes": ["derived-retrieval-document"] },
+    { "id": "P5-D8", "owner": "core", "constraints": ["reuse-cross-namespace-policy", "no-second-authorization-implementation", "evaluate-before-expansion"], "routes": ["semantic-expansion", "derived-summary", "context-bundle"] }
+  ],
+  "openOperationalQuestions": [
+    "p5-d2-module-field-selection-extension-point",
+    "p5b-06-hybrid-reranking-beyond-rrf-scope",
+    "p5-d4-exact-backoff-schedule-constants"
+  ]
+}

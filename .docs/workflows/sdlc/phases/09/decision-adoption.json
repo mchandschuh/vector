@@ -1,0 +1,353 @@
+{
+  "phase": "09",
+  "version": "1.0.0",
+  "status": "closed-policy-register",
+  "policyVersion": "phase09-policy-decisions@1.0.0",
+  "acceptedPolicyVersions": [
+    "phase09-policy-decisions@1.0.0",
+    "phase09-agentworkdefinition@1.0.0",
+    "phase09-p9-60-design-spec@1.0.0",
+    "phase09-p9-62-obligation-applicability@1.0.0",
+    "phase09-b0025-product-application-vocabulary@1.0.0"
+  ],
+  "authoritativeDocument": ".docs/workflows/sdlc/phases/09/decisions.md",
+  "adoptions": [
+    {
+      "id": "P9-D01",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "consumedBy": [
+        "B0025-C1",
+        "B0025-C2",
+        "B0025-C3",
+        "B0025-C4",
+        "B0025-C5",
+        "B0025-C6",
+        "B0025-C7",
+        "B0025-C8",
+        "B0025-C9",
+        "B0025-C10",
+        "B0025-C11",
+        "B0025-C12",
+        "B0025-C13",
+        "B0025-C14",
+        "B0025-C15",
+        "P9-03",
+        "P9-04"
+      ],
+      "amendmentVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "boundary": "Amend the prior feature-as-product decision: product is a first-class logical type for durable product identity and boundary facts; feature remains a distinct capability/slice type; exact product references replace feature-as-product references; no persisted feature is silently reclassified. The amendment also authorizes the application and architecture vocabulary in P9-D21 while preserving generic persistence, relationship governance, and fail-closed repository/authority boundaries."
+    },
+    {
+      "id": "P9-D02",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-03"
+      ],
+      "boundary": "Use the existing P8 exact raw-command/source-provenance pattern; preserve raw source/idempotency separately from normalized successors and do not broaden change-request or feature semantics."
+    },
+    {
+      "id": "P9-D03",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-01",
+        "P9-36"
+      ],
+      "boundary": "Deterministic product discovery may precede repository binding but cannot fabricate a repository or agent target."
+    },
+    {
+      "id": "P9-D04",
+      "state": "approved",
+      "authority": "workflow-core + module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-01",
+        "P9-37"
+      ],
+      "boundary": "The first Workflow-managed planning-agent slice requires exact repository and branch binding; a generic repo-less Workflow extension is not selected."
+    },
+    {
+      "id": "P9-D05",
+      "state": "approved",
+      "authority": "human-policy + module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-01",
+        "P9-07"
+      ],
+      "boundary": "Only explicit versioned defaults apply automatically and they persist as attributed assumptions, never inferred facts."
+    },
+    {
+      "id": "P9-D06",
+      "state": "approved",
+      "authority": "human-authority",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-01",
+        "P9-58"
+      ],
+      "boundary": "Material architecture tradeoffs require named human/policy selection."
+    },
+    {
+      "id": "P9-D07",
+      "state": "approved",
+      "authority": "module:sdlc + human-authority",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-20",
+        "P9-21"
+      ],
+      "boundary": "unclassified is fail-closed and high-impact/privacy/security classifications retain human/policy gates."
+    },
+    {
+      "id": "P9-D08",
+      "state": "approved",
+      "authority": "module:sdlc with relationship governance and human-policy amendment authority",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "amendmentVersion": "phase09-b0010-assumption-contract@1.0.0",
+      "consumedBy": [
+        "P9-07",
+        "P9-08",
+        "P9-18",
+        "P9-19"
+      ],
+      "boundary": "Use one first-class planning-issue logical family. P9-07 introduces assumption-only v1; P9-18 evolves the same family for ambiguity/contradiction semantics; P9-08 owns feature-contains-planning-issue endpoint and carry-policy reconciliation. Design adoption does not claim runtime evidence."
+    },
+    {
+      "id": "P9-D09",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-12",
+        "P9-13",
+        "P9-14",
+        "P9-15"
+      ],
+      "boundary": "Product-scoped criterion IDs are monotonic/non-reused; successor retention requires explicit correspondence and stale exact P7 mappings are refreshed."
+    },
+    {
+      "id": "P9-D10",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-25",
+        "P9-26",
+        "P9-27",
+        "P9-28",
+        "P9-29",
+        "P9-30",
+        "P9-31",
+        "P9-32",
+        "P9-33"
+      ],
+      "boundary": "Reuse clarification-request and add semantic-equivalence/ordering policy rather than a second question artifact."
+    },
+    {
+      "id": "P9-D11",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-25",
+        "P9-26",
+        "P9-27"
+      ],
+      "boundary": "P7 graph answers are bounded non-authoritative context; Phase 09 owns sufficiency/conflict and disposition."
+    },
+    {
+      "id": "P9-D19",
+      "state": "approved",
+      "authority": "named human/security/privacy/operability policy authority with module:sdlc",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "amendmentVersion": "phase09-p9-62-obligation-applicability@1.0.0",
+      "consumedBy": ["P9-62", "P9-63", "P9-64", "P9-65"],
+      "boundary": "Candidate topics identity, authorization, retention, deletion-export, encryption-audit, recovery, and observability are non-mandatory vocabulary/categories. A bounded agent or deterministic proposer may select context-appropriate topics from exact product/scope/user-technology-level/data/system/risk/constraint inputs and explain applicability, but output remains proposal-only. Named human/security/privacy/operability policy authority reviews/finalizes applicability and amendments. Missing facts require exact issue-backed blockers; frameworks/standards are exact source metadata only, never compliance evidence; no risk acceptance, design finalization, readiness, or evidence authority is granted."
+    },
+    {
+      "id": "P9-D12",
+      "state": "approved",
+      "authority": "named human/design authority with module:sdlc relationship governance",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "amendmentVersion": "phase09-p9-60-design-spec@1.0.0",
+      "consumedBy": [
+        "P9-60",
+        "P9-61",
+        "P9-62",
+        "P9-63",
+        "P9-64",
+        "P9-65"
+      ],
+      "boundary": "Introduce one distinct product-scoped pre-commit design-spec family with stable nested sections. P9-60 persists proposed records only; named-human finalization is later explicitly owned. External artifacts use exact refs/digests. Use phase-9-enabled catalog metadata; product containment is governed; semantic source and later design-brief links require explicit revalidation or replacement. Existing commit-scoped design-brief remains unchanged."
+    },
+    {
+      "id": "P9-D13",
+      "state": "approved",
+      "authority": "module:sdlc",
+      "policyVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "consumedBy": [
+        "P9-63"
+      ],
+      "amendmentVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "boundary": "For the product-realization vocabulary, a first-class component record is required to model application internals and monoliths. It remains distinct from application, release, and deployment identity; existing component dependency/implementation semantics require governed endpoint extension and no core module-specific branch."
+    },
+    {
+      "id": "P9-D14",
+      "state": "approved",
+      "authority": "module:sdlc + workflow",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-68",
+        "P9-69",
+        "P9-70",
+        "P9-71",
+        "P9-72"
+      ],
+      "boundary": "Restricted agents propose bounded tests only; deterministic/human authority finalizes, P7 remains traceability/coverage authority, and generated tests are not evidence."
+    },
+    {
+      "id": "P9-D15",
+      "state": "approved",
+      "authority": "module:sdlc + workflow",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-73",
+        "P9-74",
+        "P9-75",
+        "P9-76",
+        "P9-77",
+        "P9-78",
+        "P9-79"
+      ],
+      "boundary": "Phase 09 materializes eligible scoped work; P7 decomposes, P6 owns commit readiness, and P8 owns execution/review."
+    },
+    {
+      "id": "P9-D16",
+      "state": "approved",
+      "authority": "human-policy",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-01"
+      ],
+      "boundary": "No planning-agent browser/network authority in the first slice; future research requires governed exact-source artifacts."
+    },
+    {
+      "id": "P9-D17",
+      "state": "approved",
+      "authority": "phase09-gate",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "P9-54",
+        "P9-67",
+        "P9-76",
+        "P9-80"
+      ],
+      "boundary": "D/E/F/G use separate live owners selected only by the live aggregate; provider-free evidence never passes live rows."
+    },
+    {
+      "id": "P9-D18",
+      "state": "approved",
+      "authority": "workflow + module:sdlc + runner",
+      "policyVersion": "phase09-policy-decisions@1.0.0",
+      "consumedBy": [
+        "all"
+      ],
+      "boundary": "Agents cannot answer human questions, finalize unauthorized decisions, dispatch directly, manufacture evidence, self-review, or receive raw DB/lease/operator-shell authority."
+    },
+    {
+      "id": "P9-D20",
+      "state": "approved",
+      "authority": "workflow-core + trusted modules",
+      "policyVersion": "phase09-agentworkdefinition@1.0.0",
+      "consumedBy": [
+        "P9-45",
+        "P9-53"
+      ],
+      "boundary": "New Phase 09 model-backed orchestration uses descriptor-driven AgentWorkDefinition unless a documented compatibility exception is approved."
+    },
+    {
+      "id": "P9-D21",
+      "state": "approved",
+      "authority": "module:sdlc with relationship governance",
+      "policyVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "consumedBy": [
+        "B0025-C2",
+        "B0025-C3",
+        "B0025-C4",
+        "B0025-C5",
+        "B0025-C6",
+        "B0025-C7",
+        "B0025-C8",
+        "B0025-C9",
+        "B0025-C10",
+        "B0025-C11",
+        "B0025-C12",
+        "B0025-C13",
+        "B0025-C14",
+        "B0025-C15"
+      ],
+      "amendmentVersion": "phase09-b0025-product-application-vocabulary@1.0.0",
+      "boundary": "Add first-class application, bounded-context, application-interface, event-contract, data-domain, and data-store records. Monoliths use one application with internal components and contexts; distributed systems use independently identifiable applications with explicit dependencies and contracts. Release and deployment remain separate delivery/placement records."
+    },
+    {
+      "id": "P9-D32",
+      "state": "approved",
+      "authority": "workflow-core",
+      "policyVersion": "phase09-agentworkdefinition@1.0.0",
+      "consumedBy": [
+        "P9-49"
+      ],
+      "boundary": "AgentWork discovers/registers/dirties exact targets only; existing WorkflowReadinessProvider is the sole semantic dispatch and queue-eligibility authority."
+    },
+    {
+      "id": "P9-D33",
+      "state": "approved",
+      "authority": "workflow-core",
+      "policyVersion": "phase09-agentworkdefinition@1.0.0",
+      "consumedBy": [
+        "P9-49"
+      ],
+      "boundary": "Target effects, transaction-consistent Workflow readiness evaluation, projection/queue effects, cursor, and batch receipt commit in one generic core unit of work."
+    },
+    {
+      "id": "P9-D39",
+      "state": "approved",
+      "authority": "trusted-module policy + workflow provenance",
+      "policyVersion": "phase09-agentworkdefinition@1.0.0",
+      "consumedBy": [
+        "P9-50"
+      ],
+      "boundary": "Both async prompt factories use the same immutable bounded context exactly once. Restricted arguments are not a runtime sandbox; ambient I/O prohibition is trusted-module admission/audit policy."
+    }
+  ],
+  "liveAgentMilestones": [
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "providerFreeMilestones": [
+    "A",
+    "B",
+    "C"
+  ],
+  "runtimeClaim": "not-proven-by-P9-01",
+  "agentWorkDefinitionAdoption": {
+    "state": "adopted-documentation-process-amendment",
+    "source": ".docs/workflows/workflow/agent_work_definition_detailed_design.md",
+    "reviewArtifact": ".docs/workflows/workflow/design_v7.md",
+    "predecessorEvidenceCommit": "86596614061dc49a9104a457d7d3b650e09005b6",
+    "oldP944ContractCommit": "13fc08276f6977d77bd2b821c532b0774e43a19f",
+    "oldP944Path": ".docs/workflows/sdlc/phases/09/steps/P9-44-milestone-d-promotion-gate-trusted-requirement-agent-entry.md",
+    "newP944Path": ".docs/workflows/sdlc/phases/09/steps/P9-44-phase-09-agentworkdefinition-amendment-and-atomic-schedule-migration.md",
+    "formerGateMapping": "old P9-44 -> new P9-54",
+    "oldP944Executed": false,
+    "schedule": "80 steps; P9-01..P9-43 preserved, P9-44..P9-53 inserted, former P9-44..P9-70 shifted +10"
+  }
+}

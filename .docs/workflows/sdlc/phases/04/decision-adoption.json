@@ -1,0 +1,19 @@
+{
+  "phase": "04",
+  "projectDecision": "D11",
+  "authoritativeDocument": ".docs/decisions.md#d11--phase-4-cross-repository-operation-is-qualified-policy-gated-and-disclosure-safe",
+  "adoptions": [
+    { "id": "P4-D1", "owner": "core", "constraints": ["qualified-ref-only", "no-context-inference", "bare-id-same-namespace-only"], "routes": ["endpoint-resolution"] },
+    { "id": "P4-D2", "owner": "core", "constraints": ["generic-canCreate-canTraverse", "no-module-branch", "definition-declares-permission"], "routes": ["cross-namespace-write", "federated-traversal"] },
+    { "id": "P4-D3", "owner": "core", "constraints": ["assertion-only", "single-transaction", "fail-closed-no-partial-write"], "routes": ["cross-namespace-assertion-creation"] },
+    { "id": "P4-D4", "owner": "core", "constraints": ["compose-not-duplicate", "all-repos-valid-per-phase-02"], "routes": ["workspace-snapshot-composition"] },
+    { "id": "P4-D5", "owner": "core", "constraints": ["pre-expansion-gate", "denied-unavailable-distinct", "no-content-beyond-status-envelope"], "routes": ["federated-traversal", "disclosure"] },
+    { "id": "P4-D6", "owner": "core", "constraints": ["deterministic-detect", "no-automatic-merge", "attributed-auditable-merge"], "routes": ["proxy-alias-collision-and-merge"] }
+  ],
+  "openOperationalQuestions": [
+    "cross-namespace-permission-grammar",
+    "workspace-snapshot-atomicity-window",
+    "denied-unavailable-audit-retention",
+    "release-deployment-ingestion-ownership"
+  ]
+}

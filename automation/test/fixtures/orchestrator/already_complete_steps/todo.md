@@ -1,0 +1,1 @@
+- [x] **X-01** Complete fixture

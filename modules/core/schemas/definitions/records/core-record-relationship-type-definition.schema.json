@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vdb://schemas/core/relationship-type-definition/1",
+  "title": "Vector relationship type definition record v1",
+  "description": "Canonical immutable policy contract for a governed relationship selector and its validation behavior.",
+  "type": "object",
+  "required": [
+    "title",
+    "content",
+    "payload",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable durable title identifying the record for operators and search."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional concise durable synopsis used for navigation without replacing full content."
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable durable explanation of the record purpose, scope, and provenance."
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One non-empty classification label assigned to this record."
+      },
+      "description": "Optional unique non-empty classification labels used for filtering and retrieval."
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "timestamp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "System-managed UTC instant at which this immutable record version was written."
+        },
+        "definitionVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional release version of the trusted schema definition that validated this record."
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+          },
+          "additionalProperties": true,
+          "description": "Optional namespaced extension map reserved for compatible producer-specific metadata."
+        }
+      },
+      "description": "Closed system and definition metadata for this immutable record version."
+    },
+    "payload": {
+      "$idSuffix": "relationship-type-definition",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+          "description": "Stable canonical relationship predicate key for a named policy selector."
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "True only for the permissive namespace/default fallback policy without a predicate selector."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "logical",
+            "evidentiary",
+            "lineage"
+          ],
+          "description": "Core lifecycle and authority classification for relationships governed by this policy."
+        },
+        "semanticFamily": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$",
+          "description": "Opaque lowercase owner-qualified domain meaning identifier; core does not enumerate its vocabulary."
+        },
+        "inversePredicate": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+          "description": "Stable read-time inverse traversal label for the canonical predicate."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowedLogicalTypes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                "description": "One stable allowed logical type identifier."
+              },
+              "description": "Optional unique stable logical type allow-list; omission intentionally permits every logical type."
+            }
+          },
+          "description": "Optional closed source endpoint logical-type constraint; omission is intentionally permissive."
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowedLogicalTypes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                "description": "One stable allowed logical type identifier."
+              },
+              "description": "Optional unique stable logical type allow-list; omission intentionally permits every logical type."
+            }
+          },
+          "description": "Optional closed target endpoint logical-type constraint; omission is intentionally permissive."
+        },
+        "allowedEndpointPairs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "sourceLogicalType",
+              "targetLogicalType"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sourceLogicalType": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                "description": "Stable source logical type in an exact endpoint combination."
+              },
+              "targetLogicalType": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                "description": "Stable target logical type in an exact endpoint combination."
+              }
+            },
+            "description": "One exact source and target logical-type combination permitted by this relationship policy."
+          },
+          "description": "Optional unique exact endpoint combinations; omission permits every combination within the independent endpoint rules."
+        },
+        "cardinality": {
+          "type": "object",
+          "required": [
+            "ruleId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ruleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Stable owner-qualified identifier for this cardinality validation rule."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "one",
+                "many"
+              ],
+              "description": "Maximum matching edges permitted for one source endpoint."
+            },
+            "target": {
+              "type": "string",
+              "enum": [
+                "one",
+                "many"
+              ],
+              "description": "Maximum matching edges permitted for one target endpoint."
+            }
+          },
+          "description": "Optional closed multiplicity policy with its stable audit/violation rule identity."
+        },
+        "acyclic": {
+          "type": "boolean",
+          "description": "Whether creation of this named predicate must reject graph cycles."
+        },
+        "required": {
+          "type": "object",
+          "required": [
+            "ruleId",
+            "direction",
+            "enforcement"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ruleId": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Stable owner-qualified identifier for this required-relationship rule."
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "source",
+                "target"
+              ],
+              "description": "Endpoint direction that must have a qualifying relationship."
+            },
+            "predicate": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Optional stable companion predicate; omission means this definition predicate."
+            },
+            "counterpart": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allowedLogicalTypes": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+                    "description": "One stable allowed logical type identifier."
+                  },
+                  "description": "Optional unique stable logical type allow-list; omission intentionally permits every logical type."
+                }
+              },
+              "description": "Optional closed opposite endpoint type restriction."
+            },
+            "enforcement": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning"
+              ],
+              "description": "Whether absence is blocking or emitted as a warning finding."
+            },
+            "lifecycleGate": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+              "description": "Optional stable lifecycle gate at which this rule becomes applicable."
+            }
+          },
+          "description": "Optional closed required-relationship policy evaluated at its owner-defined lifecycle gate."
+        },
+        "storageMode": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "asserted",
+            "materialized"
+          ],
+          "description": "Persistence representation selected by policy rather than command implementation."
+        },
+        "systemManaged": {
+          "type": "boolean",
+          "description": "Whether this policy may only be created by protected core lifecycle code."
+        },
+        "crossNamespace": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny",
+            "inherit"
+          ],
+          "description": "Declared cross-namespace posture; authorization remains service-level behavior."
+        },
+        "carryPolicy": {
+          "type": "string",
+          "enum": [
+            "always",
+            "untilInvalidated",
+            "revalidate",
+            "recompute",
+            "never",
+            "system-managed"
+          ],
+          "description": "Declared relationship behavior across record-version transitions."
+        },
+        "dependencySelectors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:$|/(?:[^~/]|~[01])*)$",
+                "description": "One RFC 6901 JSON Pointer selecting a source payload dependency."
+              },
+              "description": "Optional unique source JSON Pointer selectors used for temporal dependency comparison."
+            },
+            "target": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:$|/(?:[^~/]|~[01])*)$",
+                "description": "Optional unique target JSON Pointer selectors used for temporal dependency comparison."
+              },
+              "description": "Optional unique target JSON Pointer selectors used for temporal dependency comparison."
+            }
+          },
+          "description": "Optional closed source and target dependency selectors expressed as RFC 6901 JSON Pointers."
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*:"
+          },
+          "additionalProperties": true,
+          "description": "Optional namespaced extension map for forward-compatible producer data."
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "isDefault"
+              ],
+              "properties": {
+                "isDefault": {
+                  "const": true,
+                  "description": "True identifies the selector-less permissive default policy."
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "predicate"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "semanticFamily"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "inversePredicate"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "source"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "cardinality"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "acyclic"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "required"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "storageMode"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "crossNamespace"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "carryPolicy"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "systemManaged"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "predicate",
+                "category",
+                "semanticFamily",
+                "inversePredicate",
+                "storageMode",
+                "crossNamespace",
+                "carryPolicy"
+              ],
+              "properties": {
+                "isDefault": {
+                  "not": {
+                    "const": true
+                  },
+                  "description": "Named policies omit or set false this default-selector marker."
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "$defs": {},
+      "examples": [
+        {
+          "title": "Requirement implementation policy",
+          "content": "A direct policy linking code artifacts to requirements.",
+          "metadata": {
+            "timestamp": "2026-07-31T12:00:00Z"
+          },
+          "payload": {
+            "predicate": "implements",
+            "category": "logical",
+            "semanticFamily": "sdlc.implementation",
+            "inversePredicate": "implementedBy",
+            "source": {
+              "allowedLogicalTypes": [
+                "code-artifact"
+              ]
+            },
+            "target": {
+              "allowedLogicalTypes": [
+                "requirement"
+              ]
+            },
+            "cardinality": {
+              "ruleId": "sdlc.implements.cardinality",
+              "source": "many",
+              "target": "many"
+            },
+            "acyclic": false,
+            "storageMode": "direct",
+            "crossNamespace": "deny",
+            "carryPolicy": "revalidate"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "name": "rejects default policy with predicate",
+          "data": {
+            "title": "Bad default",
+            "content": "Default policies cannot select a predicate.",
+            "metadata": {
+              "timestamp": "2026-07-31T12:00:00Z"
+            },
+            "payload": {
+              "isDefault": true,
+              "predicate": "relatedTo",
+              "category": "logical"
+            }
+          },
+          "reason": "Default policy is selector-less and cannot carry named-policy controls."
+        }
+      ],
+      "description": "Closed typed domain payload governed by this core record schema."
+    }
+  },
+  "$defs": {},
+  "examples": [
+    {
+      "title": "Requirement implementation policy",
+      "content": "A direct policy linking code artifacts to requirements.",
+      "metadata": {
+        "timestamp": "2026-07-31T12:00:00Z"
+      },
+      "payload": {
+        "predicate": "implements",
+        "category": "logical",
+        "semanticFamily": "sdlc.implementation",
+        "inversePredicate": "implementedBy",
+        "source": {
+          "allowedLogicalTypes": [
+            "code-artifact"
+          ]
+        },
+        "target": {
+          "allowedLogicalTypes": [
+            "requirement"
+          ]
+        },
+        "cardinality": {
+          "ruleId": "sdlc.implements.cardinality",
+          "source": "many",
+          "target": "many"
+        },
+        "acyclic": false,
+        "storageMode": "direct",
+        "crossNamespace": "deny",
+        "carryPolicy": "revalidate"
+      }
+    }
+  ],
+  "x-negativeExamples": [
+    {
+      "name": "rejects default policy with predicate",
+      "data": {
+        "title": "Bad default",
+        "content": "Default policies cannot select a predicate.",
+        "metadata": {
+          "timestamp": "2026-07-31T12:00:00Z"
+        },
+        "payload": {
+          "isDefault": true,
+          "predicate": "relatedTo",
+          "category": "logical"
+        }
+      },
+      "reason": "Default policy is selector-less and cannot carry named-policy controls."
+    }
+  ]
+}

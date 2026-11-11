@@ -1,0 +1,1 @@
+export { NamespaceNotFoundError, NamespaceService, type Namespace } from './NamespaceService.js';

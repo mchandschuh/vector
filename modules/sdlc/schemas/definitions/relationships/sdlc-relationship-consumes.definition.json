@@ -1,0 +1,39 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_consumes",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC consumes relationship definition",
+  "summary": "Governed SDLC relationship policy for the consumes predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC consumes relationship, which links a component or repository to an external dependency or shared component it uses at runtime or build time.",
+  "payload": {
+    "predicate": "consumes",
+    "category": "logical",
+    "semanticFamily": "dependency",
+    "inversePredicate": "consumedBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "component",
+        "repository"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "external-dependency",
+        "component"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.consumes.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "allow",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

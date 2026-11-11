@@ -1,0 +1,1 @@
+{"moduleId":"demo-portability","policies":["always","untilInvalidated","revalidate","recompute","never"]}

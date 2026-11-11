@@ -1,0 +1,67 @@
+services:
+  postgres:
+    restart: unless-stopped
+    build:
+      context: ./docker/postgres
+      dockerfile: Dockerfile
+    image: vector-postgres:pg17-age-1.6.0-pgvector-0.8.2
+    container_name: vector-postgres
+    environment:
+      POSTGRES_USER: ${VDB_POSTGRES_USER:-vdb}
+      POSTGRES_PASSWORD: ${VDB_POSTGRES_PASSWORD:?Copy .env.example to .env and set VDB_POSTGRES_PASSWORD.}
+      POSTGRES_DB: ${VDB_POSTGRES_DATABASE:-vdb}
+      VDB_TEST_DATABASE: ${VDB_TEST_DATABASE:-vdb_test}
+    command: ["postgres", "-c", "shared_preload_libraries=age"]
+    ports:
+      - "127.0.0.1:${VDB_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - vector-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$${POSTGRES_USER} --dbname=$${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  vector:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/vector/Dockerfile
+    image: ${VECTOR_IMAGE:-vector-runtime:node24}
+    container_name: vector-runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      VDB_DB_HOST: postgres
+      VDB_DB_PORT: 5432
+      VDB_DB_NAME: ${VDB_POSTGRES_DATABASE:-vdb}
+      VDB_DB_USER: ${VDB_POSTGRES_USER:-vdb}
+      VDB_MODULE_TRUSTED_LOCAL_ROOTS: /app/modules:/data/personal/janus/vector/checkout/modules
+      VDB_MODULE_ALLOW_PACKAGE_RESOLUTION: "false"
+      VDB_MODULE_REQUIRED_INTEGRITY: "true"
+      VDB_DB_PASSWORD: ${VDB_POSTGRES_PASSWORD:?Copy .env.example to .env and choose a local password.}
+      VDB_DB_SSL: "false"
+      VDB_EMBEDDING_PROVIDER: ${VDB_EMBEDDING_PROVIDER:-openrouter}
+      VDB_EMBEDDING_MODEL: ${VDB_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+      VDB_EMBEDDING_API_KEY: ${VDB_EMBEDDING_API_KEY:-${OPENROUTER_API_KEY:-${CLINE_API_KEY:-}}}
+      VDB_EMBEDDING_BASE_URL: ${VDB_EMBEDDING_BASE_URL:-}
+      VDB_EMBEDDING_DIMENSIONS: ${VDB_EMBEDDING_DIMENSIONS:-1536}
+      VDB_HTTP_HOST: 0.0.0.0
+      VDB_HTTP_PORT: 10001
+    ports:
+      - "127.0.0.1:${VDB_HTTP_PORT:-10001}:10001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:10001/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - ${VDB_MODULES_HOST_PATH:-./modules}:/data/personal/janus/vector/checkout/modules:ro
+      - ${VECTOR_INSTANCE_CONFIG:-./.vector-instance/vdbrc.json}:/app/.vdbrc.json:ro
+
+volumes:
+  vector-postgres-data:

@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { createTraceabilityMaterializationCommands } from '../../src/TraceabilityMaterializationCommands.mjs';
+
+const ref = (logicalId: string, version = 1) => ({ namespace: 'p970', logicalId, recordId: `${logicalId}-v${version}`, version });
+const requirement = ref('requirement'); const testCase = ref('test-case'); const plan = ref('planned-commit');
+const mapping = (requirementRef = requirement, testRef = testCase, criterionId = 'AC-1-render', planRef = plan) => ({ subject: { kind: 'criterion', requirement: requirementRef, criterionId }, test: { testCase: testRef, stepId: 'STEP-render' }, checkpoint: { plannedCommit: planRef, id: 'STEP-render' } });
+function fixture(currentRequirement = requirement, currentTest = testCase, priorMapping?: any) {
+  const records = [
+    { ref: requirement, logicalType: 'requirement', payload: { acceptanceCriteria: [{ id: 'AC-1-render', statement: 'Render.' }, { id: 'AC-2-other', statement: 'Other.' }] } },
+    ...(currentRequirement !== requirement ? [{ ref: currentRequirement, logicalType: 'requirement', payload: { acceptanceCriteria: [{ id: 'AC-1-render', statement: 'Render.' }, { id: 'AC-2-other', statement: 'Other.' }] } }] : []),
+    { ref: currentTest, logicalType: 'test-case', payload: { steps: [{ id: 'STEP-render' }] } },
+    { ref: plan, logicalType: 'planned-commit', payload: { acceptanceCriteria: [{ requirement, criterionId: 'AC-1-render' }, { requirement, criterionId: 'AC-2-other' }], plannedTests: [{ test: testCase, stepId: 'STEP-render' }] } },
+    ...(currentRequirement !== requirement ? [{ ref: ref('planned-commit', 2), logicalType: 'planned-commit', payload: { acceptanceCriteria: [{ requirement: currentRequirement, criterionId: 'AC-1-render' }, { requirement: currentRequirement, criterionId: 'AC-2-other' }], plannedTests: [{ test: currentTest, stepId: 'STEP-render' }] } }] : []),
+    ...(priorMapping ? [{ ref: ref('traceability-map'), logicalType: 'traceability-map', payload: priorMapping }] : []),
+  ];
+  const maps = records.filter((entry) => entry.logicalType === 'traceability-map');
+  const currentRefs = new Map([['requirement', currentRequirement.recordId], ['test-case', currentTest.recordId], ['planned-commit', currentRequirement === requirement ? plan.recordId : `${plan.logicalId}-v2`], ['traceability-map', 'traceability-map-v1']]);
+  return { records: { getHistory: async (logicalId: string, namespace: string) => records.filter((entry) => entry.ref.logicalId === logicalId && entry.ref.namespace === namespace).map((entry) => ({ ...entry.ref, isCurrent: entry.ref.recordId === currentRefs.get(logicalId), ...entry })), list: async () => ({ records: maps.map((entry) => ({ logicalId: entry.ref.logicalId })) }) }, mutationPlans: { execute: async () => ({ operationReceipts: [{ ref: 'traceability-map' }] }) } };
+}
+
+describe('P9-70 exact P7 traceability materialization/refresh', () => {
+  it('materializes a current exact tuple without coverage or readiness authority', async () => { const command = createTraceabilityMaterializationCommands()[0]; const context: any = { ...fixture(), namespace: 'p970', dryRun: false }; await expect(command.run({ mode: 'materialize', idempotencyKey: 'p970:one', mapping: mapping() }, context)).resolves.toMatchObject({ status: 'materialized', persisted: true, authoritative: false, coverageEvaluated: false, readinessEvaluated: false }); });
+  it('refreshes a stale exact tuple while retaining the prior tuple as history', async () => { const prior = mapping(); const currentRequirement = ref('requirement', 2); const currentPlan = ref('planned-commit', 2); const view = fixture(currentRequirement, testCase, prior); const command = createTraceabilityMaterializationCommands()[0]; const context: any = { ...view, namespace: 'p970', dryRun: false }; const replacement = mapping(currentRequirement, testCase, 'AC-1-render', currentPlan); await expect(command.run({ mode: 'refresh', idempotencyKey: 'p970:refresh', previousMapping: prior, mapping: replacement }, context)).resolves.toMatchObject({ status: 'refreshed', previous: { state: 'stale' }, persisted: true }); });
+  it('rejects a current prior refresh before mutation', async () => { const prior = mapping(); let writes = 0; const view = fixture(requirement, testCase, prior); view.mutationPlans.execute = async () => { writes += 1; return {}; }; const command = createTraceabilityMaterializationCommands()[0]; await expect(command.run({ mode: 'refresh', idempotencyKey: 'p970:same', previousMapping: prior, mapping: mapping(requirement, testCase, 'AC-2-other') }, { ...view, namespace: 'p970', dryRun: false })).rejects.toThrowError(expect.objectContaining({ reasonCode: 'PREVIOUS_MAPPING_NOT_STALE' })); expect(writes).toBe(0); });
+  it('rejects a current prior mapping as not refreshable', async () => { const prior = mapping(); const command = createTraceabilityMaterializationCommands()[0]; const replacement = mapping(requirement, testCase, 'AC-2-other'); await expect(command.run({ mode: 'refresh', idempotencyKey: 'p970:current', previousMapping: prior, mapping: replacement }, { ...fixture(requirement, testCase, prior), namespace: 'p970', dryRun: false })).rejects.toThrowError(expect.objectContaining({ reasonCode: 'PREVIOUS_MAPPING_NOT_STALE' })); });
+});

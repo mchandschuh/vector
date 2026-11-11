@@ -1,0 +1,52 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_data_domain",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Data Domain schema",
+  "summary": "Versioned schema definition for governed business/data ownership domains.",
+  "content": "Defines the closed persisted Vector record envelope and data-domain identity contract without conflating business ownership with physical storage.",
+  "payload": {
+    "targetLogicalType": "data-domain",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "SDLC data-domain record envelope",
+      "description": "A closed immutable record for one governed business or data ownership domain, independent of physical data stores.",
+      "type": "object",
+      "required": ["title", "payload", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Human-readable non-empty name for this data-domain record version." },
+        "summary": { "type": "string", "description": "Optional concise synopsis of the data domain's business meaning." },
+        "content": { "type": "string", "description": "Optional durable human-readable context for this data-domain version." },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "description": "Non-empty navigation label associated with this data domain." }, "description": "Optional non-empty labels used to classify this data domain." },
+        "metadata": { "type": "object", "required": ["timestamp"], "additionalProperties": false, "properties": { "timestamp": { "type": "string", "format": "date-time", "description": "System-managed UTC timestamp assigned when this immutable data-domain version is written." } }, "description": "Closed system metadata associated with this immutable data-domain version." },
+        "payload": {
+          "type": "object",
+          "required": ["identifier", "kind", "status", "purpose", "owner"],
+          "additionalProperties": false,
+          "properties": {
+            "identifier": { "type": "string", "minLength": 1, "description": "Stable identity for the governed data domain." },
+            "kind": { "type": "string", "enum": ["business", "operational", "analytical", "reference", "shared", "other"], "description": "Data-domain kind: business is a business concept, operational is process state, analytical is derived analysis, reference is controlled lookup data, shared is intentionally shared ownership scope, and other is an explicitly classified alternative." },
+            "status": { "type": "string", "enum": ["planned", "active", "deprecated", "retired"], "description": "Data-domain lifecycle state: planned is being defined, active is current, deprecated is being replaced, and retired is no longer current." },
+            "purpose": { "type": "string", "minLength": 1, "description": "Non-empty statement of the business meaning and ownership boundary of this data domain." },
+            "classification": { "type": "string", "enum": ["public", "internal", "confidential", "restricted", "unknown"], "description": "Handling classification for the domain's data: public, internal, confidential, restricted, or explicitly unknown pending classification." },
+            "owner": { "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef", "description": "Actor accountable for the data-domain meaning, policy, and ownership decisions; physical storage is separate." },
+            "extensions": { "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions", "description": "Namespaced module-specific values not covered by the data-domain identity contract." }
+          },
+          "description": "Closed governed data-domain identity, meaning, lifecycle, classification, and authority data."
+        }
+      },
+      "examples": [
+        { "title": "Order data domain", "summary": "Business facts about orders and fulfillment intent.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "orders", "kind": "business", "status": "active", "purpose": "Govern order identity, lifecycle, and fulfillment intent.", "classification": "confidential", "owner": { "kind": "team", "id": "commerce-platform" } } },
+        { "title": "Product reference domain", "summary": "Controlled product catalog lookup values.", "metadata": { "timestamp": "2026-09-29T12:00:00Z" }, "payload": { "identifier": "product-reference", "kind": "reference", "status": "planned", "purpose": "Provide controlled product identifiers shared by commerce applications.", "classification": "internal", "owner": { "kind": "team", "id": "catalog" } } }
+      ],
+      "x-negativeExamples": [
+        { "name": "missing-domain-purpose", "data": { "title": "Invalid domain", "payload": { "identifier": "orders", "kind": "business", "status": "active", "classification": "confidential", "owner": { "kind": "team", "id": "commerce" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Every data domain requires a non-empty purpose." },
+        { "name": "physical-store-in-domain-payload", "data": { "title": "Invalid domain", "payload": { "identifier": "orders", "kind": "business", "status": "active", "purpose": "Own orders.", "classification": "confidential", "owner": { "kind": "team", "id": "commerce" }, "store": "orders-db" }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Physical store membership is a governed relationship, not a data-domain identity field." },
+        { "name": "invalid-classification", "data": { "title": "Invalid domain", "payload": { "identifier": "orders", "kind": "business", "status": "active", "purpose": "Own orders.", "classification": "deployed", "owner": { "kind": "team", "id": "commerce" } }, "metadata": { "timestamp": "2026-09-29T12:00:00Z" } }, "reason": "Classification is a closed data-handling enum." }
+      ]
+    }
+  },
+  "metadata": { "definitionVersion": 1 }
+}

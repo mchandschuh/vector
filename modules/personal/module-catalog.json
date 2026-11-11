@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "moduleId": "personal",
+  "catalogVersion": "1.0.0",
+  "definitions": [
+    {
+      "artifact": "schemas/definitions/records/personal-record-note.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "note",
+      "supportStatement": "Initial normalized personal knowledge note contract selected for generic record persistence and retrieval.",
+      "runtimePrerequisites": []
+    }
+  ]
+}

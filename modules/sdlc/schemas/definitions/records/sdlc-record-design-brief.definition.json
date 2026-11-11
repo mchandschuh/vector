@@ -1,0 +1,254 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_design_brief",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC design brief schema",
+  "summary": "Exact scoped design exploration retained for one planned commit.",
+  "content": "Defines a closed design brief with exact source inputs and an explicit validation plan.",
+  "payload": {
+    "targetLogicalType": "design-brief",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "vdb://schemas/sdlc/design-brief/1",
+      "title": "SDLC design brief schema record envelope",
+      "description": "Closed Vector record envelope for design-brief records; its payload is the immutable Phase 06 SDLC contract.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable non-empty title for this immutable SDLC record version."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and deterministic output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable record content with no hidden runtime meaning."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty stable text supplied by the authoritative source."
+          },
+          "description": "Optional classification labels retained as user-visible record metadata."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned to this immutable record version."
+            }
+          },
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plannedCommit",
+            "repository",
+            "baseSnapshot",
+            "findings",
+            "validationPlan"
+          ],
+          "properties": {
+            "plannedCommit": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact planned-commit version this design brief narrows and supports."
+            },
+            "repository": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact repository version examined during the design investigation."
+            },
+            "baseSnapshot": {
+              "$ref": "#/$defs/exactRef",
+              "description": "Exact code-snapshot version from which design conclusions were derived."
+            },
+            "findings": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "summary"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^FIND-[A-Za-z0-9][A-Za-z0-9._-]*$",
+                    "description": "Stable finding identifier retained across later brief successors.",
+                    "examples": [
+                      "FIND-workflow-storage"
+                    ]
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Bounded human-readable design finding without implicit execution authority."
+                  }
+                }
+              },
+              "description": "Stable design findings explaining relevant code, choices, and risks."
+            },
+            "validationPlan": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/exactRef",
+                "description": "Exact test or review record version required by the design validation plan."
+              },
+              "description": "Exact validation artifacts selected while creating the design brief."
+            },
+            "readiness": {
+              "$ref": "#/$defs/readiness",
+              "description": "Optional exact owner-scoped readiness projection evaluated by eligible workflow work."
+            }
+          },
+          "description": "Closed typed SDLC payload contract for this design-brief record."
+        }
+      },
+      "$defs": {
+        "exactRef": {
+          "description": "Immutable Vector record-version identity required for each cited design input.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "logicalId",
+            "recordId",
+            "version"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Namespace containing the exact referenced record version."
+            },
+            "logicalId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable logical identity retained across record versions."
+            },
+            "recordId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immutable physical identifier of the referenced record version."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Positive immutable version number paired with the record identifier."
+            }
+          }
+        },
+        "readiness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "current", "authorized", "owner", "scope"],
+          "properties": {
+            "state": { "type": "string", "description": "Declared readiness lifecycle state for this exact immutable input version." },
+            "current": { "type": "boolean", "description": "Whether this exact input version remains current for workflow eligibility." },
+            "authorized": { "type": "boolean", "description": "Whether the declared owner authorized this exact input for workflow eligibility." },
+            "owner": { "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef", "description": "Attributed owner whose authority scopes this readiness projection." },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["repository", "branch"],
+              "properties": {
+                "repository": { "$ref": "#/$defs/exactRef", "description": "Exact repository version to which this readiness projection is scoped." },
+                "branch": { "type": "string", "minLength": 1, "description": "Non-empty repository branch selected for this readiness projection." }
+              },
+              "description": "Exact repository and branch scope for this readiness projection."
+            }
+          },
+          "description": "Closed workflow readiness facts used only for exact eligibility evaluation."
+        }
+      },
+      "examples": [
+        {
+          "title": "Contract example",
+          "content": "Executable Phase 06 SDLC schema example.",
+          "payload": {
+            "plannedCommit": {
+              "namespace": "team",
+              "logicalId": "plan",
+              "recordId": "plan-v1",
+              "version": 1
+            },
+            "repository": {
+              "namespace": "team",
+              "logicalId": "repo",
+              "recordId": "repo-v1",
+              "version": 1
+            },
+            "baseSnapshot": {
+              "namespace": "team",
+              "logicalId": "snap",
+              "recordId": "snap-v1",
+              "version": 1
+            },
+            "findings": [
+              {
+                "id": "FIND-workflow-storage",
+                "summary": "Use the generic target table."
+              }
+            ],
+            "validationPlan": [
+              {
+                "namespace": "team",
+                "logicalId": "test",
+                "recordId": "test-v1",
+                "version": 1
+              }
+            ]
+          },
+          "metadata": {
+            "timestamp": "2026-09-15T00:00:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "rejects-unversioned-brief-target",
+          "data": {
+            "title": "Contract example",
+            "content": "Executable Phase 06 SDLC schema example.",
+            "payload": {
+              "plannedCommit": {
+                "namespace": "team",
+                "logicalId": "plan",
+                "recordId": "plan-v1"
+              }
+            },
+            "metadata": {
+              "timestamp": "2026-09-15T00:00:00Z"
+            }
+          },
+          "reason": "Required exact references require a positive immutable version."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

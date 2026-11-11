@@ -1,0 +1,150 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_habits_habit",
+  "logicalType": "schema",
+  "moduleId": "habits",
+  "title": "Habits habit record schema",
+  "summary": "Versioned schema for Atomic Habits cue/craving/response/reward definitions.",
+  "content": "Defines the closed Vector record envelope for a habit objective and its current Atomic Habits implementation.",
+  "payload": {
+    "targetLogicalType": "habit",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "payload", "metadata"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short human-readable name for the habit definition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise summary for habit navigation and list output."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable human-readable description of the habit beyond its structured payload."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty classification label associated with the habit."
+          },
+          "description": "Optional unique labels used to organize habits."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["timestamp"],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this habit version is written."
+            }
+          },
+          "description": "System and caller metadata associated with this immutable habit version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["objective", "status", "cue", "craving", "response", "reward"],
+          "properties": {
+            "objective": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Desired life direction or outcome kept separate from the habit implementation."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["candidate", "active", "paused", "retired"],
+              "description": "Lifecycle state indicating whether this habit is proposed, in use, paused, or retired."
+            },
+            "cue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Observable event or context intended to initiate the habit."
+            },
+            "craving": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Anticipated desire or felt motivation that makes the response appealing."
+            },
+            "response": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Concrete action performed when the cue and craving are present."
+            },
+            "reward": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immediate experience or consequence intended to reinforce the response."
+            }
+          },
+          "description": "Closed Atomic Habits definition and lifecycle payload."
+        }
+      },
+      "examples": [
+        {
+          "title": "Morning concept exploration",
+          "payload": {
+            "objective": "Cultivate curiosity and lasting technical knowledge.",
+            "status": "candidate",
+            "cue": "After finishing morning coffee.",
+            "craving": "Feel curious and make meaningful progress.",
+            "response": "Read and explain one technical concept.",
+            "reward": "Enjoy the satisfaction of understanding something new."
+          },
+          "metadata": {
+            "timestamp": "2026-11-10T20:00:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "missing-craving",
+          "data": {
+            "title": "Incomplete habit",
+            "payload": {
+              "objective": "Learn consistently.",
+              "status": "candidate",
+              "cue": "After coffee.",
+              "response": "Read.",
+              "reward": "Feel progress."
+            },
+            "metadata": {
+              "timestamp": "2026-11-10T20:00:00Z"
+            }
+          },
+          "reason": "The Atomic Habits definition requires a craving."
+        },
+        {
+          "name": "invalid-status",
+          "data": {
+            "title": "Invalid habit",
+            "payload": {
+              "objective": "Learn consistently.",
+              "status": "unknown",
+              "cue": "After coffee.",
+              "craving": "Feel progress.",
+              "response": "Read.",
+              "reward": "Enjoy learning."
+            },
+            "metadata": {
+              "timestamp": "2026-11-10T20:00:00Z"
+            }
+          },
+          "reason": "Habit lifecycle state must use the declared vocabulary."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

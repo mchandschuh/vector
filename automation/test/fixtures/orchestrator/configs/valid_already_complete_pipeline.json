@@ -1,0 +1,20 @@
+{
+  "pipeline": {
+    "mode": "sequential",
+    "agent": { "skills": [".cline/skills/process/SKILL.md"] },
+    "planner": {
+      "stepsDir": "automation/test/fixtures/orchestrator/already_complete_steps",
+      "todo": "automation/test/fixtures/orchestrator/already_complete_steps/todo.md",
+      "agent": { "model": "test-model" }
+    },
+    "problemDecomposer": {
+      "thresholdBytes": 100,
+      "maxImplementors": 1,
+      "maxActMemoryDumpBytes": 100,
+      "agent": { "model": "test-model" }
+    },
+    "implementor": {
+      "agent": { "model": "test-model" }
+    }
+  }
+}

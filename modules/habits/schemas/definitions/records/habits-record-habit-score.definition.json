@@ -1,0 +1,180 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_habits_habit_score",
+  "logicalType": "schema",
+  "moduleId": "habits",
+  "title": "Habits habit-score record schema",
+  "summary": "Versioned inference-oriented ten-dimension score vector for a habit.",
+  "content": "Defines nullable signed growth and bounded behavior/design scores with explicit methodology, horizon, confidence, and rationale.",
+  "payload": {
+    "targetLogicalType": "habit-score",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "payload", "metadata"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable title identifying the scored habit."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise summary of the current inferred evaluation."
+        },
+        "content": {
+          "type": "string",
+          "description": "Optional durable narrative accompanying the structured score payload."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Non-empty classification label associated with the score."
+          },
+          "description": "Optional unique labels used to organize score records."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["timestamp"],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this score version is written."
+            }
+          },
+          "description": "System and caller metadata associated with this immutable score version."
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["methodology", "method", "horizonDays", "confidence", "scores", "rationale", "scoredAt"],
+          "properties": {
+            "methodology": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Named scoring methodology used to interpret the ten dimensions."
+            },
+            "method": {
+              "type": "string",
+              "enum": ["inference"],
+              "description": "First-pass provenance classification; this module stores inference rather than research proof."
+            },
+            "horizonDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650,
+              "description": "Number of days over which the predicted incremental habit effect is interpreted."
+            },
+            "confidence": {
+              "type": "string",
+              "enum": ["unknown", "low", "medium", "high"],
+              "description": "Categorical confidence in the inferred score vector, not a calibrated probability."
+            },
+            "scores": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["physical", "cognitive", "psychological", "experiential", "social", "autonomy", "resourceCost", "initiationFeasibility", "maintenanceFeasibility", "recoveryRobustness"],
+              "properties": {
+                "physical": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental physical effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "cognitive": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental cognitive effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "psychological": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental psychological effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "experiential": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental experiential effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "social": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental social effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "autonomy": { "type": ["integer", "null"], "minimum": -5, "maximum": 5, "description": "Expected incremental autonomy effect from -5 severe harm to +5 exceptional benefit; null means unknown." },
+                "resourceCost": { "type": ["integer", "null"], "minimum": 0, "maximum": 5, "description": "Estimated time, money, energy, attention, or opportunity cost where higher values are worse; null means unknown." },
+                "initiationFeasibility": { "type": ["integer", "null"], "minimum": 0, "maximum": 5, "description": "Estimated ease of starting at the qualifying cue where higher values are better; null means unknown." },
+                "maintenanceFeasibility": { "type": ["integer", "null"], "minimum": 0, "maximum": 5, "description": "Estimated ease of continued repetition after novelty declines where higher values are better; null means unknown." },
+                "recoveryRobustness": { "type": ["integer", "null"], "minimum": 0, "maximum": 5, "description": "Estimated ease of resuming after interruption where higher values are better; null means unknown." }
+              },
+              "description": "Complete ten-dimensional score vector; unknown dimensions are represented by null rather than invented zero values."
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Candid explanation of the inference, tradeoffs, assumptions, and uncertainty behind the scores."
+            },
+            "scoredAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "UTC instant when this score assessment was recorded."
+            }
+          },
+          "description": "Closed inference-oriented scoring payload for one habit evaluation version."
+        }
+      },
+      "examples": [
+        {
+          "title": "Morning concept exploration score",
+          "payload": {
+            "methodology": "growth-centric-habit-framework-v1",
+            "method": "inference",
+            "horizonDays": 90,
+            "confidence": "medium",
+            "scores": {
+              "physical": 0,
+              "cognitive": 3,
+              "psychological": 2,
+              "experiential": 3,
+              "social": 0,
+              "autonomy": 2,
+              "resourceCost": 1,
+              "initiationFeasibility": 4,
+              "maintenanceFeasibility": null,
+              "recoveryRobustness": 3
+            },
+            "rationale": "Likely beneficial for learning and curiosity with low immediate cost; long-term maintenance remains uncertain.",
+            "scoredAt": "2026-11-10T20:10:00Z"
+          },
+          "metadata": {
+            "timestamp": "2026-11-10T20:10:00Z"
+          }
+        }
+      ],
+      "x-negativeExamples": [
+        {
+          "name": "growth-score-out-of-range",
+          "data": {
+            "title": "Invalid score",
+            "payload": {
+              "methodology": "growth-centric-habit-framework-v1",
+              "method": "inference",
+              "horizonDays": 90,
+              "confidence": "medium",
+              "scores": { "physical": 6, "cognitive": null, "psychological": null, "experiential": null, "social": null, "autonomy": null, "resourceCost": null, "initiationFeasibility": null, "maintenanceFeasibility": null, "recoveryRobustness": null },
+              "rationale": "Invalid.",
+              "scoredAt": "2026-11-10T20:10:00Z"
+            },
+            "metadata": { "timestamp": "2026-11-10T20:10:00Z" }
+          },
+          "reason": "Growth dimensions cannot exceed +5."
+        },
+        {
+          "name": "unknown-method",
+          "data": {
+            "title": "Invalid method",
+            "payload": {
+              "methodology": "growth-centric-habit-framework-v1",
+              "method": "research",
+              "horizonDays": 90,
+              "confidence": "medium",
+              "scores": { "physical": null, "cognitive": null, "psychological": null, "experiential": null, "social": null, "autonomy": null, "resourceCost": null, "initiationFeasibility": null, "maintenanceFeasibility": null, "recoveryRobustness": null },
+              "rationale": "The first pass only records inference.",
+              "scoredAt": "2026-11-10T20:10:00Z"
+            },
+            "metadata": { "timestamp": "2026-11-10T20:10:00Z" }
+          },
+          "reason": "The first-pass score contract is explicitly inference-oriented."
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_exposes",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "sdlc",
+  "title": "SDLC exposes relationship definition",
+  "summary": "Governed SDLC relationship policy for application interface exposure.",
+  "content": "Defines which application exposes an application-interface; it does not grant runtime access or deployment authority.",
+  "payload": {
+    "predicate": "exposes",
+    "category": "logical",
+    "semanticFamily": "interface",
+    "inversePredicate": "exposedBy",
+    "source": { "allowedLogicalTypes": ["application"] },
+    "target": { "allowedLogicalTypes": ["application-interface"] },
+    "cardinality": { "source": "many", "target": "many", "ruleId": "sdlc.exposes.cardinality" },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": { "definitionVersion": 1 }
+}

@@ -1,0 +1,12 @@
+.git
+.docs
+.cline
+node_modules
+dist
+coverage
+scripts/.phase3-logs
+scripts/.phase4-logs
+automation/.pipeline-logs
+tests
+*.log
+.env

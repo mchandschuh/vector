@@ -1,0 +1,95 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_release",
+  "logicalType": "schema",
+  "moduleId": "sdlc",
+  "title": "SDLC Release schema",
+  "summary": "Versioned schema definition for SDLC release records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC release logical type.",
+  "payload": {
+    "targetLogicalType": "release",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable, non-empty name for this record or definition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and search."
+        },
+        "content": {
+          "type": "string",
+          "description": "Human-readable durable documentation describing this record or definition."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional classification labels used for filtering and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this record version is written."
+            }
+          },
+          "additionalProperties": true,
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "version",
+            "status"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Domain version or release label."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published",
+                "withdrawn"
+              ],
+              "description": "Lifecycle state of this domain record."
+            },
+            "publishedAt": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/timeInstant",
+              "description": "UTC instant at which a release was published."
+            },
+            "extensions": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions",
+              "description": "Namespaced module-specific extension values not covered by the core payload contract."
+            }
+          },
+          "additionalProperties": true,
+          "description": "Typed domain data governed by this schema."
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 2
+  }
+}

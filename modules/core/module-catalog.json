@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "moduleId": "core",
+  "catalogVersion": "1.0.0",
+  "definitions": [
+    {
+      "artifact": "schemas/definitions/records/core-record-schema-definition.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "schema",
+      "supportStatement": "Protected core bootstrap schema schema_schema required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/records/core-record-module-installation.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "module-installation",
+      "supportStatement": "Protected core bootstrap schema schema_module_installation required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/records/core-record-relationship-type-definition.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "relationship-type-definition",
+      "supportStatement": "Protected core bootstrap schema schema_relationship_type_definition required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/records/core-record-relationship-assertion.definition.json",
+      "kind": "record",
+      "installStatus": "core-bootstrap",
+      "logicalType": "relationship-assertion",
+      "supportStatement": "Protected core bootstrap schema schema_relationship_assertion required before any domain module installation.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/relationships/core-relationship-default.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-bootstrap",
+      "supportStatement": "Core bootstrap policy required for generic relationship initialization.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/relationships/core-relationship-evidentiary-default.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-bootstrap",
+      "supportStatement": "Core bootstrap policy required for generic evidentiary relationship initialization.",
+      "runtimePrerequisites": [
+        "core-bootstrap"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/relationships/core-relationship-revision-of.definition.json",
+      "kind": "relationship",
+      "installStatus": "core-system",
+      "predicate": "revisionOf",
+      "supportStatement": "Protected core system policy; lifecycle-owned and never user or module authored.",
+      "runtimePrerequisites": [
+        "core-record-version-lifecycle"
+      ]
+    }
+  ]
+}
