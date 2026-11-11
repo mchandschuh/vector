@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0058-02 — Add reusable structural readiness gates
 
 ## Objective

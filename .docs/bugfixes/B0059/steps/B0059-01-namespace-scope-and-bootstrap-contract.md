@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0059-01 — Define namespace scope and bootstrap contracts
 
 ## Objective

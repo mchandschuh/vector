@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0057-04 — Prove ILlmProvider worker integration and recovery
 
 ## Objective

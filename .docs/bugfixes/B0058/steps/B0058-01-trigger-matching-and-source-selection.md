@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0058-01 — Centralize common AgentWork event matching
 
 ## Objective

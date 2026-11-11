@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0057-02 — Compose schemas, prompts, and trusted files for ILlmProvider
 
 ## Objective
@@ -138,6 +142,31 @@ never record the password, raw prompt, or raw provider output.
 
 ## Completion record
 
-Record exact request/manifest tests, security-boundary checks, build results, and the commit
-hash. Provider-backed evidence is not required unless explicitly authorized by the step's
-operator, and must not be implied by injected-provider tests.
+### Status
+
+The prior Act attempt was blocked before implementation because the preparation record lacked
+YAML frontmatter and an authoritative `status` value. That status-only failure is repaired in
+this preparation commit. The ordered predecessor `B0057-01-provider-boundary-and-dependency.md`
+remains `implemented-unproven`; the B0057 README does not declare an explicit dependency
+override for this step.
+
+### Blocker and next action
+
+- **Historical blocker:** the selected step's authoritative lifecycle status was missing.
+- **Owner:** B0057 task/preparation owner.
+- **Next action:** rerun the full preflight and process B0057-02 from `status: planned`. Do not
+  claim B0057-02 implementation or completion from the prior blocked attempt.
+
+### Validation
+
+- `git rev-parse --show-toplevel`, branch/status, and staged/unstaged diff inspection passed;
+  repository root is `/home/michael/src/personal/vector`, branch is `master`, and the worktree
+  was clean before this status-only update.
+- Required B0057 documents, predecessor, runner sources, AgentWork/workflow sources, and public
+  LLM package sources were present and inspected.
+- No source implementation, provider call, PostgreSQL operation, Docker operation, focused test,
+  typecheck, or build was run because the authority gate blocked implementation.
+- The prior status-only repair was intentionally left uncommitted pending this preparation commit.
+
+Provider-backed evidence is not required unless explicitly authorized by the step's operator, and
+must not be implied by injected-provider tests.

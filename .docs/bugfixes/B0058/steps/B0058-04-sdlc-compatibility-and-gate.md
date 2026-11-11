@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0058-04 — Verify SDLC compatibility and close the common-policy gate
 
 ## Objective

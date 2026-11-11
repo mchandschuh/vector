@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0058-03 — Load closed AgentWork policy from trusted YAML
 
 ## Objective

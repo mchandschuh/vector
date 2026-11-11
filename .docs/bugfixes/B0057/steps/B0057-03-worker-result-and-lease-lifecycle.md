@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0057-03 — Connect structured provider results to the fenced worker lifecycle
 
 ## Objective

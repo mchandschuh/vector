@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0059-02 — Process AgentWork readiness across configured or all namespaces
 
 ## Objective

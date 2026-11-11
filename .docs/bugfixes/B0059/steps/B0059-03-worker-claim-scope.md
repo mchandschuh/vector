@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0059-03 — Fence worker pulls to configured or all namespaces
 
 ## Objective

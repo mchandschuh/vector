@@ -1,3 +1,7 @@
+---
+status: planned
+---
+
 # B0059-04 — Prove configured/all namespace recovery and teardown
 
 ## Objective
