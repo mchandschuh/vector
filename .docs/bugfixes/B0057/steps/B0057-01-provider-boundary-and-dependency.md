@@ -1,5 +1,5 @@
 ---
-status: implemented-unproven
+status: completed
 ---
 
 # B0057-01 — Add the ILlmProvider boundary and portable dependency
