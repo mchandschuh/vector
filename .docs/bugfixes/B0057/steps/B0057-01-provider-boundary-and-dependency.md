@@ -101,8 +101,9 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - **Resolved authority:** The original implementation remains in
   `91879c52bc396f83d8ca7553f485036f12e0c5b1`; the scoped hardening is recorded under the
   distinct follow-up subject `B0057-C02-followup: Harden ILlmProvider response validation`.
-- **Remaining proof gap:** The standalone `AgentWorkerExecutionMode` helper is not integrated
-  into `AgentWorkerRuntimeFactory` and is intentionally excluded from this follow-up commit.
+- **Remaining proof gap:** The standalone `AgentWorkerExecutionMode` helper and its focused
+  selector tests are now committed as a contract batch, but the helper is not yet integrated
+  into `AgentWorkerRuntimeFactory`.
 - **Next action:** Resolve the explicit compatibility-mode construction path, then re-run the
   step's focused evidence and update this status. Do not treat the ambient PostgreSQL result as
   fresh integration evidence; use the bespoke container process when a later step requires it.
@@ -139,6 +140,9 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
   success, provider/non-success failure, credential non-persistence, and invalid identity.
 - Added the exact public Git dependency
   `git+https://github.com/mchandschuh/llm.git#15f0aad68a138c135fada108a3455694181917f0`.
+- Added `src/runner/AgentWorkerExecutionMode.ts` and focused selector tests defining the
+  explicit `cline-compatibility` and `structured-completion` branches. Runtime-factory wiring
+  remains a later integration correction.
 - Hardened response-envelope validation so malformed, wrong-schema, and invalid-output provider
   responses fail closed without leaking provider details.
 - Existing Cline/tool execution remains unchanged as the compatibility path.
@@ -159,6 +163,8 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - Exact package/lockfile comparison and no-host-checkout/mount scan: passed.
 - `npx vitest run tests/unit modules/habits/tests/unit --exclude "modules/sdlc/**" --reporter=dot`:
   passed 192 files and 923 tests after final edits.
+- `npx vitest run tests/unit/runner/AgentWorkerExecutionMode.test.ts --reporter=dot`: passed 2
+  tests.
 - `npm run lint`: passed.
 - `docker build -f docker/vector/Dockerfile -t vector-runtime:b0057-c02-review .`: passed;
   the image imported the public `llm` API in a fresh container.
@@ -176,9 +182,9 @@ prompts, schemas, and trusted files; B0057-03 will connect normalized results to
 materialization lifecycle. No live provider call, AgentWork materialization, lease recovery, or
 provider-backed operational evidence is claimed here. The full suite remains non-green because
 its PostgreSQL integration tests were run without the required bespoke fixture; B0057-04 must
-rerun those checks with the documented disposable-container process. The standalone
-`AgentWorkerExecutionMode` helper remains unintegrated and is excluded from this follow-up
-commit. The B0056 dossier remains separate and blocked.
+The standalone `AgentWorkerExecutionMode` helper is committed as a contract-only batch but
+remains unintegrated with `AgentWorkerRuntimeFactory`; runtime wiring and fresh worker evidence
+remain unproven. The B0056 dossier remains separate and blocked.
 
 ### Commit
 
