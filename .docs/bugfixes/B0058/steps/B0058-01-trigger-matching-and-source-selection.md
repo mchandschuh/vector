@@ -34,7 +34,72 @@ core service while preserving the exact current journal semantics and definition
 - Preserve the existing descriptor compatibility shape while allowing later B0058 YAML loading.
 - Add no semantic readiness decisions and no module-ID branches.
 
-## Test
+## Testing
+
+### Bespoke PostgreSQL container process
+
+Unit and static checks do not need PostgreSQL. Every PostgreSQL-backed test or audit for this
+step must use a newly started disposable repository fixture; never reuse the shared
+`vector-postgres` container, a named volume, or an unknown database. Use the repository image
+`vector-postgres:pg17-age-1.6.0-pgvector-0.8.2` (built from
+`/home/michael/src/personal/vector/docker/postgres/Dockerfile`) and follow this process:
+
+```bash
+set -euo pipefail
+set -a; . ./.env; set +a # container startup only; never print the sourced values
+IMAGE=vector-postgres:pg17-age-1.6.0-pgvector-0.8.2
+CONTAINER="vector-pg-b0058-01-$$"
+PORT=55435 # choose a unique unused host port for this run
+DATA_DIR="/tmp/${CONTAINER}-data"
+
+cleanup() {
+  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  rm -rf -- "$DATA_DIR"
+}
+trap cleanup EXIT INT TERM
+
+mkdir -p "$DATA_DIR"
+docker run --detach --rm --name "$CONTAINER" \
+  --publish "127.0.0.1:${PORT}:5432" \
+  --volume "$DATA_DIR:/var/lib/postgresql/data" \
+  --volume "$PWD/docker/postgres/initdb:/docker-entrypoint-initdb.d:ro" \
+  --env POSTGRES_USER="$VDB_POSTGRES_USER" \
+  --env POSTGRES_PASSWORD="$VDB_POSTGRES_PASSWORD" \
+  --env POSTGRES_DB="$VDB_POSTGRES_DATABASE" \
+  --env VDB_TEST_DATABASE="$VDB_TEST_DATABASE" \
+  "$IMAGE"
+until docker exec "$CONTAINER" pg_isready -U "$VDB_POSTGRES_USER" -d "$VDB_POSTGRES_DATABASE" >/dev/null 2>&1; do
+  sleep 1
+done
+
+DB_ARGS=(
+  --db-host 127.0.0.1
+  --db-port "$PORT"
+  --db-name "$VDB_TEST_DATABASE"
+  --db-user "$VDB_POSTGRES_USER"
+  --db-password "$VDB_POSTGRES_PASSWORD"
+  --no-db-ssl
+)
+npm run prepare:test-db -- "${DB_ARGS[@]}"
+run_status=0
+node scripts/test/<step-specific-audit>_test.js --strict "${DB_ARGS[@]}" || run_status=$?
+# Or, when this step uses the canonical aggregate:
+# npm run audit:log-all --strict
+
+cleanup
+trap - EXIT INT TERM
+test ! -e "$DATA_DIR"
+if docker ps --format '{{.Names}}' | grep -qxF "$CONTAINER"; then
+  echo "dedicated PostgreSQL container still exists" >&2
+  exit 1
+fi
+exit "$run_status"
+```
+
+Pass the same explicit `DB_ARGS` to every host-side database-backed command that accepts them.
+Do not use `VDB_DB_*`, `VDB_POSTGRES_*`, `.vdbrc`, or `.vdbrc.json` to select the application
+connection. Record only redacted container/image/port, preparation, test, and cleanup evidence;
+never record credentials, raw prompts, or raw provider output.
 
 - Record-created version 1 matches only `record-created`.
 - Record-version-created version 2+ matches only its event.
