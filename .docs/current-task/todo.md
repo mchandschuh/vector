@@ -1,4 +1,45 @@
-# Current Task — B0056-01 green unit and audit baseline
+# Current Task — B0057-01 ILlmProvider boundary and portable dependency
+
+## B0057-01 contract
+
+- **Owning bugfix:** `/home/michael/src/personal/vector/.docs/bugfixes/B0057/README.md`.
+- **Selected step:** `/home/michael/src/personal/vector/.docs/bugfixes/B0057/steps/B0057-01-provider-boundary-and-dependency.md`.
+- **Repository:** `/home/michael/src/personal/vector` on branch `master`.
+- **Objective:** Add the generic Vector worker adapter over the public `ILlmProvider` contract,
+  preserve explicit Cline compatibility, and establish a portable dependency/build boundary.
+- **Current disposition:** `implemented-unproven` after correcting the product identity: the intended
+  public Git product is `github.com/mchandschuh/llm`; the unrelated npm `llm@1.0.7` is rejected.
+- **Scope boundary:** Do not process B0057 sibling steps, B0058, B0059, B0056 follow-up, or
+  habits work. Do not modify the iterator prompt or iterator artifacts.
+
+## B0057-01 requirements and evidence ledger
+
+| ID | Priority | Requirement | Status | Location | Evidence / validation | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| B0057_01_R1 | blocking | Vector resolves a portable package artifact exposing the required public `ILlmProvider` API without relying on `/home/michael/src/github/llm/` at runtime. | proven | `package.json`, `package-lock.json`, `docker/vector/Dockerfile` | Exact Git dependency `github.com/mchandschuh/llm#15f0aad...`; disposable npm install with lifecycle scripts and package import passed. | B0057-01 |
+| B0057_01_R2 | blocking | A Vector-owned provider adapter binds one bounded completion to an exact attempt identity and forwards the public request contract. | proven | `src/runner/AgentLlmProviderAdapter.ts` | Adapter plus focused runner tests; typecheck/build. | B0057-01 |
+| B0057_01_R3 | required | Existing Cline/tool execution remains selectable through an explicit compatibility mode and does not invoke the new provider path. | proven | `src/runner/` | Existing Cline path unchanged; Cline and worker-process regression tests pass. | B0057-01 |
+| B0057_01_R4 | required | Injected-provider tests fail closed for provider errors, malformed envelopes, non-success statuses, and credential leakage. | proven | `tests/unit/runner/AgentLlmProviderAdapter.test.ts` | 4 adapter tests pass. | B0057-01 |
+| B0057_01_R5 | required | Typecheck, build, lockfile/dependency checks, and applicable worker-image checks pass without a host-mounted LLM checkout. | proven | repository build/package/container boundary | `npm ci`, typecheck, build, Docker image build pass. | B0057-01 |
+
+## B0057-01 blocker receipt
+
+- **Product distinction:** public npm `llm@1.0.7` is unrelated to public GitHub
+  `mchandschuh/llm@0.1.0`.
+- **Command/output:** disposable npm project installed the exact Git dependency with lifecycle
+  scripts enabled; `node --input-type=module -e "import('llm')..."` reported `IMPORT_OK function`.
+- **Repository implementation:** Vector now declares the exact Git dependency and the adapter/test
+  files; the worker image still uses Vector's `npm ci` and does not mount the external checkout.
+- **Owner:** B0057-01 implementation.
+- **Next action:** Commit the scoped B0057-01 implementation as `B0057-C02`; later B0057 steps
+  remain required for AgentWork request composition and lifecycle integration.
+
+## B0056 dependency authority (preserved)
+
+The prior B0056-01 dossier remains blocked and is not being advanced or reclassified here. Its
+last recorded strict aggregate was 178 selected, 166 passed, 10 failed, and 2 blocked. The
+residual owners and B0056 sequencing restrictions remain below as historical dependency
+evidence.
 
 ## Contract
 
@@ -9,7 +50,7 @@
 - **Sequencing:** Do not process B0056-02 or later while B0056-01 remains blocked.
 - **Unrelated worktree boundary:** Preserve unrelated changes, including `compose.yaml`; do not stage them.
 
-## Requirements and evidence ledger
+## Previous B0056-01 requirements and evidence ledger
 
 | ID | Priority | Requirement | Status | Location | Evidence / validation | Owner |
 | --- | --- | --- | --- | --- | --- | --- |

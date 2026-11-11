@@ -1,4 +1,49 @@
-# Current Task Review Gate — B0056-01 green unit and audit baseline
+# Current Task Review Gate — B0057-01 ILlmProvider boundary and portable dependency
+
+## B0057-01 requirements and architecture review
+
+- [x] Selected target scope is limited to the generic provider boundary and portable dependency
+  gate.
+- [x] Required Vector runner, AgentWork/workflow, external LLM API, request/response schema,
+  package, lockfile, and worker-image references were inspected.
+- [x] Existing Cline/tool execution remains an explicit compatibility non-goal for this blocked
+  round; no silent migration was introduced.
+- [x] B0056's blocked strict aggregate authority was preserved and not claimed green.
+- [x] Portable package artifact exposing the required `ILlmProvider` API is available to Vector
+  through the exact public Git dependency `mchandschuh/llm#15f0aad...`.
+- [x] Adapter implementation and injected-provider tests exist; execution evidence is recorded.
+- [x] Typecheck, build, dependency, and worker-image checks pass after implementation.
+
+## B0057-01 findings
+
+| ID | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| B0057-01-F1 | resolved | The checked-out LLM package was initially treated as non-portable because it was private/outside Vector's Docker context. | Use the public exact Git repository dependency; no host checkout mount. |
+| B0057-01-F2 | resolved | Public registry `llm@1.0.7` is unrelated and lacks the required `ILlmProvider` API. | Rejected; exact `mchandschuh/llm` Git dependency selected. |
+| B0057-01-F3 | required | Vector initially had no `llm` dependency in its package manifest or lockfile. | Exact Git dependency added; lockfile/build validation remains pending. |
+
+## B0057-01 evidence summary
+
+- **Static:** Git boundary, public package metadata/tarball, checked-out package metadata,
+  Vector dependency files, and Dockerfile inspected.
+- **Unit:** Adapter tests added but not yet run after final implementation.
+- **Build/container:** Exact Git dependency install/import probe passed; Vector typecheck/build/image
+  checks remain pending.
+- **Provider/operational:** Not authorized and not attempted.
+
+## B0057-01 current disposition
+
+B0057-01 is `implemented-unproven` after correcting the product distinction and adding the exact
+Git dependency/adapter boundary. The selected step is ready for its scoped commit. Later B0057
+steps remain required before claiming complete AgentWork model execution.
+
+## Required recovery
+
+Commit the scoped B0057-C02 implementation, then process B0057-02 and later steps sequentially.
+Do not claim model execution, AgentWork materialization, lease recovery, or B0057 completion
+until later steps prove those behaviors.
+
+## Preserved B0056-01 review authority
 
 ## Requirements and architecture review
 

@@ -264,6 +264,7 @@
     "@cline/sdk": "^0.0.82",
     "ajv": "^8.20.0",
     "cli-table3": "^0.6.5",
+    "llm": "git+https://github.com/mchandschuh/llm.git#15f0aad68a138c135fada108a3455694181917f",
     "pg": "^8.22.0",
     "yargs": "^17.7.2"
   },

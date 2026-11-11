@@ -1,3 +1,7 @@
+---
+status: implemented-unproven
+---
+
 # B0057-01 — Add the ILlmProvider boundary and portable dependency
 
 ## Objective
@@ -69,6 +73,65 @@ portable dependency/build strategy for the LLM package without changing any doma
 
 ## Completion record
 
-The implementing agent must record the exact files, dependency strategy, tests, build/image
-checks, evidence tier, limitations, and commit hash here. Do not claim model execution or
-AgentWork materialization from this contract-only step.
+### Status
+
+Implementation completed for the selected provider boundary; live provider execution and
+AgentWork lifecycle/materialization remain later-step scope.
+
+### Blocker
+
+The first Act attempt incorrectly treated the unrelated public npm package `llm@1.0.7` as the
+only portable candidate. The intended product is the public Git repository
+`github.com/mchandschuh/llm`, whose `origin/master` package is version `0.1.0` and exports the
+required `ILlmProvider` API. Vector now uses an exact Git commit dependency so the worker image
+can resolve it through `npm ci` without a host checkout mount.
+
+### Evidence
+
+- `npm view llm@1.0.7 ...` and tarball inspection identified a different product published by
+  `snwfdhmp`, with legacy `lib.js`/CLI contents and no required `ILlmProvider` API.
+- `github.com/mchandschuh/llm` is public; its exact `origin/master` package is version `0.1.0`,
+  exports `./dist/index.js`, and declares `prepare: npm run build`.
+- A disposable npm project installed
+  `git+https://github.com/mchandschuh/llm.git#15f0aad68a138c135fada108a3455694181917f` with
+  lifecycle scripts enabled; `node` imported the package and reported `complete` as a function.
+- Vector's package/lockfile now resolve that exact Git commit, and `node_modules/llm/dist/index.js`
+  is present with the public `ILlmProvider` declaration.
+- `docker/vector/Dockerfile` runs `npm ci` from Vector's manifest/lockfile and never copies or
+  mounts `/home/michael/src/github/llm/`.
+- Git status, staged/unstaged diff checks, `git diff --check`, and tracked conflict-marker
+  inspection passed before this record was updated.
+
+### Owner and next action
+
+- **Owner:** B0057-01 implementation.
+- **Next action:** Complete the adapter tests/build/image checks, then record the scoped commit.
+
+### Implementation
+
+- Added `src/runner/AgentLlmProviderAdapter.ts`, which accepts injected `ILlmProvider`, binds
+  requests to exact attempt/target/provenance identity, and maps public success/failure responses
+  into the existing `AgentSessionRawCompletion` envelope.
+- Added `tests/unit/runner/AgentLlmProviderAdapter.test.ts` covering structured success, text
+  success, provider/non-success failure, credential non-persistence, and invalid identity.
+- Added the exact public Git dependency
+  `git+https://github.com/mchandschuh/llm.git#15f0aad68a138c135fada108a3455694181917f0`.
+- Existing Cline/tool execution remains unchanged as the compatibility path.
+
+### Validation
+
+- Disposable exact Git dependency probe: lifecycle build ran; package import succeeded.
+- `npm ci --no-audit --no-fund`: passed.
+- Focused runner suite: 3 files, 17 tests passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `docker build -f docker/vector/Dockerfile -t vector-runtime:b0057-c02 .`: passed;
+  image manifest `sha256:c0f3d51751b1c35bbf963e29f396c404701456cb89011ac9bbce1871b6915252`.
+
+### Limitations and non-claims
+
+The adapter is a standalone provider boundary in this step. B0057-02 will compose AgentWork
+prompts, schemas, and trusted files; B0057-03 will connect normalized results to the lease and
+materialization lifecycle. No live provider call, AgentWork materialization, lease recovery, or
+provider-backed operational evidence is claimed here. The B0056 dossier remains separate and
+blocked.

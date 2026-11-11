@@ -1,4 +1,31 @@
-# Current Task Notes — B0056-01 green unit and audit baseline
+# Current Task Notes — B0057-01 ILlmProvider boundary and portable dependency
+
+## B0057-01 intake and blocker
+
+- The selected target is `/home/michael/src/personal/vector/.docs/bugfixes/B0057/steps/B0057-01-provider-boundary-and-dependency.md`.
+- The worktree was clean at Act intake on `master`; no staged or unstaged changes were present.
+- The selected step had no prior frontmatter status. Its first Act attempt was blocked by a
+  product-identity mistake: npm `llm@1.0.7` is unrelated to the intended GitHub product.
+- The checked-out `/home/michael/src/github/llm/` package exposes the required public
+  `ILlmProvider` declarations locally, but its package metadata is private `llm@0.1.0` and the
+  checkout is outside Vector's Docker build context.
+- The public npm package named `llm` resolves to unrelated `llm@1.0.7`; tarball inspection
+  confirmed it does not expose the required `dist/index.js`/`ILlmProvider` API.
+- The intended public GitHub product `mchandschuh/llm@0.1.0` exports the required API. An exact
+  Git dependency probe with lifecycle scripts enabled installed it and imported `complete`.
+- Vector now has an exact Git dependency, a standalone provider adapter, and injected-provider
+  tests. No live provider call was made.
+
+## B0057-01 recovery
+
+- **Owner:** B0057-01 implementation.
+- **Validation:** The adapter suite passed 4/4 tests; Cline/worker compatibility tests passed
+  13/13; `npm ci`, `npm run typecheck`, and `npm run build` passed. Docker image build passed as
+  `vector-runtime:b0057-c02` with manifest `sha256:c0f3d51751b1c35bbf963e29f396c404701456cb89011ac9bbce1871b6915252`.
+- **Next action:** Review and commit the scoped B0057-C02 implementation. Later B0057 steps own
+  prompt/schema/file composition and lease/materialization lifecycle integration.
+- The exact Git dependency is preferred over the unrelated npm package; no absolute host-path,
+  npm link, or runtime mount workaround is used.
 
 ## Intake and boundaries
 
