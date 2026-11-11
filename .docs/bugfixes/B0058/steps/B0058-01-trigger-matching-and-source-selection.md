@@ -9,9 +9,6 @@ core service while preserving the exact current journal semantics and definition
 
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0058/README.md`
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0058/.cline-iterate/prompt.md`
-- `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-- `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-- `/home/michael/src/personal/vector/.docs/current-task/review.md`
 - `/home/michael/src/personal/vector/src/core/agentWork/batchCoordinator.ts`
 - `/home/michael/src/personal/vector/src/core/agentWork/contracts.ts`
 - `/home/michael/src/personal/vector/src/core/journal/GraphChangeJournal.ts`

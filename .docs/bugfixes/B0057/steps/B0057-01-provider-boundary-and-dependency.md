@@ -13,9 +13,6 @@ portable dependency/build strategy for the LLM package without changing any doma
 
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0057/README.md`
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0057/.cline-iterate/prompt.md`
-- `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-- `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-- `/home/michael/src/personal/vector/.docs/current-task/review.md`
 - `/home/michael/src/personal/vector/src/runner/AgentWorkerRuntimeFactory.ts`
 - `/home/michael/src/personal/vector/src/runner/ClineAdapter.ts`
 - `/home/michael/src/personal/vector/src/runner/AgentWorkerProcess.ts`

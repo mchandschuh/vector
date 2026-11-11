@@ -24,6 +24,15 @@ different exact targets may be leased and processed concurrently.
 This is a generic prerequisite. It does not implement habits scoring or select a habits
 definition by module ID.
 
+## Task-record policy
+
+This bugfix does **not** require a `.docs/current-task/*` dossier. Implementing agents must
+not create, refresh, or modify `/home/michael/src/personal/vector/.docs/current-task/todo.md`,
+`notes.md`, or `review.md` for B0059. The B0059 README, selected step file, step completion
+record, and cline-iterate run artifacts are the authoritative records for this bugfix. Any
+pre-existing `.docs/current-task/*` files are unrelated repository state and must be preserved
+without modification.
+
 ## Defect
 
 The current AgentWork readiness cycle is effectively single-namespace:

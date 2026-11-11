@@ -9,9 +9,6 @@ bootstrap without changing domain semantics or silently scanning current state.
 
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0059/README.md`
 - `/home/michael/src/personal/vector/.docs/bugfixes/B0059/.cline-iterate/prompt.md`
-- `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-- `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-- `/home/michael/src/personal/vector/.docs/current-task/review.md`
 - `/home/michael/src/personal/vector/src/core/agentWork/activation.ts`
 - `/home/michael/src/personal/vector/src/core/agentWork/contracts.ts`
 - `/home/michael/src/personal/vector/src/server/agentWorkReadinessCycle.ts`

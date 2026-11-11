@@ -16,6 +16,15 @@ failure, and module-release fencing.
 This is a generic execution prerequisite. It does not implement habits scoring, a habits
 module AgentWork definition, or any domain-specific output materializer.
 
+## Task-record policy
+
+This bugfix does **not** require a `.docs/current-task/*` dossier. Implementing agents must
+not create, refresh, or modify `/home/michael/src/personal/vector/.docs/current-task/todo.md`,
+`notes.md`, or `review.md` for B0057. The B0057 README, selected step file, step completion
+record, and cline-iterate run artifacts are the authoritative records for this bugfix. Any
+pre-existing `.docs/current-task/*` files are unrelated repository state and must be preserved
+without modification.
+
 ## Defect
 
 The current worker path is:

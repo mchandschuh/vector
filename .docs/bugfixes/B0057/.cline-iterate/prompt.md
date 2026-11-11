@@ -22,16 +22,18 @@ compose.yaml and any pre-existing untracked iterator artifacts.
 4. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
 5. `/home/michael/src/personal/vector/.docs/bugfixes/B0057/README.md`
 6. The selected B0057 step file
-7. `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-8. `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-9. `/home/michael/src/personal/vector/.docs/current-task/review.md`
-10. `/home/michael/src/personal/vector/src/runner/AgentWorkerRuntimeFactory.ts`
-11. `/home/michael/src/personal/vector/src/runner/AgentWorkerProcess.ts`
-12. `/home/michael/src/personal/vector/src/runner/ClineAdapter.ts`
-13. `/home/michael/src/personal/vector/src/core/agentWork/`
-14. `/home/michael/src/personal/vector/src/core/workflow/`
-15. `/home/michael/src/github/llm/src/types.ts`
-16. `/home/michael/src/github/llm/src/index.ts`
+7. `/home/michael/src/personal/vector/src/runner/AgentWorkerRuntimeFactory.ts`
+8. `/home/michael/src/personal/vector/src/runner/AgentWorkerProcess.ts`
+9. `/home/michael/src/personal/vector/src/runner/ClineAdapter.ts`
+10. `/home/michael/src/personal/vector/src/core/agentWork/`
+11. `/home/michael/src/personal/vector/src/core/workflow/`
+12. `/home/michael/src/github/llm/src/types.ts`
+13. `/home/michael/src/github/llm/src/index.ts`
+
+The `.docs/current-task/*` files are not required for B0057 and must not be created, read,
+refreshed, or modified by the iterator run. The B0057 README, selected step, completion record,
+and iterator artifacts are authoritative. Preserve any pre-existing current-task files as
+unrelated repository state.
 
 If any required document or dependency is missing, contradictory, or materially ambiguous,
 stop and record the exact blocker before implementation.
@@ -39,8 +41,9 @@ stop and record the exact blocker before implementation.
 ## Execution rules
 
 - Inspect Git status and all staged/unstaged diffs before editing.
-- Refresh the current-task dossier for the selected step only; do not overwrite the blocked
-  B0056 authority or claim its aggregate is green.
+- Do not create, read, refresh, or modify `.docs/current-task/*`; do not overwrite unrelated
+  repository task records. Record selected-step status, evidence, blockers, and completion in
+  the B0057 step file and iterator artifacts only.
 - Implement only the selected step's bounded scope.
 - Use injected providers for deterministic tests. Do not make a live provider call without
   explicit authorization.

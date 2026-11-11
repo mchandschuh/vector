@@ -19,18 +19,21 @@ iterator run; do not modify this prompt or iterator logs.
 5. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
 6. `/home/michael/src/personal/vector/.docs/bugfixes/B0058/README.md`
 7. The selected B0058 step file
-8. `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-9. `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-10. `/home/michael/src/personal/vector/.docs/current-task/review.md`
-11. `/home/michael/src/personal/vector/src/core/agentWork/`
-12. `/home/michael/src/personal/vector/src/core/workflow/`
-13. Representative providers under `/home/michael/src/personal/vector/modules/sdlc/src/`
+8. `/home/michael/src/personal/vector/src/core/agentWork/`
+9. `/home/michael/src/personal/vector/src/core/workflow/`
+10. Representative providers under `/home/michael/src/personal/vector/modules/sdlc/src/`
+
+The `.docs/current-task/*` files are not required for B0058 and must not be created, read,
+refreshed, or modified by the iterator run. The B0058 README, selected step, completion record,
+and iterator artifacts are authoritative. Preserve any pre-existing current-task files as
+unrelated repository state.
 
 ## Execution rules
 
 - Inspect and preserve unrelated worktree changes.
-- Refresh the current-task dossier for the selected step only; do not rewrite B0056's
-  authoritative blocked status.
+- Do not create, read, refresh, or modify `.docs/current-task/*`; do not rewrite unrelated
+  repository task records. Record selected-step status, evidence, blockers, and completion in
+  the B0058 step file and iterator artifacts only.
 - Keep common structural mechanics in `src/core` and semantic vocabulary in modules.
 - Do not infer or fabricate semantic readiness from a record event.
 - Treat YAML as closed, trusted configuration only; never execute YAML values.

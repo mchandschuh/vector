@@ -21,6 +21,15 @@ factories, validators, and materializers.
 This is a generic prerequisite for future domains, including habits, but it does not implement
 the habits scoring AgentWork definition.
 
+## Task-record policy
+
+This bugfix does **not** require a `.docs/current-task/*` dossier. Implementing agents must
+not create, refresh, or modify `/home/michael/src/personal/vector/.docs/current-task/todo.md`,
+`notes.md`, or `review.md` for B0058. The B0058 README, selected step file, step completion
+record, and cline-iterate run artifacts are the authoritative records for this bugfix. Any
+pre-existing `.docs/current-task/*` files are unrelated repository state and must be preserved
+without modification.
+
 ## Defect
 
 AgentWork currently mixes several concerns:

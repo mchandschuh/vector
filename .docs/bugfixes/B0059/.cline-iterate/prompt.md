@@ -18,21 +18,24 @@ iterator run; do not modify this prompt or iterator logs.
 4. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
 5. `/home/michael/src/personal/vector/.docs/bugfixes/B0059/README.md`
 6. The selected B0059 step file
-7. `/home/michael/src/personal/vector/.docs/current-task/todo.md`
-8. `/home/michael/src/personal/vector/.docs/current-task/notes.md`
-9. `/home/michael/src/personal/vector/.docs/current-task/review.md`
-10. `/home/michael/src/personal/vector/src/server/agentWorkReadinessCycle.ts`
-11. `/home/michael/src/personal/vector/src/core/agentWork/activation.ts`
-12. `/home/michael/src/personal/vector/src/core/workflow/`
-13. `/home/michael/src/personal/vector/src/core/namespaces/`
-14. `/home/michael/src/personal/vector/src/runner/`
+7. `/home/michael/src/personal/vector/src/server/agentWorkReadinessCycle.ts`
+8. `/home/michael/src/personal/vector/src/core/agentWork/activation.ts`
+9. `/home/michael/src/personal/vector/src/core/workflow/`
+10. `/home/michael/src/personal/vector/src/core/namespaces/`
+11. `/home/michael/src/personal/vector/src/runner/`
+
+The `.docs/current-task/*` files are not required for B0059 and must not be created, read,
+refreshed, or modified by the iterator run. The B0059 README, selected step, completion record,
+and iterator artifacts are authoritative. Preserve any pre-existing current-task files as
+unrelated repository state.
 
 ## Execution rules
 
 - Inspect Git status and preserve unrelated changes, especially compose.yaml and iterator
   artifacts.
-- Refresh the current-task dossier for the selected step only; do not rewrite B0056's blocked
-  aggregate status.
+- Do not create, read, refresh, or modify `.docs/current-task/*`; do not rewrite unrelated
+  repository task records. Record selected-step status, evidence, blockers, and completion in
+  the B0059 step file and iterator artifacts only.
 - Implement only the selected step. Keep namespace mechanics generic and do not add habits or
   any module-ID branch.
 - Make configured/all selection explicit. Do not silently default an explicit all request to
