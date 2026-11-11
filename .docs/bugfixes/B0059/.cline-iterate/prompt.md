@@ -16,13 +16,14 @@ iterator run; do not modify this prompt or iterator logs.
 2. `/home/michael/src/personal/vector/.cline/skills/bugfixes/SKILL.md`
 3. `/home/michael/src/personal/vector/.cline/skills/unit-testing/SKILL.md`
 4. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
-5. `/home/michael/src/personal/vector/.docs/bugfixes/B0059/README.md`
-6. The selected B0059 step file
-7. `/home/michael/src/personal/vector/src/server/agentWorkReadinessCycle.ts`
-8. `/home/michael/src/personal/vector/src/core/agentWork/activation.ts`
-9. `/home/michael/src/personal/vector/src/core/workflow/`
-10. `/home/michael/src/personal/vector/src/core/namespaces/`
-11. `/home/michael/src/personal/vector/src/runner/`
+5. `/home/michael/.cline/skills/git/SKILL.md`
+6. `/home/michael/src/personal/vector/.docs/bugfixes/B0059/README.md`
+7. The selected B0059 step file
+8. `/home/michael/src/personal/vector/src/server/agentWorkReadinessCycle.ts`
+9. `/home/michael/src/personal/vector/src/core/agentWork/activation.ts`
+10. `/home/michael/src/personal/vector/src/core/workflow/`
+11. `/home/michael/src/personal/vector/src/core/namespaces/`
+12. `/home/michael/src/personal/vector/src/runner/`
 
 The `.docs/current-task/*` files are not required for B0059 and must not be created, read,
 refreshed, or modified by the iterator run. The B0059 README, selected step, completion record,

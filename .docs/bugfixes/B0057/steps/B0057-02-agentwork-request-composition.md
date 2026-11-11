@@ -144,41 +144,51 @@ never record the password, raw prompt, or raw provider output.
 
 ### Status
 
-`planned` — no implementation was performed. The prior Act attempt was blocked by contradictory
-lifecycle state in the ordered predecessor; that status contradiction is now resolved by restoring
-the predecessor's frontmatter to `implemented-unproven`, matching its completion record and
-remaining runtime-factory proof gap.
+`planned` — no implementation was performed. The prior Act attempt was blocked by an incorrect
+repository-local Git skill reference in the B0057 iterator prompt; the authoritative Git skill is
+the existing global file `/home/michael/.cline/skills/git/SKILL.md`. The ordered predecessor
+currently declares `status: proven`, so the dependency gate is satisfied.
 
 ### Prior blocker and resolution
 
-- **Resolved blocker:** `/home/michael/src/personal/vector/.docs/bugfixes/B0057/steps/B0057-01-provider-boundary-and-dependency.md`
-  no longer claims `status: completed`; its frontmatter now agrees with the completion record's
-  `implemented-unproven` disposition. Commit `75c09518130ad0bc4c0f6cfa7f5f1ec12fce13e5` is
-  retained as the historical source of the contradiction.
+- **Resolved preparation issue:** The B0057 prompt previously required the nonexistent path
+  in a repository-local Git-skill location. It now references the existing
+  authoritative skill at `/home/michael/.cline/skills/git/SKILL.md`, without copying or modifying
+  the external skill file.
+- **Impact:** The required-reading gate is repaired, but B0057-02 still has no implementation or
+  completion evidence and must start a fresh preflight from `status: planned`.
 
-### Next action
+### Prior dependency finding
 
-- **Owner:** B0057 task/preparation owner.
-- **Action:** rerun the full preflight for this selected step, then implement only the bounded
-  B0057-02 request-composition scope if its dependency checks pass. Do not claim B0057-02
-  implementation or completion from the prior blocked attempt.
+The earlier predecessor lifecycle contradiction is not present in the current checkout:
+B0057-01 frontmatter currently reads `status: proven`, and its completion record documents the
+same status. This run did not modify the predecessor or any sibling step.
 
 ### Validation
 
-- The earlier blocked Act run recorded `git rev-parse --show-toplevel`, branch/status, staged/
-  unstaged diff inspection, and branch inspection; repository root was
-  `/home/michael/src/personal/vector` on `master`.
-- The selected step, B0057 README, B0057 iterator prompt, B0057-01 predecessor, runner sources,
-  AgentWork/workflow sources, and public LLM package sources were present and inspected.
-- The predecessor contradiction was confirmed by reading its frontmatter/completion record and
-  `git log`; the status-only commit is `75c09518130ad0bc4c0f6cfa7f5f1ec12fce13e5`.
-- The predecessor frontmatter was restored to `implemented-unproven`, and this step was reset to
-  `planned` so its next iterator run starts from the reconciled lifecycle state.
-- This corrective update passed frontmatter/lifecycle validation, `git diff --check`, and tracked
-  conflict-marker inspection.
-- No source implementation, provider call, PostgreSQL operation, Docker operation, focused test,
-  typecheck, or build was run because this corrective change only reconciles lifecycle metadata;
-  the next B0057-02 implementation run owns those checks.
+- `GIT_PAGER=cat PAGER=cat git --no-pager rev-parse --show-toplevel`: passed; root is
+  `/home/michael/src/personal/vector`.
+- `GIT_PAGER=cat PAGER=cat git --no-pager status --short --branch`: passed; branch is `master`
+  and the worktree was clean before this scoped status update.
+- Required-document check: `test -f /home/michael/.cline/skills/git/SKILL.md` passed; this is the
+  authoritative Git skill path supplied by the operator.
+- Selected-step preflight: frontmatter is present with scalar `status: planned`; the prior
+  status-only `blocked` result was repaired after its preparation reference was corrected.
+- Dependency check: B0057-01 frontmatter currently reads `status: proven`; no sibling file was
+  modified.
+- Staged and unstaged diffs were inspected before editing. No source implementation, provider
+  call, PostgreSQL operation, Docker operation, focused test, typecheck, or build was run because
+  this correction only repaired preparation references and lifecycle metadata; B0057-02 owns
+  those checks during its next implementation run.
+- The selected-step diff passed `git diff --check`; tracked conflict-marker inspection found no
+  markers.
+
+### Next action
+
+- **Owner:** B0057-02 implementation operator.
+- **Action:** rerun the full B0057-02 preflight using the corrected global Git skill reference.
+  If the gate passes, change this step from `planned` to `active` before implementing only the
+  bounded request-composition scope. Do not process sibling steps.
 
 Provider-backed evidence is not required unless explicitly authorized by the step's operator, and
 must not be implied by injected-provider tests.

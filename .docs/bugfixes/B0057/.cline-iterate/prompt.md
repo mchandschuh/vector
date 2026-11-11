@@ -22,7 +22,7 @@ compose.yaml and any pre-existing untracked iterator artifacts.
 2. `/home/michael/src/personal/vector/.cline/skills/bugfixes/SKILL.md`
 3. `/home/michael/src/personal/vector/.cline/skills/unit-testing/SKILL.md`
 4. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
-5. `/home/michael/src/personal/vector/.cline/skills/git/SKILL.md`
+5. `/home/michael/.cline/skills/git/SKILL.md`
 6. `/home/michael/src/personal/vector/.docs/bugfixes/B0057/README.md`
 7. The selected B0057 step file
 8. `/home/michael/src/personal/vector/src/runner/AgentWorkerRuntimeFactory.ts`

@@ -17,11 +17,12 @@ iterator run; do not modify this prompt or iterator logs.
 3. `/home/michael/src/personal/vector/.cline/skills/unit-testing/SKILL.md`
 4. `/home/michael/src/personal/vector/.cline/skills/domain-module-development/SKILL.md`
 5. `/home/michael/src/personal/vector/.cline/skills/schemas/SKILL.md`
-6. `/home/michael/src/personal/vector/.docs/bugfixes/B0058/README.md`
-7. The selected B0058 step file
-8. `/home/michael/src/personal/vector/src/core/agentWork/`
-9. `/home/michael/src/personal/vector/src/core/workflow/`
-10. Representative providers under `/home/michael/src/personal/vector/modules/sdlc/src/`
+6. `/home/michael/.cline/skills/git/SKILL.md`
+7. `/home/michael/src/personal/vector/.docs/bugfixes/B0058/README.md`
+8. The selected B0058 step file
+9. `/home/michael/src/personal/vector/src/core/agentWork/`
+10. `/home/michael/src/personal/vector/src/core/workflow/`
+11. Representative providers under `/home/michael/src/personal/vector/modules/sdlc/src/`
 
 The `.docs/current-task/*` files are not required for B0058 and must not be created, read,
 refreshed, or modified by the iterator run. The B0058 README, selected step, completion record,
