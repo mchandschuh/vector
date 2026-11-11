@@ -1,4 +1,4 @@
-import { REQUEST_SCHEMA, type ILlmProvider, type LlmRequest, type LlmResponse } from 'llm';
+import { REQUEST_SCHEMA, RESPONSE_SCHEMA, type ILlmProvider, type LlmRequest, type LlmResponse } from 'llm';
 import type { QualifiedRecordVersionRef } from '../core/relationships/references.js';
 import type { AgentSessionRawCompletion } from '../core/agentWork/finalOutput.js';
 
@@ -36,12 +36,13 @@ export class AgentLlmProviderAdapter {
 
   async complete(request: AgentLlmCompletionRequest): Promise<AgentSessionRawCompletion> {
     validateRequest(request);
-    let response: LlmResponse;
+    let response: unknown;
     try {
       response = await this.provider.complete(request.llm);
     } catch {
       return failed(request.sessionId, 'provider-error');
     }
+    if (!isLlmResponse(response)) return failed(request.sessionId, 'malformed-response');
     if (response.status !== 'success' || response.output === null) {
       return failed(request.sessionId, `provider-${response.status}`);
     }
@@ -87,6 +88,44 @@ function validRef(ref: QualifiedRecordVersionRef): boolean {
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function isLlmResponse(value: unknown): value is LlmResponse {
+  if (!isRecord(value) || value.schema !== RESPONSE_SCHEMA || !isResponseStatus(value.status) || !Number.isInteger(value.failedAttempts) || (value.failedAttempts as number) < 0 || (value.failedAttempts as number) > 10 || !Number.isInteger(value.iterations) || (value.iterations as number) < 0 || (value.iterations as number) > 10 || !Array.isArray(value.errors) || value.errors.length > 10 || !value.errors.every(isLlmError)) return false;
+  if (value.output === null) return true;
+  if (!isRecord(value.output) || typeof value.output.$type !== 'string' || !('schema' in value.output) || !('value' in value.output)) return false;
+  if (value.output.$type === 'string') return (value.output.schema === null || isValidSchemaUri(value.output.schema)) && typeof value.output.value === 'string' && value.output.value.length > 0;
+  if (!['object', 'array', 'number', 'integer', 'boolean', 'null'].includes(value.output.$type)) return false;
+  return isValidStructuredSchema(value.output.schema) && matchesOutputType(value.output.$type, value.output.value);
+}
+
+function isValidStructuredSchema(value: unknown): boolean {
+  if (typeof value === 'string') return isValidSchemaUri(value);
+  return isRecord(value) && typeof value.name === 'string' && value.name.length > 0 && (value.path === undefined || typeof value.path === 'string');
+}
+
+function isValidSchemaUri(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/.test(value);
+}
+
+function matchesOutputType(type: string, value: unknown): boolean {
+  if (type === 'object') return isRecord(value);
+  if (type === 'array') return Array.isArray(value);
+  if (type === 'number') return typeof value === 'number' && Number.isFinite(value);
+  if (type === 'integer') return Number.isInteger(value);
+  if (type === 'boolean') return typeof value === 'boolean';
+  return value === null;
+}
+
+function isResponseStatus(value: unknown): value is LlmResponse['status'] {
+  return value === 'success' || value === 'input_invalid' || value === 'configuration_error' || value === 'provider_error' || value === 'output_invalid' || value === 'attempts_exhausted';
+}
+
+function isLlmError(value: unknown): boolean {
+  return isRecord(value)
+    && ['REQUEST_INVALID', 'TASK_SCHEMA_VALIDATION_FAILED', 'SOURCE_RESOLUTION_FAILED', 'CONFIGURATION_INVALID', 'PROVIDER_REQUEST_FAILED', 'OUTPUT_JSON_INVALID', 'OUTPUT_SCHEMA_VALIDATION_FAILED', 'ATTEMPTS_EXHAUSTED', 'OUTPUT_INVALID'].includes(value.code as string)
+    && typeof value.message === 'string' && value.message.length > 0 && value.message.length <= 500
+    && ['request', 'configuration', 'source-resolution', 'provider', 'output-parsing', 'output-validation', 'retry'].includes(value.phase as string);
 }
 
 function failed(sessionId: string, reason: string): AgentSessionRawCompletion {

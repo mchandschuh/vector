@@ -38,6 +38,18 @@ describe('AgentLlmProviderAdapter', () => {
     expect(result).toMatchObject({ status: 'completed', sessionId: 'session-1', finalContent: { kind: 'native-json', value: { ok: true }, schemaBindingDigest: digest } });
   });
 
+  it('accepts a URI string as the structured output schema identity', async () => {
+    const provider: ILlmProvider = { complete: vi.fn(async () => ({
+      schema: 'https://schemas.handschuh.dev/llm/response/v1',
+      status: 'success',
+      output: { $type: 'object', schema: 'https://schemas.handschuh.dev/example/output/v1', value: { ok: true } },
+      failedAttempts: 0,
+      iterations: 1,
+      errors: [],
+    })) };
+    await expect(new AgentLlmProviderAdapter(provider).complete(request)).resolves.toMatchObject({ status: 'completed', finalContent: { kind: 'native-json', value: { ok: true } } });
+  });
+
   it('maps plain text success without persisting provider credentials or errors', async () => {
     const provider: ILlmProvider = { complete: vi.fn(async () => ({
       schema: 'https://schemas.handschuh.dev/llm/response/v1',
@@ -64,9 +76,25 @@ describe('AgentLlmProviderAdapter', () => {
     expect(JSON.stringify(result)).not.toContain('secret-provider-error');
   });
 
+  it('fails closed for malformed provider response envelopes', async () => {
+    const malformedResponses = [
+      undefined,
+      { schema: 'wrong-schema', status: 'success', output: null, failedAttempts: 0, iterations: 1, errors: [] },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', failedAttempts: 0, iterations: 1, errors: [] },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'string', schema: null, value: 42 }, failedAttempts: 0, iterations: 1, errors: [] },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'object', schema: null, value: {} }, failedAttempts: 0, iterations: 1, errors: [] },
+      { schema: 'https://schemas.handschuh.dev/llm/response/v1', status: 'success', output: { $type: 'object', schema: { name: 'synthetic-output' }, value: [] }, failedAttempts: 0, iterations: 1, errors: [] },
+    ];
+    for (const response of malformedResponses) {
+      const provider: ILlmProvider = { complete: vi.fn(async () => response as never) };
+      await expect(new AgentLlmProviderAdapter(provider).complete(request)).resolves.toMatchObject({ status: 'provider-failed', finishReason: 'malformed-response' });
+    }
+  });
+
   it('rejects incomplete attempt identity before invoking the provider', async () => {
     const provider: ILlmProvider = { complete: vi.fn() };
     await expect(new AgentLlmProviderAdapter(provider).complete({ ...request, attemptId: '' })).rejects.toThrow('identity is incomplete');
     expect(provider.complete).not.toHaveBeenCalled();
   });
+
 });
