@@ -121,7 +121,7 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - `docker/vector/Dockerfile` runs `npm ci` from Vector's manifest/lockfile and never copies or
   mounts `/home/michael/src/github/llm/`.
 - Final scoped `git diff --check` and tracked conflict-marker inspection passed for the
-  uncommitted follow-up changes.
+  follow-up changes before commit.
 
 ### Owner and next action
 
@@ -157,8 +157,6 @@ can resolve it through `npm ci` without a host checkout mount. This dependency i
 - `npm ls llm --depth=0`: passed with `llm@0.1.0` at the exact Git commit.
 - Public package import probe for `complete`, `REQUEST_SCHEMA`, and `RESPONSE_SCHEMA`: passed.
 - Exact package/lockfile comparison and no-host-checkout/mount scan: passed.
-- `npx vitest run tests/unit modules/habits/tests/unit --exclude "modules/sdlc/**" --reporter=dot`:
-  passed 192 files and 923 tests after final edits.
 - `npx vitest run tests/unit modules/habits/tests/unit --exclude "modules/sdlc/**" --reporter=dot`:
   passed 192 files and 923 tests after final edits.
 - `npm run lint`: passed.
