@@ -138,5 +138,48 @@ never record the password, raw prompt, or raw provider output.
 
 ## Completion record
 
-Record focused and integration evidence, the exact lifecycle disposition matrix, any live
-provider limitation, and the commit hash. Do not implement a habits materializer here.
+### Status
+
+`planned` — implementation has not begun. The prior iterator run was blocked by stale B0057
+README status text; this documentation repair reconciles that text with the proven B0057-02 step.
+
+### Prior iterator failure and resolution
+
+The prior iterator run reported `ACT_OUTCOME_BLOCKED` because the required dependency records
+appeared to disagree:
+
+- Before this repair, `.docs/bugfixes/B0057/README.md` said in `## Current status` that
+  `B0057-02 through B0057-04 remain planned`.
+- `.docs/bugfixes/B0057/steps/B0057-02-agentwork-request-composition.md` has frontmatter
+  `status: proven` and is backed by `3331c9d B0057-C03: Compose bounded AgentWork requests for
+  ILlmProvider`.
+- This repair updates the README to identify B0057-02 as proven and restores this step to
+  `planned` for a clean implementation retry.
+
+The failure was a documentation consistency issue, not an implementation or test failure. The
+dependency is now consistent; B0057-03 remains eligible for its later bounded implementation run.
+
+### Evidence and validation
+
+- Prior iterator evidence: run `20261111_233610` returned `ACT_OUTCOME_BLOCKED` with no source
+  implementation, provider call, database operation, or commit.
+- Pre-edit Git inspection: branch `master`; only the uncommitted selected-step blocker record was
+  present; no staged paths existed.
+- Dependency inspection: B0057-01 and B0057-02 step frontmatter read `status: proven`.
+- README inspection after this repair: B0057-02 is described as proven; B0057-03 and B0057-04 are
+  described as planned.
+- Commit-subject uniqueness inspection: no existing commit uses
+  `B0057-C04: Fence ILlmProvider results through AgentWork execution`.
+- No source implementation, provider call, PostgreSQL operation, Docker operation, focused test,
+  typecheck, build, or lint command is required for this documentation-only repair.
+
+### Next action
+
+- **Owner:** B0057-03 implementation operator.
+- **Action:** rerun the B0057-03 authority/dependency preflight, then implement only the structured
+  result and lease lifecycle under the exact commit subject recorded above.
+
+### Non-claims
+
+No B0057-03 behavior, lifecycle disposition, materialization safety, lease recovery, redaction,
+integration, or provider evidence is claimed. No habits materializer was added.

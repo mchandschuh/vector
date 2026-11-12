@@ -190,6 +190,8 @@ recorded. No habits scoring completion may be claimed by B0057.
 ## Current status
 
 B0057 is in progress. B0057-01 has a committed provider adapter, portable dependency, closed
-response validation, and explicit runtime-factory compatibility-mode selection. B0057-02 through
-B0057-04 remain planned and own request composition, lifecycle/materialization, and fresh worker/
-recovery evidence. No live provider execution or completed AgentWork materialization is claimed.
+response validation, and explicit runtime-factory compatibility-mode selection. B0057-02 is proven
+through `B0057-C03: Compose bounded AgentWork requests for ILlmProvider`. B0057-03 remains planned
+and owns lifecycle/materialization integration; B0057-04 remains planned and owns fresh worker,
+recovery, redaction, and teardown evidence. No live provider execution or completed AgentWork
+materialization is claimed.
