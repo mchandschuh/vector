@@ -3,12 +3,14 @@ import type { WorkflowAttemptManifest } from '../core/workflow/WorkflowAttemptMa
 import type { WorkflowAgentRuntimeConfiguration, WorkflowLeaseCapability } from '../core/workflow/contracts.js';
 import { ClineAdapter, type ClineSdkFactory, type ClineToolHost } from './ClineAdapter.js';
 import type { WorkerControlProtocol } from '../server/workerControlProtocol.js';
+import type { StructuredAgentWorkerExecutor, StructuredAgentWorkerOutcome } from './StructuredAgentWorkerExecutor.js';
 
 export interface AgentWorkerProcessOptions {
   readonly protocol: WorkerControlProtocol;
   readonly sdk: ClineSdkFactory;
   readonly resolveRuntime: (manifest: WorkflowAttemptManifest) => Promise<WorkflowAgentRuntimeConfiguration>;
   readonly createAdapter?: (capability: Pick<WorkflowLeaseCapability, 'attemptId' | 'leaseId' | 'claimToken' | 'workerInstance' | 'expiresAt'>) => ClineAdapter;
+  readonly structuredExecutor?: Pick<StructuredAgentWorkerExecutor, 'run'>;
   readonly toolHost?: (manifest: WorkflowAttemptManifest) => ClineToolHost;
   readonly workerInstance?: string;
   readonly registrationGeneration: number;
@@ -43,6 +45,7 @@ export class AgentWorkerProcess {
   private readonly resolveRuntime: AgentWorkerProcessOptions['resolveRuntime'];
   private readonly createAdapter: NonNullable<AgentWorkerProcessOptions['createAdapter']>;
   private readonly toolHost: NonNullable<AgentWorkerProcessOptions['toolHost']>;
+  private readonly structuredExecutor?: NonNullable<AgentWorkerProcessOptions['structuredExecutor']>;
   private readonly workerInstance: string;
   private readonly registrationGeneration: number;
   private readonly registerRequest: AgentWorkerProcessOptions['registerRequest'];
@@ -68,6 +71,7 @@ export class AgentWorkerProcess {
     this.sdk = options.sdk;
     this.resolveRuntime = options.resolveRuntime;
     this.createAdapter = options.createAdapter ?? ((_capability) => new ClineAdapter({ heartbeat: (request) => this.protocol.heartbeat(request) }, this.sdk));
+    this.structuredExecutor = options.structuredExecutor;
     this.toolHost = options.toolHost ?? (() => ({ listTools: () => [], callTool: async () => { throw new Error('AGENT_WORKER_TOOL_HOST_UNAVAILABLE'); } }));
     this.workerInstance = options.workerInstance?.trim() || `vector-agent-worker-${randomUUID()}`;
     this.registrationGeneration = options.registrationGeneration;
@@ -118,11 +122,49 @@ export class AgentWorkerProcess {
 
   private async runAttempt(manifest: WorkflowAttemptManifest, capability: WorkflowLeaseCapability): Promise<void> {
     this.activeAttemptId = manifest.attemptId;
+    if (this.structuredExecutor) {
+      const run = this.executeStructuredAttempt(manifest, capability);
+      this.activeRun = run;
+      try { await run; } finally { this.activeRun = undefined; }
+      return;
+    }
     const adapter = this.createAdapter(capability);
     this.activeAdapter = adapter;
     const run = this.executeAttempt(manifest, capability, adapter);
     this.activeRun = run;
     try { await run; } finally { this.activeRun = undefined; this.activeAdapter = undefined; }
+  }
+
+  private async executeStructuredAttempt(manifest: WorkflowAttemptManifest, capability: WorkflowLeaseCapability): Promise<void> {
+    try {
+      const runtime = await this.resolveRuntime(manifest);
+      const result = await this.structuredExecutor!.run(manifest, runtime, capability, this.heartbeatMs, this.sessionTimeoutMs);
+      const terminal = await this.recordStructuredOutcome(manifest, result);
+      if (terminal === 'completed') this.completedAttempts += 1;
+      if (terminal === 'failed' || terminal === 'executed-not-recorded') this.failedAttempts += 1;
+      this.lastError = result.reasonCode && terminal !== 'completed' ? result.reasonCode : null;
+    } catch (error) {
+      this.lastError = safeError(error);
+      this.failedAttempts += 1;
+      if (!isLeaseError(error)) await this.protocol.fail({ capability, sourceIdempotencyKey: `fail:${manifest.attemptId}` }).catch(() => undefined);
+    } finally { this.activeAttemptId = null; }
+  }
+
+  private async recordStructuredOutcome(manifest: WorkflowAttemptManifest, result: StructuredAgentWorkerOutcome): Promise<'completed' | 'failed' | 'executed-not-recorded' | 'waiting' | 'lease-lost'> {
+    if (result.status === 'completed') {
+      await this.protocol.complete({ capability: result.capability, sourceIdempotencyKey: `complete:${manifest.attemptId}` });
+      return 'completed';
+    }
+    if (result.status === 'failed') {
+      await this.protocol.fail({ capability: result.capability, sourceIdempotencyKey: `fail:${manifest.attemptId}` });
+      return 'failed';
+    }
+    if (result.status === 'executed-not-recorded') {
+      await this.protocol.markExecutedNotRecorded({ capability: result.capability, sourceIdempotencyKey: `executed-not-recorded:${manifest.attemptId}` });
+      return 'executed-not-recorded';
+    }
+    if (result.status === 'waiting') return 'waiting';
+    return 'lease-lost';
   }
 
   private async executeAttempt(manifest: WorkflowAttemptManifest, capability: WorkflowLeaseCapability, adapter: ClineAdapter): Promise<void> {
@@ -144,6 +186,7 @@ export class AgentWorkerProcess {
 
 function positive(value: number, fallback: number): number { return Number.isInteger(value) && value > 0 ? value : fallback; }
 function safeError(error: unknown): string { const message = error instanceof Error ? error.message : String(error); return message.replace(/(?:password|secret|token|api[_-]?key|authorization)\s*[:=]\s*\S+/gi, '[REDACTED]').slice(0, 500); }
+function isLeaseError(error: unknown): boolean { const message = error instanceof Error ? error.message : String(error); return /LEASE|STALE|EXPIRED|HEARTBEAT/i.test(message); }
 function bindHostCapability(manifest: WorkflowAttemptManifest, capability: WorkflowLeaseCapability): WorkflowAttemptManifest {
   const bound = { ...manifest } as WorkflowAttemptManifest;
   Object.defineProperty(bound, 'hostCapability', { value: capability, enumerable: false, writable: false, configurable: false });

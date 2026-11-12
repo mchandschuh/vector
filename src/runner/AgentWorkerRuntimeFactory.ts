@@ -9,6 +9,8 @@ import { AgentWorkerProcess, type AgentWorkerRuntimeFactory as RuntimeFactory } 
 import { WorkerControlClient } from './WorkerControlClient.js';
 import type { WorkflowAgentRuntimeConfiguration } from '../core/workflow/contracts.js';
 import type { WorkflowAttemptManifest } from '../core/workflow/WorkflowAttemptManifestService.js';
+import type { ILlmProvider } from 'llm';
+import { StructuredAgentWorkerExecutor, type StructuredAgentWorkExecutionResolver } from './StructuredAgentWorkerExecutor.js';
 
 export const DEFAULT_AGENT_WORKER_EXECUTION_MODE: AgentWorkerExecutionMode = 'cline-compatibility';
 
@@ -30,6 +32,28 @@ export function createAgentWorkerRuntimeFactory(
   };
 }
 
+export function createStructuredAgentWorkerProcess(options: {
+  readonly protocol: WorkerControlClient;
+  readonly sdk: ClineSdkFactory;
+  readonly provider: ILlmProvider;
+  readonly resolver: StructuredAgentWorkExecutionResolver;
+  readonly workerInstance?: string;
+  readonly registrationGeneration: number;
+  readonly registerRequest: Omit<Parameters<WorkerControlClient['register']>[0], 'workerInstance'>;
+  readonly resolveRuntime: (manifest: WorkflowAttemptManifest) => Promise<WorkflowAgentRuntimeConfiguration>;
+}): AgentWorkerProcess {
+  const executor = new StructuredAgentWorkerExecutor({ provider: options.provider, resolver: options.resolver, control: options.protocol });
+  return new AgentWorkerProcess({
+    protocol: options.protocol,
+    sdk: options.sdk,
+    structuredExecutor: executor,
+    workerInstance: options.workerInstance,
+    registrationGeneration: options.registrationGeneration,
+    registerRequest: options.registerRequest,
+    resolveRuntime: options.resolveRuntime,
+  });
+}
+
 /** Deployment hook for assembling the worker's remote protocol and provider SDK. */
 export async function loadConfiguredAgentWorkerFactory(): Promise<RuntimeFactory> {
   const executionMode = resolveAgentWorkerExecutionMode();
@@ -39,7 +63,10 @@ export async function loadConfiguredAgentWorkerFactory(): Promise<RuntimeFactory
     if (!imported?.createAgentWorkerProcess || typeof imported.createAgentWorkerProcess !== 'function') throw new Error('AGENT_WORKER_RUNTIME_FACTORY_INVALID');
     return createAgentWorkerRuntimeFactory(executionMode, {
       clineCompatibility: () => imported.createAgentWorkerProcess() as Promise<AgentWorkerProcess>,
-      structuredCompletion: async () => { throw new Error('AGENT_WORKER_STRUCTURED_COMPLETION_RUNTIME_UNAVAILABLE'); },
+      structuredCompletion: async () => {
+        if (!imported?.createStructuredAgentWorkerProcess || typeof imported.createStructuredAgentWorkerProcess !== 'function') throw new Error('AGENT_WORKER_STRUCTURED_COMPLETION_RUNTIME_UNAVAILABLE');
+        return imported.createStructuredAgentWorkerProcess() as Promise<AgentWorkerProcess>;
+      },
     });
   }
   const endpoint = process.env.VECTOR_SERVER_ENDPOINT;

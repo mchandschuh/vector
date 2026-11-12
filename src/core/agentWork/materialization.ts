@@ -94,6 +94,10 @@ export interface AgentWorkMaterializationRequest {
   readonly questionRoute?: AgentWorkQuestionRoute;
   readonly questionRouter?: AgentWorkQuestionRouter;
   readonly capability?: WorkflowLeaseCapability;
+  /** Returns the latest token-fenced capability when a lease heartbeat renews it. */
+  readonly getCapability?: () => WorkflowLeaseCapability;
+  /** Revalidates the active lease immediately before trusted validation/materialization. */
+  readonly assertLease?: () => Promise<void>;
   readonly question?: { readonly condition: WorkflowConditionReference; readonly reasonCode: string; readonly correlationId: string };
   readonly feedback?: Pick<GraphChangeJournalEmitter, 'appendInTransaction'>;
   readonly feedbackTransaction?: Parameters<GraphChangeJournalEmitter['appendInTransaction']>[0];
@@ -112,11 +116,13 @@ export class AgentWorkFinalOutputService {
     validateRequest(request);
     const existing = await this.receipts.get(request.sourceIdempotencyKey);
     if (existing) return Object.freeze({ ...existing, status: 'unchanged' });
+    await request.assertLease?.();
     if (request.output.transportStatus !== 'completed' || !request.output.structuredOutput) {
       return this.save(Object.freeze(baseReceipt(request, 'rejected', [], undefined, undefined, 'AGENT_WORK_OUTPUT_NOT_COMPLETED')));
     }
     const validation = await request.validator.validate({ definition: request.definition, target: request.target, output: request.output });
     if (validation.status !== 'accepted') return this.save(Object.freeze(baseReceipt(request, 'rejected', [], undefined, undefined, validation.reasonCode ?? 'AGENT_WORK_OUTPUT_REJECTED')));
+    await request.assertLease?.();
     const outcome = request.output.structuredOutput.outcomeKind;
     if (outcome === 'question') return this.routeQuestion(request);
     if (!['proposal', 'finding', 'recommendation', 'blocked', 'no-op'].includes(String(outcome))) return this.save(Object.freeze(baseReceipt(request, 'rejected', [], undefined, undefined, 'AGENT_WORK_OUTCOME_UNSUPPORTED')));
@@ -127,7 +133,9 @@ export class AgentWorkFinalOutputService {
 
   private async routeQuestion(request: AgentWorkMaterializationRequest): Promise<AgentWorkMaterializationReceipt> {
     if (!request.questionRoute || request.questionRoute.requiresHumanAuthority !== true || request.questionRoute.resumePolicy !== 'journal-reevaluate' || !request.questionRouter || !request.capability || !request.question || request.materializerId !== request.questionRoute.materializerId) throw new AgentWorkMaterializationError('AGENT_WORK_QUESTION_ROUTE_UNAVAILABLE');
-    const wait = await request.questionRouter.enterWait({ capability: request.capability, condition: request.question.condition, reasonCode: request.question.reasonCode, correlationId: request.question.correlationId, sourceAuthority: `agent-work:${request.definition.definitionId}`, sourceIdempotencyKey: request.sourceIdempotencyKey });
+    const capability = request.getCapability?.() ?? request.capability;
+    if (!capability) throw new AgentWorkMaterializationError('AGENT_WORK_QUESTION_CAPABILITY_UNAVAILABLE');
+    const wait = await request.questionRouter.enterWait({ capability, condition: request.question.condition, reasonCode: request.question.reasonCode, correlationId: request.question.correlationId, sourceAuthority: `agent-work:${request.definition.definitionId}`, sourceIdempotencyKey: request.sourceIdempotencyKey });
     return this.save(Object.freeze(baseReceipt(request, 'question-routed', [], undefined, wait.wait, undefined)));
   }
 

@@ -1,5 +1,5 @@
 ---
-status: planned
+status: proven
 ---
 
 # B0057-03 — Connect structured provider results to the fenced worker lifecycle
@@ -140,8 +140,8 @@ never record the password, raw prompt, or raw provider output.
 
 ### Status
 
-`planned` — implementation has not begun. The prior iterator run was blocked by stale B0057
-README status text; this documentation repair reconciles that text with the proven B0057-02 step.
+`proven` — the structured provider lifecycle is implemented and validated through deterministic
+unit evidence, static checks, and fresh disposable PostgreSQL lease/recovery integration tests.
 
 ### Prior iterator failure and resolution
 
@@ -153,8 +153,9 @@ appeared to disagree:
 - `.docs/bugfixes/B0057/steps/B0057-02-agentwork-request-composition.md` has frontmatter
   `status: proven` and is backed by `3331c9d B0057-C03: Compose bounded AgentWork requests for
   ILlmProvider`.
-- This repair updates the README to identify B0057-02 as proven and restores this step to
-  `planned` for a clean implementation retry.
+- That preparation repair updated the README to identify B0057-02 as proven and restored this
+  step to `planned` for a clean implementation retry. The current Act implementation supersedes
+  that historical planned state.
 
 The failure was a documentation consistency issue, not an implementation or test failure. The
 dependency is now consistent; B0057-03 remains eligible for its later bounded implementation run.
@@ -170,16 +171,58 @@ dependency is now consistent; B0057-03 remains eligible for its later bounded im
   described as planned.
 - Commit-subject uniqueness inspection: no existing commit uses
   `B0057-C04: Fence ILlmProvider results through AgentWork execution`.
-- No source implementation, provider call, PostgreSQL operation, Docker operation, focused test,
-  typecheck, build, or lint command is required for this documentation-only repair.
+- That prior documentation-only repair intentionally ran no source implementation, provider call,
+  PostgreSQL operation, Docker operation, focused test, typecheck, build, or lint command. The
+  current implementation and validation evidence are recorded below.
+
+### B0057-03 implementation evidence
+
+- Added `StructuredAgentWorkerExecutor` under `src/runner/` as the injected structured-completion
+  lifecycle boundary. It calls the public `ILlmProvider` adapter, reuses the generic final-output
+  normalizer, checks exact attempt/target/context/definition/module/profile/schema provenance, keeps
+  a heartbeat loop active during provider and materialization work, and maps provider/lease/output/
+  materialization outcomes to bounded worker dispositions.
+- Extended `AgentWorkMaterializationRequest` with an injected lease assertion and current-capability
+  accessor. `AgentWorkFinalOutputService` now rechecks the lease before trusted validation and again
+  before question routing/materialization. Mutations are heartbeat-fenced before execution.
+- Extended `AgentWorkerProcess` with an optional injected structured executor. Structured attempts
+  complete only after materialization, fail only for bounded non-lease failures, preserve
+  `executed-not-recorded` for uncertain materialization execution, and do not issue a second fail
+  operation after heartbeat/stale-lease loss.
+- Preserved the existing Cline path when no structured executor is injected. Runtime-factory
+  structured mode remains explicit and requires an injected structured runtime factory; ordinary
+  environment-only configuration still fails closed rather than silently changing Cline semantics.
+- Added focused regression tests for structured-vs-Cline path selection, lease-loss fencing,
+  provenance rejection, provider failure before materialization, lease revalidation, and trusted
+  materialization ordering.
+
+### Final validation evidence
+
+- `npx vitest run tests/unit/runner/AgentWorkerProcess.test.ts tests/unit/runner/AgentLlmProviderAdapter.test.ts tests/unit/runner/StructuredAgentWorkerExecutor.test.ts tests/unit/agentWork/AgentWorkFinalOutput.test.ts tests/unit/agentWork/AgentWorkMaterialization.test.ts tests/unit/workflow/WorkflowRunnerControlService.test.ts tests/unit/workflow/WorkflowLeaseService.test.ts tests/unit/workflow/PostgresWorkflowAttemptRepository.test.ts --reporter=dot`: passed 8 files and 28 tests.
+- `npm run typecheck`: passed.
+- `npm run build -- --pretty false`: passed.
+- `npm run lint -- --no-fix`: passed.
+- `git diff --check`: passed.
+- Fresh disposable PostgreSQL fixture using image `vector-postgres:pg17-age-1.6.0-pgvector-0.8.2`,
+  explicit host/port/database/user/password/SSL arguments, `npm run prepare:test-db`, and the
+  focused integration command `npx vitest run tests/integration/workflowAttemptLeaseStorage.integration.test.ts tests/integration/workflowContextBundleStorage.integration.test.ts --reporter=dot`: passed 2 files and 5 tests. The fixture container was removed; its root-owned temporary data directory required a privileged image cleanup and was then verified absent.
+- The fresh PostgreSQL evidence proves stale-token rejection/read-after-rejection, idempotent
+  completion, expired-lease reclamation/replacement claim, deterministic lease storage, and safe
+  context-bundle persistence. It does not claim provider-backed materialization persistence.
 
 ### Next action
 
-- **Owner:** B0057-03 implementation operator.
-- **Action:** rerun the B0057-03 authority/dependency preflight, then implement only the structured
-  result and lease lifecycle under the exact commit subject recorded above.
+- **Owner:** B0057-04 integration and recovery operator.
+- **Action:** consume the structured worker lifecycle and run the remaining fresh worker/provider-
+  injected recovery, redaction, restart, duplicate-completion, and teardown gate. Do not add habits
+  behavior in B0057-03.
 
 ### Non-claims
 
-No B0057-03 behavior, lifecycle disposition, materialization safety, lease recovery, redaction,
-integration, or provider evidence is claimed. No habits materializer was added.
+No live provider call or completed domain-specific AgentWork materializer is claimed. The structured
+runtime factory still requires an explicitly injected runtime resolver/provider assembly; no
+environment-only structured provider is constructed. No habits materializer was added.
+
+### Commit
+
+`B0057-C04: Fence ILlmProvider results through AgentWork execution`

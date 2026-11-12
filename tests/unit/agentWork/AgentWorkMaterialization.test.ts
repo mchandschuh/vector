@@ -24,4 +24,20 @@ describe('AgentWorkFinalOutputService', () => {
   });
 
   it('rejects validator output without mutation', async () => { const receipts = store(); const materialize = vi.fn(); const service = new AgentWorkFinalOutputService(receipts); const result = await service.process({ definition, target, output: output('proposal'), sourceIdempotencyKey: 'reject-1', mutations: { execute: vi.fn() }, validator: { validate: vi.fn().mockResolvedValue({ status: 'rejected', reasonCode: 'STALE' }) }, materializer: { materialize } } as any); expect(result).toMatchObject({ status: 'rejected', reasonCode: 'STALE' }); expect(materialize).not.toHaveBeenCalled(); });
+
+  it('revalidates the lease before trusted validation and materialization', async () => {
+    const receipts = store(); const assertLease = vi.fn().mockResolvedValue(undefined); const validate = vi.fn().mockResolvedValue({ status: 'accepted' }); const materialize = vi.fn(async () => ({ receipt: { operationReceipts: [] }, changedRefs: [target] })); const service = new AgentWorkFinalOutputService(receipts);
+    const result = await service.process({ definition, target, output: output('proposal'), sourceIdempotencyKey: 'fenced-1', mutations: { execute: vi.fn() }, validator: { validate }, materializer: { materialize }, assertLease } as any);
+    expect(result.status).toBe('materialized');
+    expect(assertLease).toHaveBeenCalledTimes(2);
+    expect(assertLease.mock.invocationCallOrder[0]).toBeLessThan(validate.mock.invocationCallOrder[0]);
+    expect(assertLease.mock.invocationCallOrder[1]).toBeLessThan(materialize.mock.invocationCallOrder[0]);
+  });
+
+  it('does not validate or materialize after lease revalidation fails', async () => {
+    const receipts = store(); const assertLease = vi.fn().mockRejectedValue(new Error('WORKFLOW_LEASE_NOT_ACTIVE')); const validate = vi.fn(); const materialize = vi.fn(); const service = new AgentWorkFinalOutputService(receipts);
+    await expect(service.process({ definition, target, output: output('proposal'), sourceIdempotencyKey: 'fenced-reject-1', mutations: { execute: vi.fn() }, validator: { validate }, materializer: { materialize }, assertLease } as any)).rejects.toThrow('WORKFLOW_LEASE_NOT_ACTIVE');
+    expect(validate).not.toHaveBeenCalled();
+    expect(materialize).not.toHaveBeenCalled();
+  });
 });
