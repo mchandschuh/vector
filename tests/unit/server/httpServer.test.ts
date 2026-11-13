@@ -154,6 +154,17 @@ describe('Vector command-file HTTP server', () => {
     expect(executeCli).not.toHaveBeenCalled();
   });
 
+  it('can restrict a listener to its configured authority classes', async () => {
+    const executeCli = vi.fn();
+    const server = createVectorHttpServer({ executeCommandFile: vi.fn(), executeCli, allowedAuthorityClasses: ['user'] });
+    const started = await listenVectorHttpServer(server, '127.0.0.1', 0);
+    servers.push(started);
+    const address = started.address;
+    if (!address || typeof address === 'string') throw new Error('Expected TCP address');
+    expect(await call(address.port, 'POST', '/v1/maintenance/cli', { args: ['doctor'] })).toMatchObject({ status: 404, body: { error: 'NOT_FOUND' } });
+    expect(executeCli).not.toHaveBeenCalled();
+  });
+
   it('routes maintenance and admin command-file endpoints with distinct authority classes', async () => {
     const executeCommandFile = vi.fn(async (document: unknown) => [{ command: (document as { command: string }).command, result: { ok: true } }]);
     const server = createVectorHttpServer({ executeCommandFile });

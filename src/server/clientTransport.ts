@@ -4,6 +4,7 @@ import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 
 export const DEFAULT_VECTOR_SERVER_RESPONSE_BYTES = 1024 * 1024;
 export const DEFAULT_VECTOR_SERVER_ENDPOINT = 'http://127.0.0.1:10001';
+export const DEFAULT_VECTOR_CONTROL_ENDPOINT = 'http://127.0.0.1:10002';
 
 export interface VectorServerRequestMetadata {
   readonly correlationId?: string;
@@ -12,6 +13,7 @@ export interface VectorServerRequestMetadata {
 
 export interface VectorServerClientOptions {
   readonly endpoint?: string;
+  readonly controlEndpoint?: string;
   readonly maxRequestBytes?: number;
   readonly maxResponseBytes?: number;
   readonly requestTimeoutMs?: number;
@@ -59,6 +61,10 @@ export function resolveVectorServerEndpoint(endpoint?: string): URL {
   return parsed;
 }
 
+export function resolveVectorControlEndpoint(endpoint?: string): URL {
+  return resolveVectorServerEndpoint(endpoint ?? process.env.VECTOR_CONTROL_ENDPOINT ?? DEFAULT_VECTOR_CONTROL_ENDPOINT);
+}
+
 function responseContentType(headers: IncomingHttpHeaders): string {
   return (headers['content-type'] ?? '').split(';', 1)[0]!.trim().toLowerCase();
 }
@@ -103,12 +109,14 @@ function makeRequest(url: URL, body: string, headers: Record<string, string>, ti
 /** A disposable, HTTP-only client. It never constructs a Vector runtime or database connection. */
 export class VectorServerClient {
   private readonly endpoint: URL;
+  private readonly controlEndpoint: URL;
   private readonly maxRequestBytes: number;
   private readonly maxResponseBytes: number;
   private readonly requestTimeoutMs: number;
 
   constructor(options: VectorServerClientOptions = {}) {
     this.endpoint = resolveVectorServerEndpoint(options.endpoint);
+    this.controlEndpoint = resolveVectorControlEndpoint(options.controlEndpoint);
     this.maxRequestBytes = options.maxRequestBytes ?? DEFAULT_VECTOR_SERVER_RESPONSE_BYTES;
     this.maxResponseBytes = options.maxResponseBytes ?? DEFAULT_VECTOR_SERVER_RESPONSE_BYTES;
     this.requestTimeoutMs = options.requestTimeoutMs ?? 10_000;
@@ -119,14 +127,14 @@ export class VectorServerClient {
   }
 
   async maintenanceCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
-    return this.commandFileAt('/v1/maintenance/command-file', document, metadata);
+    return this.commandFileAt('/v1/maintenance/command-file', document, metadata, this.controlEndpoint);
   }
 
   async adminCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
-    return this.commandFileAt('/v1/admin/command-file', document, metadata);
+    return this.commandFileAt('/v1/admin/command-file', document, metadata, this.controlEndpoint);
   }
 
-  private async commandFileAt(path: string, document: unknown, metadata: VectorServerRequestMetadata): Promise<VectorServerCommandFileResponse> {
+  private async commandFileAt(path: string, document: unknown, metadata: VectorServerRequestMetadata, endpoint = this.endpoint): Promise<VectorServerCommandFileResponse> {
     const body = JSON.stringify(document);
     if (body === undefined) throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'Command document must be JSON-serializable.');
     if (Buffer.byteLength(body) > this.maxRequestBytes) {
@@ -140,7 +148,7 @@ export class VectorServerClient {
     };
     let response: { statusCode: number; headers: IncomingHttpHeaders; body: Buffer };
     try {
-      response = await makeRequest(this.endpointFor(path), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
+      response = await makeRequest(this.endpointFor(path, endpoint), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
     } catch (error) {
       if (error instanceof VectorServerTransportError) throw error;
       throw new VectorServerTransportError('VECTOR_SERVER_UNAVAILABLE', 'The Vector server could not be reached.');
@@ -167,14 +175,14 @@ export class VectorServerClient {
   }
 
   async maintenanceCli(args: readonly string[], metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCliResponse> {
-    return this.cliAt('/v1/maintenance/cli', args, metadata);
+    return this.cliAt('/v1/maintenance/cli', args, metadata, this.controlEndpoint);
   }
 
   async adminCli(args: readonly string[], metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCliResponse> {
-    return this.cliAt('/v1/admin/cli', args, metadata);
+    return this.cliAt('/v1/admin/cli', args, metadata, this.controlEndpoint);
   }
 
-  private async cliAt(path: string, args: readonly string[], metadata: VectorServerRequestMetadata): Promise<VectorServerCliResponse> {
+  private async cliAt(path: string, args: readonly string[], metadata: VectorServerRequestMetadata, endpoint = this.endpoint): Promise<VectorServerCliResponse> {
     const body = JSON.stringify({ args });
     if (Buffer.byteLength(body) > this.maxRequestBytes) {
       throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'CLI arguments exceed the configured request size limit.');
@@ -187,7 +195,7 @@ export class VectorServerClient {
     };
     let response: { statusCode: number; headers: IncomingHttpHeaders; body: Buffer };
     try {
-      response = await makeRequest(this.endpointFor(path), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
+      response = await makeRequest(this.endpointFor(path, endpoint), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
     } catch (error) {
       if (error instanceof VectorServerTransportError) throw error;
       throw new VectorServerTransportError('VECTOR_SERVER_UNAVAILABLE', 'The Vector server could not be reached.');
@@ -209,8 +217,8 @@ export class VectorServerClient {
     return parsed as VectorServerCliResponse;
   }
 
-  private endpointFor(path: string): URL {
-    const endpoint = new URL(this.endpoint.toString());
+  private endpointFor(path: string, base = this.endpoint): URL {
+    const endpoint = new URL(base.toString());
     endpoint.pathname = path;
     endpoint.search = '';
     return endpoint;

@@ -56,7 +56,7 @@ describe('Vector server client transport', () => {
   it('targets maintenance and admin endpoints explicitly', async () => {
     const paths: string[] = [];
     const url = await endpoint((_body, _headers, path) => { paths.push(path); return { body: { action: 'cli', stdout: 'ok', stderr: '', exitCode: 0 } }; });
-    const client = new VectorServerClient({ endpoint: url });
+    const client = new VectorServerClient({ endpoint: url, controlEndpoint: url });
     await client.maintenanceCli(['doctor']);
     await client.adminCli(['module', 'install', 'fixture']);
     expect(paths).toEqual(['/v1/maintenance/cli', '/v1/admin/cli']);

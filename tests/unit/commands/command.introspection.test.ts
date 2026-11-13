@@ -26,7 +26,7 @@ describe('command introspection commands', () => {
   it('lists sorted registered command metadata and supports prefix filtering', async () => {
     const result = await commandListCommand.run(commandListCommand.parse({ prefix: 'schema' }), context());
 
-    expect(result).toEqual({ commands: [{ name: 'schema validate', command: 'schema validate', describe: 'schema validate description' }], total: 1 });
+    expect(result).toEqual({ commands: [{ name: 'schema validate', command: 'schema validate', describe: 'schema validate description', authorityClass: 'user' }], total: 1 });
   });
 
   it('returns registered schema metadata and canonical not-found errors', async () => {
@@ -43,9 +43,9 @@ describe('command introspection commands', () => {
 
     expect(result).toEqual({
       modules: [
-        { name: 'import', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, source: 'builtin', modulePath: undefined, domainModule: undefined },
-        { name: 'schema validate', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, source: 'builtin', modulePath: undefined, domainModule: undefined },
-        { name: 'search', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, source: 'builtin', modulePath: undefined, domainModule: undefined },
+        { name: 'import', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, authorityClass: 'user', source: 'builtin', modulePath: undefined, domainModule: undefined },
+        { name: 'schema validate', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, authorityClass: 'user', source: 'builtin', modulePath: undefined, domainModule: undefined },
+        { name: 'search', apiVersion: 1, supportsCommandFile: true, hasInputSchema: true, authorityClass: 'user', source: 'builtin', modulePath: undefined, domainModule: undefined },
       ],
       total: 3, runtime: { state: 'active', loadedDomainModuleCount: 0, startupFailure: undefined },
       capabilities: { assertions: true, mutationPlans: true },

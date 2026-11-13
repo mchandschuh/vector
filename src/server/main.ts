@@ -31,14 +31,19 @@ import {
 export interface VectorServerOptions {
   readonly host?: string;
   readonly port?: number;
+  readonly controlHost?: string;
+  readonly controlPort?: number;
   readonly maxBodyBytes?: number;
   readonly ownership?: VectorServerOwnershipOptions;
 }
 
-export async function startVectorServer(options: VectorServerOptions = {}): Promise<{ http: StartedVectorHttpServer; runtime: StartedCliRuntime; ownership: VectorServerOwnershipLease; embeddingSupervisor: EmbeddingSupervisor; operations: DurableOperationService; agentWorkSupervisor: AgentWorkReadinessSupervisor; workerProtocol: VectorWorkerControlProtocol }> {
+export async function startVectorServer(options: VectorServerOptions = {}): Promise<{ http: StartedVectorHttpServer; controlHttp: StartedVectorHttpServer; runtime: StartedCliRuntime; ownership: VectorServerOwnershipLease; embeddingSupervisor: EmbeddingSupervisor; operations: DurableOperationService; agentWorkSupervisor: AgentWorkReadinessSupervisor; workerProtocol: VectorWorkerControlProtocol }> {
   const host = options.host ?? process.env.VDB_HTTP_HOST ?? '0.0.0.0';
   const port = options.port ?? Number(process.env.VDB_HTTP_PORT ?? '10001');
+  const controlHost = options.controlHost ?? process.env.VDB_CONTROL_HOST ?? '127.0.0.1';
+  const controlPort = options.controlPort ?? Number(process.env.VDB_CONTROL_PORT ?? '10002');
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('VDB_HTTP_PORT must be an integer between 0 and 65535.');
+  if (!Number.isInteger(controlPort) || controlPort < 0 || controlPort > 65535) throw new Error('VDB_CONTROL_PORT must be an integer between 0 and 65535.');
   const runtime = await startCliRuntime({ discoverCommands });
   let ownership: VectorServerOwnershipLease;
   try {
@@ -76,7 +81,13 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
     context: workflowContext,
     manifests: new WorkflowAttemptManifestService(),
   });
-  const server = createVectorHttpServer({
+  let commandQueue = Promise.resolve();
+  const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
+    const result = commandQueue.then(operation, operation);
+    commandQueue = result.then(() => undefined, () => undefined);
+    return result;
+  };
+  const commonHttpOptions = {
     maxBodyBytes: options.maxBodyBytes,
     health: () => buildVectorHealth({
       databaseConfigured: runtime.config.database.host.length > 0 && runtime.config.database.database.length > 0,
@@ -95,10 +106,9 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
       });
       return { ready: health.ready, body: health as unknown as Record<string, unknown> };
     },
-    executeCommandFile: (document, authorityClass) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: authorityClass }),
     operations,
     workerProtocol,
-    executeCli: async (args, authorityClass: CommandAuthorityClass) => {
+    executeCli: async (args: readonly string[], authorityClass: CommandAuthorityClass) => {
       assertCliCommandAuthority(args, runtime.registry, authorityClass);
       let stdout = '';
       let stderr = '';
@@ -121,14 +131,24 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
       }
       return { stdout, stderr, exitCode };
     },
-  });
+    enqueue,
+  };
+  const executeCli = commonHttpOptions.executeCli;
+  const executeCommandFile = (document: unknown, authorityClass: CommandAuthorityClass) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: authorityClass });
+  const serverWithCommands = createVectorHttpServer({ ...commonHttpOptions, allowedAuthorityClasses: ['user'], executeCommandFile, executeCli });
+  const controlServerWithCommands = createVectorHttpServer({ ...commonHttpOptions, allowedAuthorityClasses: ['maintenance', 'admin'], operations: undefined, workerProtocol: undefined, executeCommandFile, executeCli });
+  let startedHttp: StartedVectorHttpServer | undefined;
+  let startedControlHttp: StartedVectorHttpServer | undefined;
   try {
-    const http = await listenVectorHttpServer(server, host, port);
+    startedHttp = await listenVectorHttpServer(serverWithCommands, host, port);
+    startedControlHttp = await listenVectorHttpServer(controlServerWithCommands, controlHost, controlPort);
     await embeddingSupervisor.start();
     operations.start();
     await agentWorkSupervisor.start();
-    return { http, runtime, ownership, embeddingSupervisor, operations, agentWorkSupervisor, workerProtocol };
+    return { http: startedHttp, controlHttp: startedControlHttp, runtime, ownership, embeddingSupervisor, operations, agentWorkSupervisor, workerProtocol };
   } catch (error) {
+    await startedControlHttp?.close().catch(() => undefined);
+    await startedHttp?.close().catch(() => undefined);
     await agentWorkSupervisor.stop().catch(() => undefined);
     await operations.stop().catch(() => undefined);
     await embeddingSupervisor.stop().catch(() => undefined);
@@ -147,6 +167,7 @@ export async function main(): Promise<void> {
       await started?.operations.stop().catch(() => undefined);
       await started?.agentWorkSupervisor.stop().catch(() => undefined);
       await started?.http.close().catch(() => undefined);
+      await started?.controlHttp.close().catch(() => undefined);
       await started?.ownership.close().catch(() => undefined);
       await started?.runtime.close().catch(() => undefined);
     };

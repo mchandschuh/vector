@@ -3,7 +3,7 @@ import { DefaultErrorMapper } from '../core/contracts/ErrorMapper.js';
 import { parseCommandFileDocument, type CommandFileRunResult } from '../core/cli/commandFileRunner.js';
 import { DurableOperationConflictError, DurableOperationService, DurableOperationValidationError } from '../core/operations/index.js';
 import type { WorkerControlProtocol } from './workerControlProtocol.js';
-import type { CommandAuthorityClass } from '../core/cli/commandAuthority.js';
+import { COMMAND_AUTHORITY_CLASSES, type CommandAuthorityClass } from '../core/cli/commandAuthority.js';
 
 export const DEFAULT_HTTP_MAX_BODY_BYTES = 1024 * 1024;
 
@@ -16,6 +16,8 @@ export interface VectorHttpServerOptions {
   readonly health?: () => Record<string, unknown>;
   readonly readiness?: () => { readonly ready: boolean; readonly body?: Record<string, unknown> };
   readonly maxBodyBytes?: number;
+  readonly allowedAuthorityClasses?: readonly CommandAuthorityClass[];
+  readonly enqueue?: <T>(operation: () => Promise<T>) => Promise<T>;
 }
 
 export interface StartedVectorHttpServer {
@@ -97,11 +99,12 @@ function workerActionFromPath(path: string): string | null {
   return match ? match[1]! : null;
 }
 
-function authorityEndpoint(path: string, suffix: 'cli' | 'command-file'): CommandAuthorityClass | undefined {
-  if (path === `/v1/${suffix}`) return 'user';
-  if (path === `/v1/maintenance/${suffix}`) return 'maintenance';
-  if (path === `/v1/admin/${suffix}`) return 'admin';
-  return undefined;
+function authorityEndpoint(path: string, suffix: 'cli' | 'command-file', allowed: ReadonlySet<CommandAuthorityClass>): CommandAuthorityClass | undefined {
+  const authority = path === `/v1/${suffix}` ? 'user'
+    : path === `/v1/maintenance/${suffix}` ? 'maintenance'
+      : path === `/v1/admin/${suffix}` ? 'admin'
+        : undefined;
+  return authority && allowed.has(authority) ? authority : undefined;
 }
 
 function publicWorkerClaim(value: Awaited<ReturnType<WorkerControlProtocol['claim']>>): unknown {
@@ -126,12 +129,14 @@ function publicOperation(operation: import('../core/operations/index.js').Durabl
 /** Create the local Vector HTTP transport around an already-authorized command runtime. */
 export function createVectorHttpServer(options: VectorHttpServerOptions): Server {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_HTTP_MAX_BODY_BYTES;
+  const allowedAuthorityClasses = new Set(options.allowedAuthorityClasses ?? COMMAND_AUTHORITY_CLASSES);
   let queue = Promise.resolve();
-  const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
+  const localEnqueue = <T>(operation: () => Promise<T>): Promise<T> => {
     const result = queue.then(operation, operation);
     queue = result.then(() => undefined, () => undefined);
     return result;
   };
+  const enqueue = options.enqueue ?? localEnqueue;
 
   return createServer(async (request, response) => {
     const path = requestPath(request);
@@ -195,7 +200,7 @@ export function createVectorHttpServer(options: VectorHttpServerOptions): Server
         writeJson(response, submitted.replayed ? 200 : 202, { action: 'operation-submitted', operationId: submitted.operation.operationId, statusUrl: `/v1/operations/${encodeURIComponent(submitted.operation.operationId)}`, replayed: submitted.replayed, operation: publicOperation(submitted.operation) });
         return;
       }
-      const cliAuthority = request.method === 'POST' ? authorityEndpoint(path, 'cli') : undefined;
+      const cliAuthority = request.method === 'POST' ? authorityEndpoint(path, 'cli', allowedAuthorityClasses) : undefined;
       if (request.method === 'POST' && cliAuthority !== undefined && options.executeCli) {
         if (requestContentType(request) !== 'application/json') throw new HttpRequestError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
         const payload = await readJsonBody(request, maxBodyBytes);
@@ -204,7 +209,7 @@ export function createVectorHttpServer(options: VectorHttpServerOptions): Server
         writeJson(response, 200, { action: 'cli', ...result });
         return;
       }
-      const commandFileAuthority = request.method === 'POST' ? authorityEndpoint(path, 'command-file') : undefined;
+      const commandFileAuthority = request.method === 'POST' ? authorityEndpoint(path, 'command-file', allowedAuthorityClasses) : undefined;
       if (request.method !== 'POST' || commandFileAuthority === undefined) {
         request.resume();
         writeJson(response, 404, { error: 'NOT_FOUND', message: 'The requested endpoint was not found.' });
