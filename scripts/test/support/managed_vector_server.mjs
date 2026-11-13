@@ -49,6 +49,19 @@ async function waitFor(url, child) {
 
 /** Start one managed Vector runtime for an operator audit and route CLI children through it. */
 export async function startManagedVectorServer({ cwd = ROOT, database, env = {} }) {
+  const existingPublicEndpoint = process.env.VECTOR_SERVER_ENDPOINT;
+  const existingControlEndpoint = process.env.VECTOR_CONTROL_ENDPOINT;
+  if (existingPublicEndpoint && existingControlEndpoint) {
+    const existingChild = { exitCode: null };
+    await waitFor(`${existingPublicEndpoint}/healthz`, existingChild);
+    await waitFor(`${existingControlEndpoint}/healthz`, existingChild);
+    return {
+      publicEndpoint: existingPublicEndpoint,
+      controlEndpoint: existingControlEndpoint,
+      stop() {},
+      output() { return ''; },
+    };
+  }
   const { publicPort, controlPort } = await allocatePortPair();
   const publicEndpoint = `http://127.0.0.1:${publicPort}`;
   const controlEndpoint = `http://127.0.0.1:${controlPort}`;

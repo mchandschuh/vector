@@ -149,11 +149,13 @@ migrations/restarts preserve durable state, and all generated fixtures are absen
 ## Current status
 
 B0056 implementation is in progress. B0056-01 repaired the stale direct-CLI audit boundary
-introduced by B0053, corrected deterministic unit/audit expectation drift, and registered five
-existing executable B0053 audits in the aggregate manifest. The authoritative unit suite is
-green on a fresh prepared PostgreSQL database. The strict aggregate remains unproven because
-ten existing audits fail and two promotion gates are blocked, so later B0056 research steps
-must not begin yet.
+introduced by B0053, corrected deterministic unit/audit expectation drift, registered the
+previously omitted `habits_module_test.js` audit, and added the managed disposable PostgreSQL
+plus public/control HTTP test boundary. The authoritative managed suite is green on a fresh
+prepared PostgreSQL database: 387 files passed, 1 skipped; 1,845 tests passed, 4 skipped.
+The fresh strict aggregate also used the managed HTTP server and verified PostgreSQL teardown,
+but remains unproven: 179 audits were selected, 159 passed, 18 failed, and 2 promotion gates
+were blocked. Later B0056 research steps must not begin yet.
 
 The pre-existing `/home/michael/src/personal/vector/compose.yaml` modification is unrelated
 and must not be staged by B0056.

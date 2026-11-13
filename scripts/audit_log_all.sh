@@ -21,9 +21,16 @@ CONTAINER="vector-${RUN_ID}"
 DATA_DIR="/tmp/${CONTAINER}-data"
 EVIDENCE_FILE="/tmp/${CONTAINER}-evidence.json"
 PORT=$((30000 + ($$ % 7000)))
+HTTP_PORT=$((40000 + ($$ % 5000)))
+CONTROL_PORT=$((HTTP_PORT + 1))
+SERVER_PID=""
 cleanup() {
   local trap_exit=$?
   local cleanup_error=0
+  if [ -n "$SERVER_PID" ]; then
+    kill -TERM -- "-$SERVER_PID" >/dev/null 2>&1 || kill -TERM "$SERVER_PID" >/dev/null 2>&1 || true
+    wait "$SERVER_PID" >/dev/null 2>&1 || true
+  fi
   docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
   docker run --rm --user 0:0 -v /tmp:/host-tmp alpine:3.20 sh -c "rm -rf /host-tmp/${CONTAINER}-data /host-tmp/${RUN_ID}-*" >/dev/null 2>&1 || cleanup_error=1
   rm -f "$EVIDENCE_FILE"
@@ -68,6 +75,27 @@ printf '%s\n' '--- prepare:test-db ---'
 npm run prepare:test-db -- "${DB_ARGS[@]}"
 prepare_exit=$?
 [ "$prepare_exit" -eq 0 ] || { printf 'prepare_exit_code=%s\n' "$prepare_exit"; exit "$prepare_exit"; }
+printf '%s\n' '--- managed Vector HTTP server ---'
+setsid env \
+  VDB_DB_HOST=127.0.0.1 VDB_DB_PORT="$PORT" VDB_DB_NAME="$VDB_TEST_DATABASE" VDB_DB_USER="$VDB_POSTGRES_USER" VDB_DB_PASSWORD="$VDB_POSTGRES_PASSWORD" VDB_DB_SSL=false \
+  VDB_HTTP_HOST=127.0.0.1 VDB_HTTP_PORT="$HTTP_PORT" VDB_CONTROL_HOST=127.0.0.1 VDB_CONTROL_PORT="$CONTROL_PORT" \
+  VDB_EMBEDDING_SUPERVISOR_ENABLED=false VDB_AGENT_WORK_SUPERVISOR_ENABLED=false \
+  "$ROOT_DIR/node_modules/.bin/tsx" "$ROOT_DIR/src/server/main.ts" > "/tmp/${RUN_ID}-server.log" 2>&1 &
+SERVER_PID=$!
+VECTOR_SERVER_ENDPOINT="http://127.0.0.1:${HTTP_PORT}"
+VECTOR_CONTROL_ENDPOINT="http://127.0.0.1:${CONTROL_PORT}"
+export VECTOR_SERVER_ENDPOINT VECTOR_CONTROL_ENDPOINT
+server_ready=false
+for _ in $(seq 1 120); do
+  if curl --silent --show-error --fail --max-time 1 "${VECTOR_SERVER_ENDPOINT}/healthz" >/dev/null 2>&1 \
+    && curl --silent --show-error --fail --max-time 1 "${VECTOR_CONTROL_ENDPOINT}/healthz" >/dev/null 2>&1; then
+    server_ready=true
+    break
+  fi
+  sleep 1
+done
+[ "$server_ready" = true ] || { printf 'AUDIT_LOG_ALL_ERROR vector_server_not_ready\n'; cat "/tmp/${RUN_ID}-server.log"; exit 1; }
+printf 'managed_vector_http public=%s control=%s\n' "$VECTOR_SERVER_ENDPOINT" "$VECTOR_CONTROL_ENDPOINT"
 printf '%s\n' '--- test:all ---'
 if [ "$allow_live_agents" = true ]; then
   npm run test:all -- --allow-live-agents "${DB_ARGS[@]}"
