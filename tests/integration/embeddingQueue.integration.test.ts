@@ -96,6 +96,15 @@ async function runCli(args: readonly string[], env: NodeJS.ProcessEnv): Promise<
 }
 
 async function startEmbeddingStub(): Promise<{ readonly env: NodeJS.ProcessEnv; readonly state: () => Promise<{ requestCount: number }>; close(): Promise<void> }> {
+  const managedStateFile = process.env.VDB_TEST_EMBEDDING_STATE_FILE;
+  if (managedStateFile) {
+    await writeFile(managedStateFile, JSON.stringify({ requestCount: 0, retryNext: 0, failNext: 0, retryResponses: 0, failureResponses: 0, successResponses: 0, inputs: [] }));
+    return {
+      env: { ...process.env },
+      state: async () => JSON.parse(await readFile(managedStateFile, 'utf8')) as { requestCount: number },
+      async close() { /* managed by the test runner */ },
+    };
+  }
   const directory = await mkdtemp(join(tmpdir(), 'vector-p5a05-'));
   const stateFile = join(directory, 'state.json');
   const apiKey = `p5a05-test-${Date.now()}-${process.pid}`;
@@ -440,8 +449,8 @@ class TestEmbeddingProvider implements EmbeddingProvider {
     const stub = await startEmbeddingStub();
     try {
       const [first, second] = await Promise.all([
-        runCli(['--local', 'embeddings', 'process', '--namespace', namespaceA, '--namespace', namespaceB, '--once', '--max-records', '10', '--json'], stub.env),
-        runCli(['--local', 'embeddings', 'process', '--namespace', namespaceA, '--namespace', namespaceB, '--once', '--max-records', '10', '--json'], stub.env),
+        runCli(['embeddings', 'process', '--namespace', namespaceA, '--namespace', namespaceB, '--once', '--max-records', '10', '--json'], stub.env),
+        runCli(['embeddings', 'process', '--namespace', namespaceA, '--namespace', namespaceB, '--once', '--max-records', '10', '--json'], stub.env),
       ]);
       expect(first.code, first.stderr).toBe(0);
       expect(second.code, second.stderr).toBe(0);
@@ -489,7 +498,7 @@ class TestEmbeddingProvider implements EmbeddingProvider {
     const stub = await startEmbeddingStub();
     try {
       const result = await runCli([
-        '--local', 'embeddings', 'process', '--namespace', ` ${namespaceA} `,
+        'embeddings', 'process', '--namespace', ` ${namespaceA} `,
         '--namespace', namespaceA, '--once', '--max-records', '100', '--json',
       ], stub.env);
       expect(result.code, result.stderr).toBe(0);
