@@ -1,5 +1,5 @@
 ---
-status: planned
+status: blocked
 ---
 
 # B0057-04 — Prove ILlmProvider worker integration and recovery
@@ -116,6 +116,48 @@ never record credentials, raw prompts, raw provider responses, or generated reco
 
 ## Completion record
 
-Record exact commands, database/image identifiers without secrets, outcomes, evidence tiers,
-limitations, and the commit hash. The README status may become
-`COMPLETED_EVIDENCE_DOCUMENTED` only after all required evidence is actually recorded.
+This Act attempt did not begin implementation because the pre-implementation authority/dependency
+gate failed. The B0057 authority contradiction was resolved by the status-record reconciliation
+commit that records B0057-03 as proven; the attempt remains blocked by the unresolved B0056
+prerequisite boundary. No source, test, audit, dependency, image, database, prompt, iterator-log,
+or `.docs/current-task/*` file was changed.
+
+### Resolved preflight finding
+
+- **B0057-04-A — resolved contradictory B0057 authority record:** the B0057 README now records
+  B0057-03 as `proven`, matching the authoritative B0057-03 step and commit `B0057-C04: Fence
+  ILlmProvider results through AgentWork execution` (`8569a7e`).
+
+### Remaining blocker
+
+- **B0057-04-B — unresolved overlapping B0056 prerequisite:** B0056 remains
+  `## STATUS: IN_PROGRESS`; its README says the strict aggregate is unproven and later generic
+  Workflow/AgentWork implementation steps must not begin until the baseline/gates are repaired.
+  B0057-04's required PostgreSQL worker/context/lease/materialization gate exercises the same
+  generic contracts that B0056 is migrating, so the prerequisite boundary is materially
+  ambiguous. **Owner:** B0056 owner together with the B0057 preparation/record owner. **Next
+  action:** explicitly record whether B0057-04 is authorized to validate the current contracts
+  before B0056, or wait until the applicable B0056 gate is proven; then rerun the complete
+  dependency preflight.
+
+### Preflight evidence
+
+- `GIT_PAGER=cat PAGER=cat git --no-pager status --short --branch` — passed; clean `master`
+  worktree before the status update.
+- `GIT_PAGER=cat PAGER=cat git --no-pager diff --stat` and
+  `GIT_PAGER=cat PAGER=cat git --no-pager diff --cached --stat` — passed; no pre-existing
+  staged or unstaged changes before the status update.
+- Required B0057 README, selected step, preceding B0057 steps, B0053 worker/recovery record,
+  B0056 README, runner/core Workflow/AgentWork sources, tests, and public `llm` API were
+  available and inspected.
+- `B0057-C05: Prove ILlmProvider worker integration and recovery` is not present in Git
+  history.
+- No focused tests, PostgreSQL fixture, provider call, build, image build, or integration audit
+  was run because the authority/dependency gate failed before implementation.
+
+### Next action and commit disposition
+
+Resolve the remaining B0057-04-B prerequisite decision, rerun the required preflight, and only
+then change this step to `active` before any scoped implementation. This blocked attempt has no
+implementation commit; the planned `B0057-C05: Prove ILlmProvider worker integration and recovery`
+commit remains uncreated. The B0057 README status must not be promoted while this step is blocked.
