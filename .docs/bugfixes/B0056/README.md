@@ -1,161 +1,114 @@
-# B0056 — Make Workflow and AgentWork contracts domain agnostic
+# B0056 — Refactor work-queue dispatch away from AgentWork-specific processing
 ## STATUS: IN_PROGRESS
 
 ## Objective
 
-Remove SDLC, Git, repository, code-execution, and Phase 02 assumptions from the generic
-Workflow and AgentWork contract layers. Preserve durable coordination, provider, worker,
-and materialization boundaries while allowing any trusted domain module to contribute
-workflow-addressable records and AgentWork definitions.
+Replace the AgentWork-specific automated queue lifecycle with a small generic work-queue
+dispatch path. Vector owns dispatch definition normalization, readiness, exact target queueing,
+leases, transaction sessions, process monitoring, and generic attempt disposition. The invoked
+process owns domain actions and may call the Vector CLI or HTTP API directly.
 
-B0056 is a contract and runtime migration, not an intake implementation. Its primary
-outcome is that a non-SDLC module can use the same target, readiness, queue, lease,
-context, runner, and AgentWork infrastructure without fabricating repository or branch
-values and without adopting SDLC candidate/evidence vocabulary.
+The governing vision is:
 
-## Defect
+```text
+dispatch YAML/JSON
+  -> readiness evaluation
+  -> exact target queue projection
+  -> claim and lease
+  -> trusted shell/process invocation
+  -> Vector work-session mutations
+  -> commit or rollback
+  -> generic attempt disposition
+```
 
-The current generic contracts contain domain-specific assumptions:
+## Governing document
 
-- `WorkflowTarget` requires `repositoryScope.repository` and `repositoryScope.branch`.
-- Generic persistence, queue reconstruction, context bundles, and runner receipts persist
-  repository/branch columns and expose repository scope.
-- Readiness outcomes include SDLC concepts such as `needs-more-design` and
-  `needs-smaller-planned-commit`.
-- Candidate completion contracts use `candidate`, `snapshot`, `run`, and `result` concepts
-  associated with SDLC/Phase 02 evidence ingestion.
-- AgentWork freshness and workspace policies include `rebase-required`, repository
-  workspaces, and writable worktrees.
-- Context contracts use prompt/package terminology that is narrower than generic bounded
-  execution context.
-- The generic layer does not provide a provider-neutral execution scope for data, intake,
-  research, personal, maintenance, or future domains.
-
-These assumptions prevent correct queuing of arbitrary data-scoped work. Repository and
-branch values must not be invented to satisfy the current target contract.
+`/home/michael/src/personal/vector/.docs/work-queues/work-queue-dispatch-refactor.md`
 
 ## Scope
 
-B0056 will:
+- Define closed versioned dispatch definitions and named profiles.
+- Normalize defaults and calculate immutable dispatch descriptor identity.
+- Select parameterized target/readiness providers.
+- Preserve exact record-version target identity and freshness checks.
+- Reuse durable queue, claim, lease, heartbeat, expiry, and recovery mechanics.
+- Bind one server-owned transaction session to each claimed attempt/lease.
+- Propagate work-session context through CLI and HTTP requests.
+- Execute trusted shell commands with bounded input, environment, and logs.
+- Commit or roll back Vector mutations based on process outcome.
+- Migrate one representative domain flow.
+- Remove obsolete AgentWork-specific queue/output/materialization processing.
 
-- establish a green unit/audit baseline before research begins;
-- inventory every affected contract, implementation, migration, fixture, and adapter;
-- require research findings to update later implementation steps with exact changes,
-  replacements, compatibility work, and re-implementation obligations;
-- define a generic execution scope and exact target identity model;
-- remove or generalize repository, Git, code, SDLC, and Phase 02 vocabulary from generic
-  Workflow and AgentWork contracts;
-- migrate registration, readiness, projection, queue, attempt, lease, context, and worker
-  persistence without losing idempotency or token fencing;
-- generalize worker manifests, resource requirements, context digests, and external-effect
-  observations;
-- preserve SDLC behavior through module-owned providers and adapters;
-- prove a synthetic non-SDLC/data-scoped module can use the same infrastructure; and
-- document compatibility, migration, rollback, teardown, and evidence boundaries.
+## Work-session requirement
+
+Invoked processes receive these reserved environment variables:
+
+```text
+VECTOR_WORK_SESSION_ID
+VECTOR_WORK_SESSION_TOKEN
+VECTOR_WORK_ATTEMPT_ID
+VECTOR_WORK_LEASE_ID
+VECTOR_WORK_SESSION_ENDPOINT
+```
+
+When the complete context is present, Vector CLI and command-file requests must use the session
+endpoint and propagate session, attempt, lease, and bearer-token metadata. Partial context,
+stale tokens, mismatched attempts/leases, and `--local` execution must fail closed.
+
+The token is never placed in command arguments or logs. Successful process completion commits;
+non-zero/retryable failures roll back when safe; lease loss or commit/rollback uncertainty maps
+to `executed-not-recorded`. External side effects are never falsely represented as rollbackable.
 
 ## Explicit non-goals
 
-- No intake module, raw intake schema, route-proposal schema, or personal-domain behavior.
-- No fabricated repository, branch, worktree, commit, snapshot, or Phase 02 receipt for
-  data-scoped records.
-- No removal of exact record-version identity, provider versioning, provenance,
-  idempotency, readiness ownership, leases, worker authority, or deterministic ordering.
-- No generic core branch for `intake`, `personal`, `research`, `sdlc`, or another module ID.
-- No arbitrary agent mutation authority; agents still propose bounded outputs and trusted
-  materializers still validate and persist destination records.
-- No transport redesign beyond DTO/manifest changes required by the generic contracts.
-- No deletion of SDLC capabilities; repository/Git/candidate behavior remains available in
-  SDLC-owned providers and adapters where semantically required.
+- No decomposition/research/design task sequence in this bugfix.
+- No general child-process transaction coordinator beyond the lease-associated work session.
+- No shell sandbox or command allowlist.
+- No required structured stdout result schema.
+- No new domain materialization framework.
+- No new agent protocol.
+- No new human approval workflow.
+- No replacement for durable queue lease/heartbeat persistence.
 
-## Contract-removal policy
+## Preserved baseline
 
-1. Remove fields and enum members whose meaning is inherently SDLC, Git, repository, code,
-   candidate, snapshot, run, result, planned-commit, or Phase 02 specific.
-2. Generalize fields that represent a real cross-domain capability but use narrow names,
-   such as prompt rendering, workspace modes, package references, or external effects.
-3. Preserve opaque provider/module contribution data when core does not interpret it.
-4. Move SDLC semantics into SDLC target/readiness/context/materialization providers, the
-   runner adapter, and the Phase 02 bridge.
-5. Preserve compatibility only through explicit versioned adapters or migrations; do not
-   retain repository requirements in the generic contract merely to avoid updating callers.
+`B0056-01` remains the historical baseline/test-fix record. It established the managed disposable
+PostgreSQL and public/control HTTP test boundary and documented the current aggregate blockers.
+The obsolete B0056-02 through B0056-60 research sequence was removed and replaced by the
+ordered dispatch/work-session steps below.
 
-## Research-to-implementation handoff
+## Task artifacts
 
-Steps B0056-02 through B0056-11 are research steps. Each must update the later relevant
-B0056 step files before completion, adding:
+The active work-queue tasks follow the repository bugfix convention under:
 
-- affected source files, migrations, fixtures, and persistence objects;
-- exact fields/types/enums to remove, rename, retain, or re-implement;
-- replacement DTO shapes and identity/equality rules;
-- compatibility adapters, backfills, migration guards, and rollback work;
-- tests and audits that must be added or rewritten;
-- unresolved risks, blockers, and required evidence; and
-- a link from each finding to the later step that owns the remediation.
+`.docs/bugfixes/B0056/steps/`
 
-B0056-12 consolidates those updates into the implementation baseline. No implementation
-step may silently discard a research finding; if research changes scope, the owning later
-step must be revised before coding begins.
+The retained historical baseline is `B0056-01`. The approved task sequence is:
 
-## Test-gate policy
+1. [B0056-02 — Define dispatch, work-session, and test strategy](steps/B0056-02-define-dispatch-work-session-and-test-strategy.md)
+2. [B0056-03 — Implement dispatch/profile schemas and normalization](steps/B0056-03-implement-dispatch-profile-schemas-and-normalization.md)
+3. [B0056-04 — Implement target/readiness admission and queue projection](steps/B0056-04-implement-target-readiness-admission-and-queue-projection.md)
+4. [B0056-05 — Implement lease-associated work sessions and transaction authority](steps/B0056-05-implement-lease-associated-work-sessions-and-transaction-authority.md)
+5. [B0056-06 — Implement context-aware CLI and HTTP transport](steps/B0056-06-implement-context-aware-cli-and-http-transport.md)
+6. [B0056-07 — Implement trusted process invocation and disposition handling](steps/B0056-07-implement-trusted-process-invocation-and-disposition-handling.md)
+7. [B0056-08 — Migrate one representative domain workflow](steps/B0056-08-migrate-one-representative-domain-workflow.md)
+8. [B0056-09 — Remove obsolete AgentWork queue processing](steps/B0056-09-remove-obsolete-agentwork-queue-processing.md)
+9. [B0056-10 — Validate and close the refactor](steps/B0056-10-validate-and-close-the-refactor.md)
 
-Every implementation step has a focused test requirement and a mandatory validation/commit
-requirement. Dedicated gate steps after each implementation group run all unit tests and
-all applicable audit suites, fix failures, rerun failed commands, and commit the fixes
-before the next group begins. A focused test does not substitute for a group gate, full
-suite, persistence evidence, or operator audit.
-
-The first step establishes the baseline by running the repository's authoritative unit and
-audit commands and fixing existing failures before research begins. If infrastructure or
-credentials block a command, the step records the exact command, output, owner, and next
-action rather than claiming a green baseline.
-
-## Ordered steps
-
-The complete ordered step listing is the set of `B0056-NN` files under `steps/`. The
-following groups define the required progression:
-
-- B0056-01: baseline.
-- B0056-02 through B0056-11: research and impact tracing.
-- B0056-12 through B0056-15: consolidated design.
-- B0056-16 through B0056-19: target and registration implementation plus gate.
-- B0056-20 through B0056-23: readiness and projection implementation plus gate.
-- B0056-24 through B0056-27: queue, attempt, and lease implementation plus gate.
-- B0056-28 through B0056-33: context, worker, and manifest implementation plus gate.
-- B0056-34 through B0056-37: execution observation and completion implementation plus gate.
-- B0056-38 through B0056-42: AgentWork implementation plus gate.
-- B0056-43 through B0056-47: SDLC adaptation plus gate.
-- B0056-48 through B0056-51: compatibility and persistence migration plus gate.
-- B0056-52 through B0056-55: cross-domain portability plus gate.
-- B0056-56 through B0056-60: final verification and closure.
-
-## Dependencies
-
-- Existing Workflow and AgentWork implementation under `/home/michael/src/personal/vector/src/core/`.
-- Generic module contribution contracts under `/home/michael/src/personal/vector/src/core/modules/`.
-- SDLC providers and adapters under `/home/michael/src/personal/vector/modules/sdlc/`.
-- Existing Workflow PostgreSQL migrations and storage repositories.
-- B0053 server/worker runtime and control protocol.
-- B0054 product/intake direction and B0055 personal-module boundary.
-- Existing workflow, AgentWork, module portability, PostgreSQL, and runtime tests.
+Each implementation task owns its required tests and invariant assertions. The final validation step
+requires an explicit invariant-to-test evidence matrix.
 
 ## Completion gate
 
-B0056 is complete only when final verification proves that generic Workflow and AgentWork
-contracts contain no mandatory SDLC/Git/repository/code assumptions, SDLC behavior remains
-available through module-owned adapters, a data-scoped non-SDLC provider can queue and
-execute without fabricated repository values, all required unit/audit gates pass,
-migrations/restarts preserve durable state, and all generated fixtures are absent.
+B0056 is complete only when:
 
-## Current status
+- generic dispatch/queue contracts contain no mandatory AgentWork/SDLC/repository assumptions;
+- work-session CLI/HTTP propagation is validated;
+- non-zero process outcomes roll back Vector mutations when safe;
+- lease loss and finalization uncertainty fail closed;
+- one domain workflow uses transactional dispatch;
+- obsolete AgentWork queue processing is deleted;
+- fresh PostgreSQL/HTTP validation passes with fixture teardown; and
+- the final review records all limitations and deferred external effects.
 
-B0056 implementation is in progress. B0056-01 repaired the stale direct-CLI audit boundary
-introduced by B0053, corrected deterministic unit/audit expectation drift, registered the
-previously omitted `habits_module_test.js` audit, and added the managed disposable PostgreSQL
-plus public/control HTTP test boundary. The authoritative managed suite is green on a fresh
-prepared PostgreSQL database: 387 files passed, 1 skipped; 1,845 tests passed, 4 skipped.
-The fresh strict aggregate also used the managed HTTP server and verified PostgreSQL teardown,
-but remains unproven: 179 audits were selected, 159 passed, 18 failed, and 2 promotion gates
-were blocked. Later B0056 research steps must not begin yet.
-
-The pre-existing `/home/michael/src/personal/vector/compose.yaml` modification is unrelated
-and must not be staged by B0056.
+`.docs/current-task/*` is intentionally not part of this B0056 task-artifact migration.
