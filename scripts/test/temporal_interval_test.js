@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** Fresh-process P3-24 audit for explicit bitemporal interval boundaries. */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -13,6 +15,9 @@ const CLI = join(ROOT, 'src', 'cli', 'main.ts');
 const STRICT = process.argv.includes('--strict');
 const namespace = `p324interval${Date.now().toString(36)}`;
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const invariants = {
   TEMPORAL_INTERVAL_BOUNDARIES_ARE_EXPLICIT_AND_ORDERED: ['H1', 'B1', 'B2', 'B3'],
   TEMPORAL_INTERVAL_REJECTION_IS_NON_PERSISTENT: ['N1', 'N2'],
@@ -21,7 +26,7 @@ const invariants = {
 
 function parse(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function run(id, title, purpose, args, expectedExit, assertions) {
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
   const stdout = result.stdout ?? ''; const stderr = result.stderr ?? '';
   const exit = typeof result.status === 'number' ? result.status : 1;
   const parsed = parse(stdout) ?? parse(stderr);
@@ -94,4 +99,5 @@ console.log(`\n${'='.repeat(110)}\nAudit Summary\n${'='.repeat(110)}`);
 let proven = true;
 for (const step of steps) console.log(`${step.passed ? 'PASS' : 'FAIL'} ${step.id}`);
 for (const [id, required] of Object.entries(invariants)) { const pass = required.every((stepId) => steps.some((step) => step.id === stepId && step.passed)); console.log(`${pass ? 'PROVEN' : 'NOT PROVEN'} ${id} [${required.join(', ')}]`); proven &&= pass; }
+managedServer.stop();
 if (STRICT && (!proven || steps.some((step) => !step.passed))) process.exit(1);

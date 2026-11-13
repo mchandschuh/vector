@@ -134,7 +134,7 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
     enqueue,
   };
   const executeCli = commonHttpOptions.executeCli;
-  const executeCommandFile = (document: unknown, authorityClass: CommandAuthorityClass) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: authorityClass });
+  const executeCommandFile = (document: unknown, authorityClass: CommandAuthorityClass, options: { readonly dryRun?: boolean; readonly namespace?: string } = {}) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: authorityClass, dryRun: options.dryRun, namespace: options.namespace });
   const serverWithCommands = createVectorHttpServer({ ...commonHttpOptions, allowedAuthorityClasses: ['user'], executeCommandFile, executeCli });
   const controlServerWithCommands = createVectorHttpServer({ ...commonHttpOptions, allowedAuthorityClasses: ['maintenance', 'admin'], operations: undefined, workerProtocol: undefined, executeCommandFile, executeCli });
   let startedHttp: StartedVectorHttpServer | undefined;

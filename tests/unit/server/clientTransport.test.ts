@@ -53,6 +53,13 @@ describe('Vector server client transport', () => {
     expect(() => new VectorServerClient({ endpoint: '' })).toThrowError(VectorServerTransportError);
   });
 
+  it('wraps command-file execution options only when requested', async () => {
+    const seen = vi.fn();
+    const url = await endpoint((body) => { seen(body); return { body: { action: 'command-file', results: [], total: 0, dryRun: true } }; });
+    await new VectorServerClient({ endpoint: url }).commandFile({ command: 'help', args: {} }, {}, { dryRun: true, namespace: 'fixture' });
+    expect(seen).toHaveBeenCalledWith({ document: { command: 'help', args: {} }, options: { dryRun: true, namespace: 'fixture' } });
+  });
+
   it('targets maintenance and admin endpoints explicitly', async () => {
     const paths: string[] = [];
     const url = await endpoint((_body, _headers, path) => { paths.push(path); return { body: { action: 'cli', stdout: 'ok', stderr: '', exitCode: 0 } }; });

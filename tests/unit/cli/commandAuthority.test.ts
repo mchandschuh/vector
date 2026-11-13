@@ -3,6 +3,7 @@ import {
   assertCliCommandAuthority,
   assertCommandAuthority,
   authorityForCliArgs,
+  authorityForCommandFile,
   builtinCommandAuthority,
   CommandAuthorityError,
 } from '../../../src/core/cli/commandAuthority.js';
@@ -34,5 +35,21 @@ describe('command authority policy', () => {
     const registry = new InMemoryCommandRegistry();
     registry.register({ name: 'legacy command', authorityClass: undefined } as never);
     expect(authorityForCliArgs(['legacy', 'command'], registry)).toBe('user');
+  });
+
+  it('recognizes admin commands when explicit database options precede the command', () => {
+    const registry = new InMemoryCommandRegistry();
+    registry.register({ name: 'namespace delete', authorityClass: 'admin' } as never);
+    expect(authorityForCliArgs(['--db-host', '127.0.0.1', '--db-port', '5432', 'namespace', 'delete', 'fixture'], registry)).toBe('admin');
+  });
+
+  it('selects the highest authority required by a command file', () => {
+    const registry = new InMemoryCommandRegistry();
+    registry.register({ name: 'search', authorityClass: 'user' } as never);
+    registry.register({ name: 'doctor', authorityClass: 'maintenance' } as never);
+    registry.register({ name: 'module install', authorityClass: 'admin' } as never);
+    expect(authorityForCommandFile([{ command: 'search' }], registry)).toBe('user');
+    expect(authorityForCommandFile([{ command: 'search' }, { command: 'doctor' }], registry)).toBe('maintenance');
+    expect(authorityForCommandFile([{ command: 'doctor' }, { command: 'module install' }], registry)).toBe('admin');
   });
 });

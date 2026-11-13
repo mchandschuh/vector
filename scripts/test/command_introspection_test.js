@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -11,7 +12,11 @@ const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
 const CLI = join(ROOT, 'src', 'cli', 'main.ts');
 const DOMAIN_PROBE = join(ROOT, 'scripts', 'test', 'support', 'command_introspection_domain_probe.ts');
 const STRICT = process.argv.includes('--strict');
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const steps = [];
 const invariants = {
   HELP_SURFACES_ARE_COMPLETE: ['H1', 'H2', 'H3'],
@@ -29,7 +34,7 @@ function run(id, args, expectedExit, assertions) {
   console.log(`\n${'-'.repeat(110)}\nSTEP ${id}`);
   console.log(`User-facing command: vector ${args.map(JSON.stringify).join(' ')}`);
   console.log(`Process invocation: ${TSX} ${CLI} ${args.map(JSON.stringify).join(' ')}`);
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
   const stdout = result.stdout ?? '';
   const stderr = result.stderr ?? '';
   const exit = typeof result.status === 'number' ? result.status : 1;
@@ -102,4 +107,5 @@ for (const [name, required] of Object.entries(invariants)) {
   console.log(`${established ? 'PROVEN' : 'NOT PROVEN'} ${name}`);
   proven &&= established;
 }
+managedServer.stop();
 if (STRICT && (!proven || steps.some((step) => !step.passed))) process.exit(1);

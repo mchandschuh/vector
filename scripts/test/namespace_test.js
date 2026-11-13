@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /**
  * Operator-facing namespace feature audit.
@@ -9,6 +10,7 @@ const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -24,6 +26,9 @@ const SCHEMA_TYPE = `namespace_audit_schema_${RUN_ID}`;
 const SCHEMA_ID = `schema_namespace_audit_${RUN_ID}`;
 const audits = [];
 let cleanupRegistered = false;
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 
 const invariants = {
   HELP_DOCUMENTS_COMMANDS: false,
@@ -39,7 +44,7 @@ function run(id, purpose, args, expectedExit, checks, env = {}) {
   console.log(`\n${'='.repeat(100)}\n${id}: ${purpose}`);
   console.log(`User command: vector ${args.map(quote).join(' ')}`);
   console.log(`Process: ${TSX} ${CLI} ${args.map(quote).join(' ')}`);
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], {
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], {
     cwd: ROOT,
     encoding: 'utf8',
     env: { ...process.env, ...env, FORCE_COLOR: '0' },
@@ -65,7 +70,7 @@ function run(id, purpose, args, expectedExit, checks, env = {}) {
 function cleanupNamespaces() {
   if (!cleanupRegistered) return;
   for (const namespace of [NAMESPACE_B, NAMESPACE]) {
-    spawnSync(TSX, [CLI, '--local', ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], {
+    spawnSync(TSX, [CLI, ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], {
       cwd: ROOT,
       encoding: 'utf8',
       env: { ...process.env, FORCE_COLOR: '0' },
@@ -144,21 +149,21 @@ const listAfterReject = run('B6', 'confirm rejected use did not persist the miss
 ]);
 invariants.UNKNOWN_NAMESPACE_USE_IS_NON_MUTATING = rejectedUse.passed && listAfterReject.passed;
 
-const recordA = run('I1', 'create a record via VDB_NAMESPACE without --namespace', ['add', '--type', RECORD_TYPE, '--logical-id', RECORD_ID, '--title', 'Namespace A', '--content', 'Record only in namespace A', '--json'], 0, [
+const recordA = run('I1', 'create a record in namespace A through the managed user route', ['add', '--namespace', NAMESPACE, '--type', RECORD_TYPE, '--logical-id', RECORD_ID, '--title', 'Namespace A', '--content', 'Record only in namespace A', '--json'], 0, [
   jsonCheck('record resolves to namespace A', (json) => json.logicalId === RECORD_ID && json.namespace === NAMESPACE),
-], { VDB_NAMESPACE: NAMESPACE });
+]);
 const recordB = run('I2', 'create the same logical ID in namespace B', ['add', '--namespace', NAMESPACE_B, '--type', RECORD_TYPE, '--logical-id', RECORD_ID, '--title', 'Namespace B', '--content', 'Record only in namespace B', '--json'], 0, [
   jsonCheck('same ID resolves independently to namespace B', (json) => json.logicalId === RECORD_ID && json.namespace === NAMESPACE_B),
 ]);
-const getA = run('I3', 'read the shared logical ID in namespace A', ['get', RECORD_ID, '--json'], 0, [
+const getA = run('I3', 'read the shared logical ID in namespace A', ['get', RECORD_ID, '--namespace', NAMESPACE, '--json'], 0, [
   jsonCheck('returns only namespace A content', (json) => json.namespace === NAMESPACE && json.title === 'Namespace A'),
-], { VDB_NAMESPACE: NAMESPACE });
+]);
 const getB = run('I4', 'read the shared logical ID in namespace B', ['get', RECORD_ID, '--namespace', NAMESPACE_B, '--json'], 0, [
   jsonCheck('returns only namespace B content', (json) => json.namespace === NAMESPACE_B && json.title === 'Namespace B'),
 ]);
-const listA = run('I5', 'list records in namespace A', ['list', '--json'], 0, [
+const listA = run('I5', 'list records in namespace A', ['list', '--namespace', NAMESPACE, '--json'], 0, [
   jsonCheck('does not leak namespace B record data', (json) => json.records?.some((record) => record.logicalId === RECORD_ID && record.title === 'Namespace A') && !json.records?.some((record) => record.logicalId === RECORD_ID && record.title === 'Namespace B')),
-], { VDB_NAMESPACE: NAMESPACE });
+]);
 invariants.RECORDS_ARE_ISOLATED = recordA.passed && recordB.passed && getA.passed && getB.passed && listA.passed;
 
 const schemaA = { type: 'object', required: ['alpha'], properties: { alpha: { type: 'string' } } };
@@ -169,9 +174,9 @@ const registerA = run('S1', 'register namespace A schema', ['schema', 'register'
 const registerB = run('S2', 'register same schema logical ID independently in namespace B', ['schema', 'register', '--namespace', NAMESPACE_B, '--target', SCHEMA_TYPE, '--logical-id', SCHEMA_ID, '--schema', JSON.stringify(schemaB), '--json'], 0, [
   jsonCheck('schema belongs to namespace B at version one', (json) => json.namespace === NAMESPACE_B && json.logicalId === SCHEMA_ID && json.version === 1),
 ]);
-const validateA = run('S3', 'validate alpha payload under namespace A schema', ['schema', 'validate', '--target', SCHEMA_TYPE, '--data', JSON.stringify({ alpha: 'ok' }), '--json'], 0, [
+const validateA = run('S3', 'validate alpha payload under namespace A schema', ['schema', 'validate', '--namespace', NAMESPACE, '--target', SCHEMA_TYPE, '--data', JSON.stringify({ alpha: 'ok' }), '--json'], 0, [
   jsonCheck('A accepts alpha payload', (json) => json.valid === true && json.namespace === NAMESPACE),
-], { VDB_NAMESPACE: NAMESPACE });
+]);
 const validateB = run('S4', 'validate alpha payload under namespace B schema', ['schema', 'validate', '--namespace', NAMESPACE_B, '--target', SCHEMA_TYPE, '--data', JSON.stringify({ alpha: 'ok' }), '--json'], 0, [
   jsonCheck('B rejects A-only payload', (json) => json.valid === false && json.namespace === NAMESPACE_B),
 ]);
@@ -212,4 +217,5 @@ for (const audit of audits) console.log(`${audit.passed ? 'PASS' : 'FAIL'} ${aud
 for (const [name, proven] of Object.entries(invariants)) console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${name}`);
 const success = audits.every((audit) => audit.passed) && Object.values(invariants).every(Boolean);
 console.log(success ? 'Namespace audit PASS' : 'Namespace audit FAIL');
+managedServer.stop();
 if (STRICT && !success) process.exit(1);

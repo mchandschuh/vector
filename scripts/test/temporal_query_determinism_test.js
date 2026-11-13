@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 /** Fresh-process golden pagination/cut audit for P3 temporal query determinism. */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tsx = join(root, 'node_modules', '.bin', 'tsx');
@@ -12,6 +14,9 @@ const cli = join(root, 'src', 'cli', 'main.ts');
 const strict = process.argv.includes('--strict');
 const namespace = `p324query${Date.now().toString(36)}`;
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const invariants = {
   TEMPORAL_QUERY_PAGINATION_IS_DETERMINISTIC: ['H1', 'B1', 'B2', 'B3', 'B4'],
   TEMPORAL_QUERY_CURSOR_SCOPE_FAILS_CLOSED: ['N1', 'N2'],
@@ -20,7 +25,7 @@ const invariants = {
 
 function parse(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function run(id, title, purpose, args, expectedExit, checks) {
-  const process = spawnSync(tsx, [cli, '--local', ...args, ...databaseArgs], { cwd: root, encoding: 'utf8' });
+  const process = spawnSync(tsx, [cli, ...args, ...databaseArgs], { cwd: root, encoding: 'utf8' });
   const parsed = parse(process.stdout) ?? parse(process.stderr); const exit = typeof process.status === 'number' ? process.status : 1;
   let passed = exit === expectedExit;
   console.log(`\n${'-'.repeat(96)}\nSTEP ${id} — ${title}\nPurpose: ${purpose}\nUser-facing command: vector ${args.map(JSON.stringify).join(' ')}\nProcess invocation: ${tsx} ${cli} ${args.map(JSON.stringify).join(' ')}\n--- STDOUT ---\n${process.stdout.trim() || '(empty)'}\n--- STDERR ---\n${process.stderr.trim() || '(empty)'}\n--- EXIT ---\n${exit}`);
@@ -60,4 +65,5 @@ finally {
 console.log('\nAudit Summary'); let proven = true;
 for (const step of steps) console.log(`${step.passed ? 'PASS' : 'FAIL'} ${step.id}`);
 for (const [id, required] of Object.entries(invariants)) { const pass = required.every((stepId) => steps.some((step) => step.id === stepId && step.passed)); console.log(`${pass ? 'PROVEN' : 'NOT PROVEN'} ${id} [${required.join(', ')}]`); proven &&= pass; }
+managedServer.stop();
 if (strict && (!proven || steps.some((step) => !step.passed))) process.exit(1);

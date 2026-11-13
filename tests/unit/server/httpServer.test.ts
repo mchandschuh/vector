@@ -128,6 +128,21 @@ describe('Vector command-file HTTP server', () => {
     expect(executeCommandFile).toHaveBeenCalledWith({ command: 'help', args: {} }, 'user');
   });
 
+  it('passes managed command-file execution options without changing the raw document contract', async () => {
+    const executeCommandFile = vi.fn(async (_document: unknown, _authority: string, options?: { dryRun?: boolean; namespace?: string }) => [{ command: 'help', result: options }]);
+    const server = createVectorHttpServer({ executeCommandFile });
+    const started = await listenVectorHttpServer(server, '127.0.0.1', 0);
+    servers.push(started);
+    const address = started.address;
+    if (!address || typeof address === 'string') throw new Error('Expected TCP address');
+
+    expect(await call(address.port, 'POST', '/v1/command-file', { document: { command: 'help', args: {} }, options: { dryRun: true, namespace: 'fixture' } })).toEqual({
+      status: 200,
+      body: { action: 'command-file', results: [{ command: 'help', result: { dryRun: true, namespace: 'fixture' } }], total: 1, dryRun: true },
+    });
+    expect(executeCommandFile).toHaveBeenCalledWith({ command: 'help', args: {} }, 'user', { dryRun: true, namespace: 'fixture' });
+  });
+
   it('routes maintenance and admin CLI endpoints with distinct authority classes', async () => {
     const executeCli = vi.fn(async (args: readonly string[]) => ({ stdout: args.join(' '), stderr: '', exitCode: 0 }));
     const server = createVectorHttpServer({ executeCommandFile: vi.fn(), executeCli });

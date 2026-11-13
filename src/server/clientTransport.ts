@@ -28,6 +28,11 @@ export interface VectorServerCommandFileResponse {
   readonly correlationId?: string;
 }
 
+export interface VectorServerCommandFileOptions {
+  readonly dryRun?: boolean;
+  readonly namespace?: string;
+}
+
 export interface VectorServerCliResponse {
   readonly action: 'cli';
   readonly stdout: string;
@@ -122,20 +127,21 @@ export class VectorServerClient {
     this.requestTimeoutMs = options.requestTimeoutMs ?? 10_000;
   }
 
-  async commandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
-    return this.commandFileAt('/v1/command-file', document, metadata);
+  async commandFile(document: unknown, metadata: VectorServerRequestMetadata = {}, options: VectorServerCommandFileOptions = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/command-file', document, metadata, this.endpoint, options);
   }
 
-  async maintenanceCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
-    return this.commandFileAt('/v1/maintenance/command-file', document, metadata, this.controlEndpoint);
+  async maintenanceCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}, options: VectorServerCommandFileOptions = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/maintenance/command-file', document, metadata, this.controlEndpoint, options);
   }
 
-  async adminCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
-    return this.commandFileAt('/v1/admin/command-file', document, metadata, this.controlEndpoint);
+  async adminCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}, options: VectorServerCommandFileOptions = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/admin/command-file', document, metadata, this.controlEndpoint, options);
   }
 
-  private async commandFileAt(path: string, document: unknown, metadata: VectorServerRequestMetadata, endpoint = this.endpoint): Promise<VectorServerCommandFileResponse> {
-    const body = JSON.stringify(document);
+  private async commandFileAt(path: string, document: unknown, metadata: VectorServerRequestMetadata, endpoint = this.endpoint, options: VectorServerCommandFileOptions = {}): Promise<VectorServerCommandFileResponse> {
+    const requestDocument = Object.keys(options).length === 0 ? document : { document, options };
+    const body = JSON.stringify(requestDocument);
     if (body === undefined) throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'Command document must be JSON-serializable.');
     if (Buffer.byteLength(body) > this.maxRequestBytes) {
       throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'Command document exceeds the configured request size limit.');

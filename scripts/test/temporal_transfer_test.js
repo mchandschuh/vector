@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 /** Fresh-process Phase 03 temporal JSONL transfer audit. */
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -16,9 +18,12 @@ const namespace = `p324transfer${Date.now().toString(36)}`;
 const files = mkdtempSync(join(tmpdir(), 'vector-temporal-transfer-'));
 const good = join(files, 'history.jsonl'); const bad = join(files, 'history-corrupt.jsonl');
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 function json(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function run(id, purpose, args, exit, check) {
- const r=spawnSync(TSX,[CLI,'--local',...args,...databaseArgs],{cwd:ROOT,encoding:'utf8'}); const parsed=json(r.stdout)||json(r.stderr); const actual=typeof r.status==='number'?r.status:1; const passed=actual===exit && Boolean(check({parsed,stdout:r.stdout,stderr:r.stderr}));
+ const r=spawnSync(TSX,[CLI,...args,...databaseArgs],{cwd:ROOT,encoding:'utf8'}); const parsed=json(r.stdout)||json(r.stderr); const actual=typeof r.status==='number'?r.status:1; const passed=actual===exit && Boolean(check({parsed,stdout:r.stdout,stderr:r.stderr}));
  console.log(`\nSTEP ${id} — ${purpose}\nUser-facing command: vector ${args.map(JSON.stringify).join(' ')}\nProcess invocation: ${TSX} ${CLI} ${args.map(JSON.stringify).join(' ')}\n--- STDOUT ---\n${r.stdout.trim()||'(empty)'}\n--- STDERR ---\n${r.stderr.trim()||'(empty)'}\n--- EXIT ---\n${actual}\n${passed?'PASS':'FAIL'} ${id}`); steps.push({id,passed}); return parsed;
 }
 const ok=({parsed})=>Boolean(parsed);
@@ -44,4 +49,4 @@ try {
  rmSync(files,{recursive:true,force:true}); const absent=!existsSync(files); steps.push({id:'T3',passed:absent}); console.log(`STEP T3\n${absent?'PASS':'FAIL'} temporary transfer files absent`);
 }
 const invariants={TEMPORAL_TRANSFER_ROUND_TRIPS:['H1','H2','B1','B2','B3','B4','B5','B6','B7'],TEMPORAL_TRANSFER_REJECTS_ATOMICALLY:['N1','N2'],TEMPORAL_TRANSFER_FIXTURES_ARE_TORN_DOWN:['T1','T2','T3']}; let proven=true;
-console.log('\nAudit Summary'); for(const [name,ids] of Object.entries(invariants)){const pass=ids.every(id=>steps.some(s=>s.id===id&&s.passed));console.log(`${pass?'PROVEN':'NOT PROVEN'} ${name}`);proven&&=pass;} if(STRICT&&(!proven||steps.some(s=>!s.passed)))process.exit(1);
+console.log('\nAudit Summary'); for(const [name,ids] of Object.entries(invariants)){const pass=ids.every(id=>steps.some(s=>s.id===id&&s.passed));console.log(`${pass?'PROVEN':'NOT PROVEN'} ${name}`);proven&&=pass;} managedServer.stop(); if(STRICT&&(!proven||steps.some(s=>!s.passed)))process.exit(1);

@@ -36,7 +36,7 @@ export function remediationCommand() {
 export function preflightAggregateAudits({ database, environment = {}, spawn = spawnSync, cliArgs = [] } = {}) {
   const configured = testDatabaseEnvironment(database, environment);
   if ('error' in configured) return { ready: false, reason: configured.error, remediation: remediationCommand() };
-  const result = spawn(TSX, [CLI, 'doctor', '--assert-healthy', '--json', ...cliArgs], { cwd: ROOT, encoding: 'utf8', env: configured.environment });
+  const result = spawn(TSX, [CLI, '--local', 'doctor', '--assert-healthy', '--json', ...cliArgs], { cwd: ROOT, encoding: 'utf8', env: configured.environment });
   const preflight = bootstrapPreflight(result);
   return { ...preflight, database: configured.database, remediation: preflight.ready ? undefined : remediationCommand() };
 }
@@ -44,7 +44,7 @@ export function preflightAggregateAudits({ database, environment = {}, spawn = s
 export function prepareTestDatabase({ database, environment = {}, spawn = spawnSync, cliArgs = [] } = {}) {
   const configured = testDatabaseEnvironment(database, environment);
   if ('error' in configured) return { ok: false, reason: configured.error };
-  for (const args of [['storage', 'migrate', '--json'], ['init', '--json']]) {
+  for (const args of [['--local', 'storage', 'migrate', '--json'], ['--local', 'init', '--json'], ['--local', 'namespace', 'create', 'default', '--json']]) {
     const result = spawn(TSX, [CLI, ...args, ...cliArgs], { cwd: ROOT, encoding: 'utf8', env: configured.environment });
     if (result.status !== 0) return { ok: false, reason: `${args.join(' ')} exited ${result.status ?? 'unknown'}`, result };
   }

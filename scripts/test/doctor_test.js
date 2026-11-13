@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** Verbose end-to-end audit for the read-only `vector doctor` command. */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -13,6 +15,9 @@ const CLI = join(ROOT, 'src', 'cli', 'main.ts');
 const STRICT = process.argv.includes('--strict');
 const MISSING_NAMESPACE = `doctor_missing_${Date.now()}`;
 const audit = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 
 const invariants = {
   HELP_DOCUMENTS_DOCTOR: { description: 'Doctor help identifies the command and its namespace-aware usage.', required: ['H1'] },
@@ -32,7 +37,7 @@ function run(id, title, args, expectedExit, checks) {
   console.log(`\n${'-'.repeat(110)}\nSTEP ${id}: ${title}`);
   console.log(`User-facing command: vector ${args.map((arg) => JSON.stringify(arg)).join(' ')}`);
   console.log(`Process invocation: ${TSX} ${CLI} ${args.map((arg) => JSON.stringify(arg)).join(' ')}`);
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   const stdout = result.stdout ?? '';
   const stderr = result.stderr ?? '';
   const exitCode = typeof result.status === 'number' ? result.status : 1;
@@ -86,5 +91,6 @@ for (const [id, invariant] of Object.entries(invariants)) {
   allProven &&= proven;
 }
 const failures = audit.filter((step) => !step.passed).length;
-if (STRICT && (failures > 0 || !allProven)) process.exit(1);
 console.log(`Doctor audit ${failures === 0 && allProven ? 'PASS' : 'REPORT COMPLETE'}`);
+managedServer.stop();
+if (STRICT && (failures > 0 || !allProven)) process.exit(1);

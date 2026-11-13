@@ -40,7 +40,18 @@ export function assertCommandAuthority(command: VdbCommandModule, endpointAuthor
 }
 
 export function commandForCliArgs(args: readonly string[], registry: CommandRegistry): VdbCommandModule | undefined {
-  const tokens = args.filter((arg) => !arg.startsWith('-'));
+  const tokens: string[] = [];
+  const valueOptions = new Set(['--namespace', '-n', '--command-file', '--db-host', '--db-port', '--db-name', '--db-user', '--db-password']);
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index]!;
+    if (valueOptions.has(arg)) {
+      index += 1;
+      continue;
+    }
+    if (arg.startsWith('--namespace=') || arg.startsWith('--command-file=') || arg.startsWith('--db-host=') || arg.startsWith('--db-port=') || arg.startsWith('--db-name=') || arg.startsWith('--db-user=') || arg.startsWith('--db-password=')) continue;
+    if (arg.startsWith('-')) continue;
+    tokens.push(arg);
+  }
   return registry.getAll()
     .filter((command) => {
       const commandTokens = command.name.split(/\s+/).filter(Boolean);
@@ -66,4 +77,14 @@ export function assertCommandFileAuthority(entries: readonly { readonly command:
       throw error;
     }
   }
+}
+
+/** Select the least-privileged endpoint that can execute every command-file entry. */
+export function authorityForCommandFile(entries: readonly { readonly command: string }[], registry: CommandRegistry): CommandAuthorityClass {
+  return entries.reduce<CommandAuthorityClass>((authority, entry) => {
+    const command = registry.get(entry.command);
+    if (!command) return authority;
+    const required = commandAuthorityClass(command);
+    return AUTHORITY_RANK[required] > AUTHORITY_RANK[authority] ? required : authority;
+  }, 'user');
 }

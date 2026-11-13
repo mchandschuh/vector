@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** Strict operator audit for generic temporal command routing/help/error contracts. */
 import { existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -14,6 +16,9 @@ const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
 const CLI = join(ROOT, 'src', 'cli', 'main.ts');
 const STRICT = process.argv.includes('--strict');
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 
 const invariants = {
   HELP_SURFACES_TEMPORAL_FAMILY: ['H1', 'H2', 'H3'],
@@ -37,7 +42,7 @@ function run(id, args, expectedExit, assertions) {
   console.log(`\n${'-'.repeat(110)}\nSTEP ${id}`);
   console.log(`User-facing command: vector ${args.map(JSON.stringify).join(' ')}`);
   console.log(`Process invocation: ${TSX} ${CLI} ${args.map(JSON.stringify).join(' ')}`);
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
   const stdout = result.stdout ?? '';
   const stderr = result.stderr ?? '';
   const exit = typeof result.status === 'number' ? result.status : 1;
@@ -106,7 +111,7 @@ writeFileSync(commandFilePath, JSON.stringify([
   },
 ]));
 
-run('B6', ['--command-file', commandFilePath, '--json'], 0, [
+run('B6', ['--command-file', commandFilePath, '--json'], 1, [
   ['command-file output preserves temporal failure envelope', ({ parsed }) => parsed?.action === 'command-file' && Array.isArray(parsed?.results) && parsed.results[0]?.result?.success === false && parsed.results[0]?.result?.error?.code === 'TEMPORAL_ROUTE_UNAVAILABLE'],
 ]);
 
@@ -150,4 +155,5 @@ for (const [name, required] of Object.entries(invariants)) {
   console.log(`${established ? 'PROVEN' : 'NOT PROVEN'} ${name}`);
   proven &&= established;
 }
+managedServer.stop();
 if (STRICT && (!proven || steps.some((step) => !step.passed))) process.exit(1);

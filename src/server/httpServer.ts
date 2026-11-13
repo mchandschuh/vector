@@ -7,8 +7,13 @@ import { COMMAND_AUTHORITY_CLASSES, type CommandAuthorityClass } from '../core/c
 
 export const DEFAULT_HTTP_MAX_BODY_BYTES = 1024 * 1024;
 
+export interface VectorHttpCommandFileOptions {
+  readonly dryRun?: boolean;
+  readonly namespace?: string;
+}
+
 export interface VectorHttpServerOptions {
-  readonly executeCommandFile: (document: unknown, authorityClass: CommandAuthorityClass) => Promise<CommandFileRunResult[]>;
+  readonly executeCommandFile: (document: unknown, authorityClass: CommandAuthorityClass, options?: VectorHttpCommandFileOptions) => Promise<CommandFileRunResult[]>;
   readonly executeCli?: (args: readonly string[], authorityClass: CommandAuthorityClass) => Promise<{ stdout: string; stderr: string; exitCode: number }>;
   readonly operations?: DurableOperationService;
   readonly operationSourceAuthority?: string;
@@ -219,11 +224,23 @@ export function createVectorHttpServer(options: VectorHttpServerOptions): Server
         request.resume();
         throw new HttpRequestError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
       }
-      const document = await readJsonBody(request, maxBodyBytes);
+      const requestDocument = await readJsonBody(request, maxBodyBytes);
+      const wrapped = requestDocument && typeof requestDocument === 'object' && 'document' in requestDocument && 'options' in requestDocument
+        ? requestDocument as { document: unknown; options: VectorHttpCommandFileOptions }
+        : undefined;
+      const document = wrapped?.document ?? requestDocument;
+      const executionOptions = wrapped?.options ?? {};
+      if (typeof executionOptions !== 'object' || executionOptions === null ||
+        (executionOptions.namespace !== undefined && typeof executionOptions.namespace !== 'string') ||
+        (executionOptions.dryRun !== undefined && typeof executionOptions.dryRun !== 'boolean')) {
+        throw new HttpRequestError(400, 'INVALID_COMMAND_FILE_OPTIONS', 'Command-file options must contain a string namespace and boolean dryRun.');
+      }
       parseCommandFileDocument(document);
-      const results = await enqueue(() => options.executeCommandFile(document, commandFileAuthority));
+      const results = wrapped
+        ? await enqueue(() => options.executeCommandFile(document, commandFileAuthority, executionOptions))
+        : await enqueue(() => options.executeCommandFile(document, commandFileAuthority));
       const exitCode = results.find((result) => result.exitCode !== undefined)?.exitCode;
-      writeJson(response, 200, { action: 'command-file', results, total: results.length, dryRun: false, ...(exitCode === undefined ? {} : { exitCode }) });
+      writeJson(response, 200, { action: 'command-file', results, total: results.length, dryRun: executionOptions.dryRun ?? false, ...(exitCode === undefined ? {} : { exitCode }) });
     } catch (error) {
       const mapped = mappedError(error);
       writeJson(response, mapped.statusCode, mapped.body);

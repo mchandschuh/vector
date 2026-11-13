@@ -12,7 +12,7 @@ import { applyGlobalOptions, toYargsCommand } from '../core/cli/commandAdapter.j
 import type { AdapterDeps } from '../core/cli/commandAdapter.js';
 import type { CommandRegistry } from '../core/cli/commandRegistry.js';
 import { loadCustomCommandModules } from '../core/cli/customCommandLoader.js';
-import { runCommandFiles } from '../core/cli/commandFileRunner.js';
+import { readCommandFile, runCommandFiles } from '../core/cli/commandFileRunner.js';
 import { JsonOutputFormatter, HumanOutputFormatter } from '../core/contracts/OutputFormatter.js';
 import { DefaultErrorMapper } from '../core/contracts/ErrorMapper.js';
 import { prepareBuiltinCommand } from '../core/cli/builtinCommandSchemas.js';
@@ -20,7 +20,7 @@ import { startCliRuntime, startEmergencyCliRuntime, startStorageMigrationRuntime
 import { storageMigrateCommand } from '../commands/storage-migrate.command.js';
 import { parseCliDatabaseArgs } from '../core/config/resolveConfig.js';
 import { VectorServerClient, VectorServerTransportError } from '../server/clientTransport.js';
-import { authorityForCliArgs } from '../core/cli/commandAuthority.js';
+import { authorityForCliArgs, authorityForCommandFile } from '../core/cli/commandAuthority.js';
 
 export interface CreateCliOptions {
   adapterDeps?: Parameters<typeof toYargsCommand>[1];
@@ -277,6 +277,21 @@ export async function main() {
       const server = new VectorServerClient();
       const metadataRegistry = new InMemoryCommandRegistry();
       for (const command of await discoverBuiltinCommands()) metadataRegistry.register(command);
+      const commandFile = commandFileArguments(args);
+      if (commandFile.paths.length > 0) {
+        const entries = [];
+        for (const path of commandFile.paths) entries.push(...await readCommandFile(path));
+        const authority = authorityForCommandFile(entries, metadataRegistry);
+        const response = authority === 'admin'
+          ? await server.adminCommandFile(entries, {}, { dryRun: commandFile.dryRun, namespace: commandFile.namespace })
+          : authority === 'maintenance'
+            ? await server.maintenanceCommandFile(entries, {}, { dryRun: commandFile.dryRun, namespace: commandFile.namespace })
+            : await server.commandFile(entries, {}, { dryRun: commandFile.dryRun, namespace: commandFile.namespace });
+        const formatter = commandFile.json ? new JsonOutputFormatter() : new HumanOutputFormatter();
+        process.stdout.write(`${formatter.format(response)}\n`);
+        process.exitCode = response.exitCode ?? 0;
+        return;
+      }
       const authority = authorityForCliArgs(args, metadataRegistry);
       const response = authority === 'admin'
         ? await server.adminCli(args)
@@ -324,7 +339,13 @@ export async function main() {
 }
 
 export function isExplicitLocalCommand(args: readonly string[]): boolean {
-  return (isStorageMigrateCommand(args) && args.includes('--local')) || (args.includes('--local') && emergencyCommandName(args) !== undefined);
+  return args.includes('--local') && (
+    isStorageMigrateCommand(args)
+    || emergencyCommandName(args) !== undefined
+    || moduleInstallCandidateId(args) !== undefined
+    || args.some((arg) => arg === 'init')
+    || args.filter((arg) => !arg.startsWith('-')).slice(0, 2).join(' ') === 'namespace create'
+  );
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

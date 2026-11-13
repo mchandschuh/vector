@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 /**
  * P3-27 fresh-process operator audit. Every fixture is created and removed via
  * public CLI commands; no repository, SQL, or Vitest setup is used.
@@ -8,6 +9,7 @@ const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -16,6 +18,9 @@ const STRICT = process.argv.includes('--strict');
 const REPORT = process.argv.includes('--report');
 const namespace = `p327audit${Date.now().toString(36)}`;
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const invariantSteps = {
   CORE_CARRY_POLICIES_ARE_EXECUTED: ['H1', 'B1', 'B2', 'B3', 'B4', 'B5'],
   NEVER_CARRY_IS_NON_PERSISTENT: ['B6', 'N1', 'N2'],
@@ -34,7 +39,7 @@ const policyCases = [
 ];
 function json(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function invoke(args) {
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' });
   return { args, stdout: result.stdout ?? '', stderr: result.stderr ?? '', exit: typeof result.status === 'number' ? result.status : 1 };
 }
 function step(id, purpose, args, expectedExit, check) {
@@ -148,4 +153,5 @@ console.log(`\n${'='.repeat(110)}\nAudit Summary\n${'='.repeat(110)}`);
 let proven = true;
 for (const item of steps) console.log(`${item.passed ? 'PASS' : 'FAIL'} ${item.id}`);
 for (const [invariant, required] of Object.entries(invariantSteps)) { const ok = required.every((id) => steps.some((item) => item.id === id && item.passed)); console.log(`${ok ? 'PROVEN' : 'NOT PROVEN'} ${invariant}`); proven &&= ok; }
+managedServer.stop();
 if (STRICT && (!proven || steps.some((item) => !item.passed) || !cleanupAttempted)) process.exit(1);

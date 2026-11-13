@@ -10,6 +10,9 @@ describe('thin CLI routing boundaries', () => {
     expect(isExplicitLocalCommand(['module', 'diagnose'])).toBe(false);
     expect(isExplicitLocalCommand(['doctor', '--assert-healthy', '--json'])).toBe(false);
     expect(isExplicitLocalCommand(['--local', 'doctor', '--json'])).toBe(true);
+    expect(isExplicitLocalCommand(['--local', 'module', 'install', 'fixture'])).toBe(true);
+    expect(isExplicitLocalCommand(['--local', 'init'])).toBe(true);
+    expect(isExplicitLocalCommand(['--local', 'namespace', 'create', 'default', '--json'])).toBe(true);
   });
 
   it('recognizes emergency recovery commands without treating normal commands as recovery', () => {

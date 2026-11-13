@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import pg from 'pg';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -15,6 +16,9 @@ const STRICT = process.argv.includes('--strict');
 const namespace = `p324compat${Date.now().toString(36)}`;
 const owner = 'compat-audit';
 const steps = [];
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const invariants = {
   TEMPORAL_POLICY_OWNER_UNAVAILABLE_FAILS_CLOSED: ['H1', 'B1', 'N1', 'N2'],
   TEMPORAL_HISTORY_RETAINS_CAPTURED_PROVENANCE_DURING_OWNER_LOSS: ['B1', 'B2'],
@@ -24,7 +28,7 @@ const invariants = {
 
 function json(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function run(id, title, purpose, args, expectedExit, assertions) {
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' }); const parsed = json(result.stdout ?? '') ?? json(result.stderr ?? ''); const exit = typeof result.status === 'number' ? result.status : 1;
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8' }); const parsed = json(result.stdout ?? '') ?? json(result.stderr ?? ''); const exit = typeof result.status === 'number' ? result.status : 1;
   let passed = exit === expectedExit;
   console.log(`\n${'-'.repeat(110)}\nSTEP ${id} — ${title}\nPurpose: ${purpose}\nUser-facing command: vector ${args.map(JSON.stringify).join(' ')}\nProcess invocation: ${TSX} ${CLI} ${args.map(JSON.stringify).join(' ')}\n--- STDOUT ---\n${(result.stdout ?? '').trim() || '(empty)'}\n--- STDERR ---\n${(result.stderr ?? '').trim() || '(empty)'}\n--- EXIT ---\n${exit}`);
   for (const [label, assertion] of assertions) { const ok = assertion(parsed); passed &&= ok; console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`); }
@@ -65,4 +69,5 @@ finally {
 console.log(`\n${'='.repeat(110)}\nAudit Summary\n${'='.repeat(110)}`);
 let proven = true; for (const step of steps) console.log(`${step.passed ? 'PASS' : 'FAIL'} ${step.id}`);
 for (const [id, required] of Object.entries(invariants)) { const pass = required.every((stepId) => steps.some((step) => step.id === stepId && step.passed)); console.log(`${pass ? 'PROVEN' : 'NOT PROVEN'} ${id} [${required.join(', ')}]`); proven &&= pass; }
+managedServer.stop();
 if (STRICT && (!proven || steps.some((step) => !step.passed))) process.exit(1);

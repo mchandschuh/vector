@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** Operator-facing audit for the relationships and explain command families. */
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -23,6 +25,9 @@ const resultById = new Map();
 let cleanupRegistered = false;
 let sourceRecordId;
 let raceTargetRecordId;
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const invariants = {
   HELP_DOCUMENTS_SURFACES: false,
   RELATIONSHIPS_ARE_GROUPED_WITH_DIRECTION: false,
@@ -48,7 +53,7 @@ function run(id, purpose, args, expectedExit, checks, blockedBy = []) {
   console.log(`\n${'='.repeat(100)}\n${id}: ${purpose}`);
   console.log(`User command: vector ${args.map(quote).join(' ')}`);
   console.log(`Process: ${TSX} ${CLI} ${args.map(quote).join(' ')}`);
-  const execution = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const execution = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   const stdout = execution.stdout || '';
   const stderr = execution.stderr || '';
   const exit = execution.status ?? 1;
@@ -65,7 +70,7 @@ function run(id, purpose, args, expectedExit, checks, blockedBy = []) {
 
 function start(args) {
   return new Promise((resolve) => {
-    const child = spawn(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(TSX, [CLI, ...args, ...databaseArgs], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
     let stdout = ''; let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; });
     child.stderr.on('data', (chunk) => { stderr += chunk; });
@@ -76,7 +81,7 @@ function start(args) {
 function cleanupNamespaces() {
   if (!cleanupRegistered) return;
   for (const namespace of [OTHER_NAMESPACE, NAMESPACE]) {
-    spawnSync(TSX, [CLI, '--local', ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], {
+    spawnSync(TSX, [CLI, ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], {
       cwd: ROOT,
       encoding: 'utf8',
       env: { ...process.env, FORCE_COLOR: '0' },
@@ -162,4 +167,5 @@ for (const result of results) console.log(`${result.status.toUpperCase()} ${resu
 for (const [name, proven] of Object.entries(invariants)) console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${name}`);
 const success = results.every((result) => result.status === 'pass') && Object.values(invariants).every(Boolean);
 console.log(success ? 'Relationships and explain audit PASS' : 'Relationships and explain audit FAIL');
+managedServer.stop();
 if (STRICT && !success) process.exit(1);
