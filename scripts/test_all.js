@@ -54,13 +54,15 @@ if (auditScripts.length === 0) {
   fail(`No audit scripts found in ${TEST_DIRECTORY}`);
 }
 
-const selectedAudits = manifestAudits.filter((audit) => audit.aggregateMode !== 'live' || allowLiveAgents);
-console.log(`Audit manifest v${manifest.version}: ${selectedAudits.length} selected audit(s) of ${manifestAudits.length}, mode=${requestedMode}, live-agents=${allowLiveAgents ? 'enabled' : 'disabled'}.`);
+const disabledAudits = manifestAudits.filter((audit) => audit.aggregateEnabled === false);
+const selectedAudits = manifestAudits.filter((audit) => audit.aggregateEnabled !== false && (audit.aggregateMode !== 'live' || allowLiveAgents));
+console.log(`Audit manifest v${manifest.version}: ${selectedAudits.length} selected audit(s) of ${manifestAudits.length}, disabled=${disabledAudits.length}, mode=${requestedMode}, live-agents=${allowLiveAgents ? 'enabled' : 'disabled'}.`);
 for (const audit of selectedAudits) console.log(`- ${audit.id} :: ${audit.type} :: ${audit.script} :: ${audit.invariantIds.length} invariant(s)`);
+for (const audit of disabledAudits) console.log(`- DISABLED ${audit.id} :: ${audit.script} :: ${audit.aggregateDisabledComment}`);
 if (checkOnly) {
   const modeErrors = unsupportedModeErrors(selectedAudits, requestedMode);
   if (modeErrors.length > 0) fail(`Audit mode validation failed:\n${modeErrors.map((error) => `- ${error}`).join('\n')}`);
-  printSummary(selectedAudits.map((audit) => ({ id: audit.id, script: audit.script, status: 'blocked', detail: 'not executed (--check)' })), requestedMode, true);
+  printSummary(selectedAudits.map((audit) => ({ id: audit.id, script: audit.script, status: 'blocked', detail: 'not executed (--check)' })), requestedMode, true, disabledAudits);
   console.log('Audit manifest validation passed. No audits were executed (--check).');
   process.exit(0);
 }
@@ -94,7 +96,7 @@ for (const audit of selectedAudits) {
   outcomes.push({ id: audit.id, script: audit.script, ...classifyAggregateAuditOutcome(audit, result) });
 }
 
-const summary = printSummary(outcomes, requestedMode, false);
+const summary = printSummary(outcomes, requestedMode, false, disabledAudits);
 if (summary.failed > 0 || (requestedMode === 'strict' && summary.blocked > 0)) {
   process.exit(1);
 }
@@ -116,6 +118,7 @@ function validateManifest(audits, discoveredScripts, listedScripts) {
     if (audit.nodeArgs !== undefined && (!Array.isArray(audit.nodeArgs) || !audit.nodeArgs.every((arg) => typeof arg === 'string' && arg.length > 0))) errors.push(`audit '${audit.id ?? '<unknown>'}' nodeArgs must be non-empty strings.`);
     try { validateLiveMetadata(audit, audit.id ?? '<unknown>'); } catch (error) { errors.push(error.message); }
     if (audit.aggregateMode !== undefined && !['default', 'live'].includes(audit.aggregateMode)) errors.push(`audit '${audit.id ?? '<unknown>'}' aggregateMode must be default or live.`);
+    if (audit.aggregateEnabled === false && (typeof audit.aggregateDisabledComment !== 'string' || audit.aggregateDisabledComment.length === 0)) errors.push(`audit '${audit.id ?? '<unknown>'}' disabled aggregate owner requires aggregateDisabledComment.`);
     if (audit.aggregateMode === 'live' && audit.liveOwner !== true) errors.push(`audit '${audit.id ?? '<unknown>'}' live aggregate owner must declare liveOwner=true.`);
     if (!Array.isArray(audit.supportedModes) || !audit.supportedModes.includes('default')) errors.push(`audit '${audit.id ?? '<unknown>'}' must support default mode.`);
     if (!Array.isArray(audit.invariantIds) || audit.invariantIds.length === 0 || !audit.invariantIds.every((id) => typeof id === 'string' && id.length > 0)) errors.push(`audit '${audit.id ?? '<unknown>'}' requires non-empty invariantIds.`);
@@ -140,12 +143,13 @@ function unsupportedModeErrors(audits, mode) {
   return audits.filter((audit) => !audit.supportedModes.includes(mode)).map((audit) => `audit '${audit.id}' does not support ${mode} mode.`);
 }
 
-function printSummary(outcomes, mode, check) {
+function printSummary(outcomes, mode, check, disabledAudits = []) {
   const summary = {
     total: outcomes.length,
     passed: outcomes.filter((outcome) => outcome.status === 'passed').length,
     failed: outcomes.filter((outcome) => outcome.status === 'failed').length,
     blocked: outcomes.filter((outcome) => outcome.status === 'blocked').length,
+    disabled: disabledAudits.length,
     mode,
     checkOnly: check,
     exitCode: check ? 0 : (outcomes.some((outcome) => outcome.status === 'failed') || (mode === 'strict' && outcomes.some((outcome) => outcome.status === 'blocked')) ? 1 : 0),
@@ -153,6 +157,8 @@ function printSummary(outcomes, mode, check) {
   };
   console.log(`\n${'='.repeat(110)}\nAggregate audit summary`);
   console.log(`Total: ${summary.total}; passed: ${summary.passed}; failed: ${summary.failed}; blocked: ${summary.blocked}; overall exit: ${summary.exitCode}.`);
+  console.log(`Disabled aggregate owners: ${summary.disabled}.`);
+  for (const audit of disabledAudits) console.log(`- DISABLED ${audit.id} (${audit.script}): ${audit.aggregateDisabledComment}`);
   for (const outcome of outcomes.filter((entry) => entry.status !== 'passed')) {
     console.log(`- ${outcome.status.toUpperCase()} ${outcome.id} (${outcome.script}): ${outcome.detail}${outcome.firstFailingStep ? `; first failing step: ${outcome.firstFailingStep}` : ''}`);
   }
