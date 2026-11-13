@@ -13,6 +13,7 @@ export const namespaceCreateCommand: VdbCommandModule<NamespaceCreateInput, Name
   name: 'namespace create',
   command: 'namespace create <name>',
   describe: 'Create a namespace',
+  authorityClass: 'admin',
   examples: ['vector namespace create project-alpha --description "Project Alpha records"'],
   supportsCommandFile: true,
 

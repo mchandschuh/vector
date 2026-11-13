@@ -42,6 +42,7 @@ export const initCommand: VdbCommandModule<InitInput, InitResult> = {
   name: 'init',
   command: 'init',
   describe: 'Install or upgrade core bootstrap schemas and definitions after storage migration',
+  authorityClass: 'admin',
   examples: [
     'vector init',
   ],

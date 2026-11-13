@@ -155,6 +155,7 @@ export function prepareBuiltinCommand(module: VdbCommandModule): VdbCommandModul
   return {
     ...module,
     moduleSource: 'builtin',
+    authorityClass: module.authorityClass ?? 'user',
     supportsCommandFile: true,
     inputSchema: module.inputSchema ?? builtinCommandInputSchema(module.name),
   };

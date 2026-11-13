@@ -54,6 +54,7 @@ export const embeddingsRequeueCommand: VdbCommandModule<EmbeddingsRequeueInput, 
   name: 'embeddings requeue',
   command: 'embeddings requeue',
   describe: 'Re-queue every eligible current record for recalculation under the currently configured embedding provider/model (P5A-09)',
+  authorityClass: 'maintenance',
   examples: [
     'vector embeddings requeue',
     'vector embeddings requeue --namespace myns --namespace otherns',

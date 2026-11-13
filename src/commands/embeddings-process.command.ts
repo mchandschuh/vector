@@ -40,6 +40,7 @@ export const embeddingsProcessCommand: VdbCommandModule<EmbeddingsProcessInput, 
   name: 'embeddings process',
   command: 'embeddings process',
   describe: 'Process the embedding queue (claim, embed, write completed/failed outcomes)',
+  authorityClass: 'maintenance',
   examples: [
     'vector embeddings process',
     'vector embeddings process --namespace myns --namespace otherns',

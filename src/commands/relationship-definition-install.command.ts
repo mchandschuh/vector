@@ -11,6 +11,7 @@ export const relationshipDefinitionInstallCommand: VdbCommandModule<Relationship
   name: 'relationship definition install',
   command: 'relationship definition install',
   describe: 'Install or upgrade an immutable relationship policy definition',
+  authorityClass: 'admin',
   examples: ['vector relationship definition install --definition \'{"logicalId":"policy-always","predicate":"carries","category":"logical","carryPolicy":"always","ownerModuleId":"audit","ownerModuleVersion":"1"}\' --json'],
   supportsCommandFile: true,
   builder(yargs: Argv): Argv { return yargs.option('definition', { type: 'string', demandOption: 'Definition JSON is required', description: 'Complete relationship policy definition JSON' }); },

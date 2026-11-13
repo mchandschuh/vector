@@ -74,6 +74,7 @@ export const doctorCommand: VdbCommandModule<DoctorInput, DoctorResult> = {
   name: 'doctor',
   command: 'doctor',
   describe: 'Check configuration, database, migrations, namespace, and embedding readiness',
+  authorityClass: 'maintenance',
   examples: ['vector doctor', 'vector doctor --namespace research --json', 'vector doctor --assert-healthy --json'],
   supportsCommandFile: true,
 

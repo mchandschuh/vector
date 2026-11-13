@@ -5,12 +5,12 @@ import { DEFAULT_VECTOR_SERVER_ENDPOINT, resolveVectorServerEndpoint, VectorServ
 const servers: Server[] = [];
 afterEach(async () => { await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve())))); });
 
-async function endpoint(handler: (body: unknown, headers: Record<string, string | string[] | undefined>) => { status?: number; body: unknown; contentType?: string }): Promise<string> {
+async function endpoint(handler: (body: unknown, headers: Record<string, string | string[] | undefined>, path: string) => { status?: number; body: unknown; contentType?: string }): Promise<string> {
   const server = createServer(async (request, response) => {
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(Buffer.from(chunk));
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
-    const result = handler(body, request.headers);
+    const result = handler(body, request.headers, request.url ?? '/');
     const serialized = JSON.stringify(result.body);
     response.writeHead(result.status ?? 200, { 'content-type': result.contentType ?? 'application/json', 'content-length': String(Buffer.byteLength(serialized)) });
     response.end(serialized);
@@ -51,6 +51,15 @@ describe('Vector server client transport', () => {
     expect(response.action).toBe('command-file');
     expect(seen).toHaveBeenCalledWith({ command: 'help', args: {} }, expect.objectContaining({ 'x-correlation-id': 'corr-1', 'idempotency-key': 'idem-1' }));
     expect(() => new VectorServerClient({ endpoint: '' })).toThrowError(VectorServerTransportError);
+  });
+
+  it('targets maintenance and admin endpoints explicitly', async () => {
+    const paths: string[] = [];
+    const url = await endpoint((_body, _headers, path) => { paths.push(path); return { body: { action: 'cli', stdout: 'ok', stderr: '', exitCode: 0 } }; });
+    const client = new VectorServerClient({ endpoint: url });
+    await client.maintenanceCli(['doctor']);
+    await client.adminCli(['module', 'install', 'fixture']);
+    expect(paths).toEqual(['/v1/maintenance/cli', '/v1/admin/cli']);
   });
 
   it('maps unavailable, malformed, oversized, and sanitized server failures', async () => {

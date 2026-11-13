@@ -78,6 +78,7 @@ export const embeddingsStatusCommand: VdbCommandModule<EmbeddingsStatusInput, Em
   name: 'embeddings status',
   command: 'embeddings status',
   describe: 'Report embedding queue depth, rolling-window throughput, and ETA (P5A-07)',
+  authorityClass: 'maintenance',
   examples: [
     'vector embeddings status',
     'vector embeddings status --json',

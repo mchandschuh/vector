@@ -19,6 +19,7 @@ export const embeddingsReconcileCommand: VdbCommandModule<EmbeddingsReconcileInp
   name: 'embeddings reconcile',
   command: 'embeddings reconcile',
   describe: 'Detect and transactionally repair missing, stale, failed, and contradictory embeddings',
+  authorityClass: 'maintenance',
   examples: [
     'vector embeddings reconcile --namespace janus --json',
     'vector embeddings reconcile --all-records --all-record-versions --json',

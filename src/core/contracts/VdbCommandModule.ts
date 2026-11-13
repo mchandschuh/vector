@@ -1,5 +1,6 @@
 import type { Argv } from 'yargs';
 import type { VdbCommandContext } from './VdbCommandContext.js';
+import type { CommandAuthorityClass } from '../cli/commandAuthority.js';
 
 /**
  * A command module for the vdb CLI.
@@ -25,6 +26,8 @@ export interface VdbCommandModule<TInput = unknown, TResult = unknown> {
    * Description of the command.
    */
   readonly describe: string;
+  /** Minimum server endpoint authority required to execute this command. */
+  readonly authorityClass?: CommandAuthorityClass;
 
   /**
    * Example usage strings for the command.

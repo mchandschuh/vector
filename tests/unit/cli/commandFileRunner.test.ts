@@ -73,6 +73,15 @@ describe('command-file runner', () => {
     ]);
   });
 
+  it('preflights endpoint authority before executing any command-file entry', async () => {
+    const run = vi.fn(async () => ({ ok: true }));
+    const registry = new InMemoryCommandRegistry();
+    registry.register({ ...command('admin-action', run), authorityClass: 'admin' });
+
+    await expect(runCommandFiles([await file([{ command: 'admin-action', args: {} }])], registry, { ...runtime(), commandAuthorityClass: 'user' })).rejects.toMatchObject({ code: 'COMMAND_AUTHORITY_DENIED' });
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it.each([
     { tagsAny: [7] }, { tagsAll: ['reviewed', 'reviewed'] }, { limit: 0 }, { limit: 1001 }, { mode: 'invalid' }, { unknownFilter: true },
   ])('rejects unsafe search command-file arguments before execution: %o', async (invalid) => {

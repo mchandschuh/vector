@@ -4,7 +4,7 @@ import type { VdbCommandModule } from '../../core/contracts/VdbCommandModule.js'
 import type { MappedError } from '../../core/contracts/ErrorMapper.js';
 
 export interface LoadedDomainModuleOwner { readonly moduleId: string; readonly moduleVersion: string; readonly loadState: 'loaded'; }
-export interface CommandModuleListItem { readonly name: string; readonly apiVersion: 1; readonly supportsCommandFile: boolean; readonly hasInputSchema: boolean; readonly source: 'builtin' | 'custom'; readonly modulePath?: string; readonly domainModule?: LoadedDomainModuleOwner; }
+export interface CommandModuleListItem { readonly name: string; readonly apiVersion: 1; readonly supportsCommandFile: boolean; readonly hasInputSchema: boolean; readonly authorityClass: 'user' | 'maintenance' | 'admin'; readonly source: 'builtin' | 'custom'; readonly modulePath?: string; readonly domainModule?: LoadedDomainModuleOwner; }
 export interface CommandModuleRuntimeSummary { readonly state: 'active' | 'startup-failed'; readonly loadedDomainModuleCount: number; readonly startupFailure?: MappedError; }
 export interface GenericCoreCapabilitySummary { readonly assertions: true; readonly mutationPlans: true; }
 export interface CommandModuleListResult {
@@ -31,7 +31,7 @@ export const commandModuleListCommand: VdbCommandModule<Record<string, never>, C
       for (const command of loaded.module.commands) ownership.set(command.name, owner);
     }
     const modules = context.registry.getAll()
-      .map((module) => ({ name: module.name, apiVersion: module.apiVersion, supportsCommandFile: module.supportsCommandFile, hasInputSchema: Boolean(module.inputSchema || module.schemaPath), source: module.moduleSource ?? 'builtin', modulePath: module.modulePath, domainModule: ownership.get(module.name) }))
+      .map((module) => ({ name: module.name, apiVersion: module.apiVersion, supportsCommandFile: module.supportsCommandFile, hasInputSchema: Boolean(module.inputSchema || module.schemaPath), source: module.moduleSource ?? 'builtin', modulePath: module.modulePath, authorityClass: module.authorityClass ?? 'user', domainModule: ownership.get(module.name) }))
       .sort((left, right) => left.name.localeCompare(right.name));
     return { modules, total: modules.length, runtime: { state: context.moduleStartupFailure ? 'startup-failed' : 'active', loadedDomainModuleCount: loadedModules.length, startupFailure: context.moduleStartupFailure }, capabilities: { assertions: true, mutationPlans: true } };
   },

@@ -85,6 +85,7 @@ export const storageMigrateCommand: VdbCommandModule<StorageMigrateInput, Storag
   name: 'storage migrate',
   command: 'storage migrate',
   describe: 'Offline DevOps operation: apply PostgreSQL migrations',
+  authorityClass: 'admin',
   examples: [
     'vector storage migrate --json',
     'vector storage migrate --reset --json',

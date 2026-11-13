@@ -23,6 +23,7 @@ export interface CommandSchemaResult {
   supportsCommandFile: boolean;
   schemaPath?: string;
   hasInputSchema: boolean;
+  authorityClass: 'user' | 'maintenance' | 'admin';
   /** Inline JSON Schema for normalized input, when the module declares one. */
   inputSchema?: Record<string, unknown>;
 }
@@ -52,6 +53,7 @@ export const commandSchemaCommand: VdbCommandModule<CommandSchemaInput, CommandS
       supportsCommandFile: true,
       schemaPath: module.schemaPath,
       hasInputSchema: Boolean(module.inputSchema || module.schemaPath),
+      authorityClass: module.authorityClass ?? 'user',
       inputSchema: module.inputSchema,
     };
   },

@@ -118,14 +118,55 @@ describe('Vector command-file HTTP server', () => {
     const address = started.address;
     if (!address || typeof address === 'string') throw new Error('Expected TCP address');
     expect(await call(address.port, 'POST', '/v1/cli', { args: ['search', 'needle'] })).toEqual({ status: 200, body: { action: 'cli', stdout: 'handled search needle', stderr: '', exitCode: 0 } });
-    expect(executeCli).toHaveBeenCalledWith(['search', 'needle']);
+    expect(executeCli).toHaveBeenCalledWith(['search', 'needle'], 'user');
   });
   it('reports liveness and executes a JSON command document', async () => {
     const { port, executeCommandFile } = await start();
     expect(await call(port, 'GET', '/healthz')).toMatchObject({ status: 200, body: { status: 'ok', live: true } });
     expect(await call(port, 'GET', '/readyz')).toMatchObject({ status: 200, body: { status: 'ok', ready: true } });
     expect(await call(port, 'POST', '/v1/command-file', { command: 'help', args: {} })).toEqual({ status: 200, body: { action: 'command-file', results: [{ command: 'help', result: { ok: true } }], total: 1, dryRun: false } });
-    expect(executeCommandFile).toHaveBeenCalledWith({ command: 'help', args: {} });
+    expect(executeCommandFile).toHaveBeenCalledWith({ command: 'help', args: {} }, 'user');
+  });
+
+  it('routes maintenance and admin CLI endpoints with distinct authority classes', async () => {
+    const executeCli = vi.fn(async (args: readonly string[]) => ({ stdout: args.join(' '), stderr: '', exitCode: 0 }));
+    const server = createVectorHttpServer({ executeCommandFile: vi.fn(), executeCli });
+    const started = await listenVectorHttpServer(server, '127.0.0.1', 0);
+    servers.push(started);
+    const address = started.address;
+    if (!address || typeof address === 'string') throw new Error('Expected TCP address');
+
+    await call(address.port, 'POST', '/v1/maintenance/cli', { args: ['doctor'] });
+    await call(address.port, 'POST', '/v1/admin/cli', { args: ['module', 'install', 'fixture'] });
+
+    expect(executeCli).toHaveBeenNthCalledWith(1, ['doctor'], 'maintenance');
+    expect(executeCli).toHaveBeenNthCalledWith(2, ['module', 'install', 'fixture'], 'admin');
+  });
+
+  it('rejects unsupported authority routes without invoking a runtime callback', async () => {
+    const executeCli = vi.fn();
+    const server = createVectorHttpServer({ executeCommandFile: vi.fn(), executeCli });
+    const started = await listenVectorHttpServer(server, '127.0.0.1', 0);
+    servers.push(started);
+    const address = started.address;
+    if (!address || typeof address === 'string') throw new Error('Expected TCP address');
+    expect(await call(address.port, 'POST', '/v1/unknown/cli', { args: ['doctor'] })).toMatchObject({ status: 404, body: { error: 'NOT_FOUND' } });
+    expect(executeCli).not.toHaveBeenCalled();
+  });
+
+  it('routes maintenance and admin command-file endpoints with distinct authority classes', async () => {
+    const executeCommandFile = vi.fn(async (document: unknown) => [{ command: (document as { command: string }).command, result: { ok: true } }]);
+    const server = createVectorHttpServer({ executeCommandFile });
+    const started = await listenVectorHttpServer(server, '127.0.0.1', 0);
+    servers.push(started);
+    const address = started.address;
+    if (!address || typeof address === 'string') throw new Error('Expected TCP address');
+
+    await call(address.port, 'POST', '/v1/maintenance/command-file', { command: 'doctor', args: {} });
+    await call(address.port, 'POST', '/v1/admin/command-file', { command: 'init', args: {} });
+
+    expect(executeCommandFile).toHaveBeenNthCalledWith(1, { command: 'doctor', args: {} }, 'maintenance');
+    expect(executeCommandFile).toHaveBeenNthCalledWith(2, { command: 'init', args: {} }, 'admin');
   });
 
   it('returns a failed readiness response without affecting liveness', async () => {

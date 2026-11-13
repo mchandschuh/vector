@@ -6,7 +6,7 @@ export interface ModuleListInput { readonly namespace?: string; }
 export interface ModuleListResult { readonly modules: readonly import('../core/modules/moduleInstallation.js').ModuleInstallationReport[]; readonly runtime: 'active' | 'startup-failed'; readonly startupFailure?: MappedError; readonly diagnostics: readonly { code: string; message: string }[]; }
 
 export const moduleListCommand: VdbCommandModule<ModuleListInput, ModuleListResult> = {
-  apiVersion: 1, name: 'module list', command: 'module list', describe: 'List persisted domain module installations and runtime availability', examples: ['vector module list --json'], supportsCommandFile: true,
+  apiVersion: 1, name: 'module list', command: 'module list', describe: 'List persisted domain module installations and runtime availability', examples: ['vector module list --json'], authorityClass: 'maintenance', supportsCommandFile: true,
   builder(yargs: Argv): Argv { return yargs; },
   parse(argv: unknown): ModuleListInput { const args = argv as { namespace?: string }; return { namespace: args.namespace }; },
   async run(input, context) {

@@ -6,7 +6,7 @@ import type { ModuleDiagnostic } from '../core/modules/moduleInstallation.js';
 export interface ModuleDiagnoseInput { readonly namespace?: string; }
 export interface ModuleDiagnoseResult { readonly diagnostics: readonly ModuleDiagnostic[]; readonly runtime: 'active' | 'startup-failed'; readonly startupFailure?: MappedError; }
 export const moduleDiagnoseCommand: VdbCommandModule<ModuleDiagnoseInput, ModuleDiagnoseResult> = {
-  apiVersion: 1, name: 'module diagnose', command: 'module diagnose', describe: 'Diagnose unavailable, incompatible, and inactive domain modules', examples: ['vector module diagnose --json'], supportsCommandFile: true,
+  apiVersion: 1, name: 'module diagnose', command: 'module diagnose', describe: 'Diagnose unavailable, incompatible, and inactive domain modules', examples: ['vector module diagnose --json'], authorityClass: 'maintenance', supportsCommandFile: true,
   builder(yargs: Argv): Argv { return yargs; },
   parse(argv: unknown): ModuleDiagnoseInput { const args = argv as { namespace?: string }; return { namespace: args.namespace }; },
   async run(input, context) {

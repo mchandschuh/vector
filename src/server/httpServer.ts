@@ -3,12 +3,13 @@ import { DefaultErrorMapper } from '../core/contracts/ErrorMapper.js';
 import { parseCommandFileDocument, type CommandFileRunResult } from '../core/cli/commandFileRunner.js';
 import { DurableOperationConflictError, DurableOperationService, DurableOperationValidationError } from '../core/operations/index.js';
 import type { WorkerControlProtocol } from './workerControlProtocol.js';
+import type { CommandAuthorityClass } from '../core/cli/commandAuthority.js';
 
 export const DEFAULT_HTTP_MAX_BODY_BYTES = 1024 * 1024;
 
 export interface VectorHttpServerOptions {
-  readonly executeCommandFile: (document: unknown) => Promise<CommandFileRunResult[]>;
-  readonly executeCli?: (args: readonly string[]) => Promise<{ stdout: string; stderr: string; exitCode: number }>;
+  readonly executeCommandFile: (document: unknown, authorityClass: CommandAuthorityClass) => Promise<CommandFileRunResult[]>;
+  readonly executeCli?: (args: readonly string[], authorityClass: CommandAuthorityClass) => Promise<{ stdout: string; stderr: string; exitCode: number }>;
   readonly operations?: DurableOperationService;
   readonly operationSourceAuthority?: string;
   readonly workerProtocol?: WorkerControlProtocol;
@@ -78,7 +79,7 @@ function mappedError(error: unknown): { statusCode: number; body: Record<string,
   }
   const mapper = new DefaultErrorMapper();
   const mapped = mapper.map(error);
-  const statusCode = mapped.code === 'COMMAND_NOT_FOUND' || mapped.code === 'COMMAND_SCHEMA_VALIDATION_FAILED' || mapped.code === 'COMMAND_ERROR' ? 400 : 500;
+  const statusCode = mapped.code === 'COMMAND_AUTHORITY_DENIED' ? 403 : mapped.code === 'COMMAND_NOT_FOUND' || mapped.code === 'COMMAND_SCHEMA_VALIDATION_FAILED' || mapped.code === 'COMMAND_ERROR' ? 400 : 500;
   return { statusCode, body: { error: mapped.code, message: mapper.getMessage(mapped.code), ...(mapped.details === undefined ? {} : { details: mapped.details }) } };
 }
 
@@ -94,6 +95,13 @@ function operationIdFromPath(path: string): string | null {
 function workerActionFromPath(path: string): string | null {
   const match = /^\/v1\/worker\/([a-z-]+)$/.exec(path);
   return match ? match[1]! : null;
+}
+
+function authorityEndpoint(path: string, suffix: 'cli' | 'command-file'): CommandAuthorityClass | undefined {
+  if (path === `/v1/${suffix}`) return 'user';
+  if (path === `/v1/maintenance/${suffix}`) return 'maintenance';
+  if (path === `/v1/admin/${suffix}`) return 'admin';
+  return undefined;
 }
 
 function publicWorkerClaim(value: Awaited<ReturnType<WorkerControlProtocol['claim']>>): unknown {
@@ -187,15 +195,17 @@ export function createVectorHttpServer(options: VectorHttpServerOptions): Server
         writeJson(response, submitted.replayed ? 200 : 202, { action: 'operation-submitted', operationId: submitted.operation.operationId, statusUrl: `/v1/operations/${encodeURIComponent(submitted.operation.operationId)}`, replayed: submitted.replayed, operation: publicOperation(submitted.operation) });
         return;
       }
-      if (request.method !== 'POST' || path !== '/v1/command-file') {
-        if (request.method === 'POST' && path === '/v1/cli' && options.executeCli) {
-          if (requestContentType(request) !== 'application/json') throw new HttpRequestError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
-          const payload = await readJsonBody(request, maxBodyBytes);
-          if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { args?: unknown }).args) || !(payload as { args: unknown[] }).args.every((arg) => typeof arg === 'string')) throw new HttpRequestError(400, 'INVALID_CLI_REQUEST', 'CLI request args must be an array of strings.');
-          const result = await enqueue(() => options.executeCli!((payload as { args: string[] }).args));
-          writeJson(response, 200, { action: 'cli', ...result });
-          return;
-        }
+      const cliAuthority = request.method === 'POST' ? authorityEndpoint(path, 'cli') : undefined;
+      if (request.method === 'POST' && cliAuthority !== undefined && options.executeCli) {
+        if (requestContentType(request) !== 'application/json') throw new HttpRequestError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
+        const payload = await readJsonBody(request, maxBodyBytes);
+        if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { args?: unknown }).args) || !(payload as { args: unknown[] }).args.every((arg) => typeof arg === 'string')) throw new HttpRequestError(400, 'INVALID_CLI_REQUEST', 'CLI request args must be an array of strings.');
+        const result = await enqueue(() => options.executeCli!((payload as { args: string[] }).args, cliAuthority));
+        writeJson(response, 200, { action: 'cli', ...result });
+        return;
+      }
+      const commandFileAuthority = request.method === 'POST' ? authorityEndpoint(path, 'command-file') : undefined;
+      if (request.method !== 'POST' || commandFileAuthority === undefined) {
         request.resume();
         writeJson(response, 404, { error: 'NOT_FOUND', message: 'The requested endpoint was not found.' });
         return;
@@ -206,7 +216,7 @@ export function createVectorHttpServer(options: VectorHttpServerOptions): Server
       }
       const document = await readJsonBody(request, maxBodyBytes);
       parseCommandFileDocument(document);
-      const results = await enqueue(() => options.executeCommandFile(document));
+      const results = await enqueue(() => options.executeCommandFile(document, commandFileAuthority));
       const exitCode = results.find((result) => result.exitCode !== undefined)?.exitCode;
       writeJson(response, 200, { action: 'command-file', results, total: results.length, dryRun: false, ...(exitCode === undefined ? {} : { exitCode }) });
     } catch (error) {

@@ -42,6 +42,7 @@ export const embeddingsRecomputeCommand: VdbCommandModule<EmbeddingsRecomputeInp
   name: 'embeddings recompute',
   command: 'embeddings recompute',
   describe: 'Detect, requeue, process, and verify missing or stale embeddings',
+  authorityClass: 'maintenance',
   examples: [
     'vector embeddings recompute --namespace janus --all-record-versions --json',
     'vector embeddings recompute --dry-run --namespace janus --json',

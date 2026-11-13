@@ -11,6 +11,7 @@ export const namespaceDeleteCommand: VdbCommandModule<NamespaceDeleteInput, Name
   name: 'namespace delete',
   command: 'namespace delete <name>',
   describe: 'Permanently delete an empty namespace; --force is required when it contains data',
+  authorityClass: 'admin',
   examples: ['vector namespace delete test-workspace', 'vector namespace delete test-workspace --force'],
   supportsCommandFile: true,
 

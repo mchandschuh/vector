@@ -4,6 +4,7 @@ import { RegistryCollisionError } from './RegistryCollisionError.js';
 import { AssertionContractError, AssertionNotFoundError } from '../assertions/errors.js';
 import { MutationPlanConflictError, MutationPlanValidationError } from '../mutations/errors.js';
 import { WorkflowCapabilityUnavailableError, WorkflowTargetContractError, WorkflowTargetRegistrationConflictError } from '../workflow/errors.js';
+import { CommandAuthorityError } from '../cli/commandAuthority.js';
 
 /**
  * Error code definitions for vdb errors.
@@ -43,6 +44,7 @@ export const VdbErrorCode = {
   COMMAND_ERROR: 'COMMAND_ERROR',
   COMMAND_SCHEMA_VALIDATION_FAILED: 'COMMAND_SCHEMA_VALIDATION_FAILED',
   COMMAND_NOT_FOUND: 'COMMAND_NOT_FOUND',
+  COMMAND_AUTHORITY_DENIED: 'COMMAND_AUTHORITY_DENIED',
 
   // Evidence errors
   EVIDENCE_REQUIRED: 'EVIDENCE_REQUIRED',
@@ -160,6 +162,7 @@ export class DefaultErrorMapper implements ErrorMapper {
     if (error instanceof WorkflowCapabilityUnavailableError) return { code: VdbErrorCode.WORKFLOW_CAPABILITY_UNAVAILABLE, message: error.message, details: { reasonCode: error.reasonCode }, cause: error };
     if (error instanceof WorkflowTargetContractError) return { code: VdbErrorCode.WORKFLOW_CONTRACT_INVALID, message: error.message, details: { reasonCode: error.reasonCode }, cause: error };
     if (error instanceof WorkflowTargetRegistrationConflictError) return { code: VdbErrorCode.WORKFLOW_TARGET_REGISTRATION_CONFLICT, message: error.message, cause: error };
+    if (error instanceof CommandAuthorityError) return { code: VdbErrorCode.COMMAND_AUTHORITY_DENIED, message: 'The command is not authorized for this endpoint.', details: { command: error.command, commandAuthority: error.commandAuthority, endpointAuthority: error.endpointAuthority }, cause: error };
     const postgres = classifyPostgresError(error);
     if (postgres?.kind === 'retryable') return { code: VdbErrorCode.CONCURRENT_MODIFICATION, message: this.getMessage(VdbErrorCode.CONCURRENT_MODIFICATION), cause: error };
     if (postgres?.kind === 'unique') return { code: VdbErrorCode.ALREADY_EXISTS, message: this.getMessage(VdbErrorCode.ALREADY_EXISTS), cause: error };
@@ -242,6 +245,7 @@ export class DefaultErrorMapper implements ErrorMapper {
       [VdbErrorCode.COMMAND_ERROR]: 'A command error occurred',
       [VdbErrorCode.COMMAND_SCHEMA_VALIDATION_FAILED]: 'Command schema validation failed',
       [VdbErrorCode.COMMAND_NOT_FOUND]: 'The command was not found',
+      [VdbErrorCode.COMMAND_AUTHORITY_DENIED]: 'The command is not authorized for this endpoint',
       [VdbErrorCode.EVIDENCE_REQUIRED]: 'Evidence is required for this operation',
       [VdbErrorCode.EVIDENCE_INVALID]: 'The provided evidence is invalid',
       [VdbErrorCode.VERSION_ERROR]: 'A version error occurred',

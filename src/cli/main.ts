@@ -20,6 +20,7 @@ import { startCliRuntime, startEmergencyCliRuntime, startStorageMigrationRuntime
 import { storageMigrateCommand } from '../commands/storage-migrate.command.js';
 import { parseCliDatabaseArgs } from '../core/config/resolveConfig.js';
 import { VectorServerClient, VectorServerTransportError } from '../server/clientTransport.js';
+import { authorityForCliArgs } from '../core/cli/commandAuthority.js';
 
 export interface CreateCliOptions {
   adapterDeps?: Parameters<typeof toYargsCommand>[1];
@@ -240,7 +241,7 @@ export function isStorageMigrateCommand(args: readonly string[]): boolean {
 }
 
 async function runStorageMigrationCommand(args: readonly string[]): Promise<boolean> {
-  if (!isStorageMigrateCommand(args)) return false;
+  if (!isStorageMigrateCommand(args) || !args.includes('--local')) return false;
   const runtime = await startStorageMigrationRuntime({ command: storageMigrateCommand, cliArgs: parseCliDatabaseArgs(args) });
   try {
     const cli = createCli([...runtime.commands], { adapterDeps: { runtimeContext: runtime.context, registry: runtime.registry } });
@@ -252,6 +253,9 @@ async function runStorageMigrationCommand(args: readonly string[]): Promise<bool
 }
 
 async function runEmergencyCommand(startupError: unknown, args: readonly string[]): Promise<boolean> {
+  // Recovery remains available only when the operator explicitly requested the local path;
+  // an unavailable managed server must not silently start a competing runtime.
+  if (!args.includes('--local')) return false;
   const name = emergencyCommandName(args);
   if (!name) return false;
   const mapped = new DefaultErrorMapper().map(startupError);
@@ -270,7 +274,15 @@ export async function main() {
   try {
     if (await runStorageMigrationCommand(args)) return;
     if (!isExplicitLocalCommand(args)) {
-      const response = await new VectorServerClient().cli(args);
+      const server = new VectorServerClient();
+      const metadataRegistry = new InMemoryCommandRegistry();
+      for (const command of await discoverBuiltinCommands()) metadataRegistry.register(command);
+      const authority = authorityForCliArgs(args, metadataRegistry);
+      const response = authority === 'admin'
+        ? await server.adminCli(args)
+        : authority === 'maintenance'
+          ? await server.maintenanceCli(args)
+          : await server.cli(args);
       if (response.stdout) process.stdout.write(response.stdout.endsWith('\n') ? response.stdout : `${response.stdout}\n`);
       if (response.stderr) process.stderr.write(response.stderr.endsWith('\n') ? response.stderr : `${response.stderr}\n`);
       process.exitCode = response.exitCode;
@@ -312,9 +324,7 @@ export async function main() {
 }
 
 export function isExplicitLocalCommand(args: readonly string[]): boolean {
-  if (args.includes('--local')) return true;
-  if (isStorageMigrateCommand(args)) return true;
-  return emergencyCommandName(args) !== undefined;
+  return (isStorageMigrateCommand(args) && args.includes('--local')) || (args.includes('--local') && emergencyCommandName(args) !== undefined);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

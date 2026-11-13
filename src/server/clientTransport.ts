@@ -115,6 +115,18 @@ export class VectorServerClient {
   }
 
   async commandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/command-file', document, metadata);
+  }
+
+  async maintenanceCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/maintenance/command-file', document, metadata);
+  }
+
+  async adminCommandFile(document: unknown, metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCommandFileResponse> {
+    return this.commandFileAt('/v1/admin/command-file', document, metadata);
+  }
+
+  private async commandFileAt(path: string, document: unknown, metadata: VectorServerRequestMetadata): Promise<VectorServerCommandFileResponse> {
     const body = JSON.stringify(document);
     if (body === undefined) throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'Command document must be JSON-serializable.');
     if (Buffer.byteLength(body) > this.maxRequestBytes) {
@@ -128,7 +140,7 @@ export class VectorServerClient {
     };
     let response: { statusCode: number; headers: IncomingHttpHeaders; body: Buffer };
     try {
-      response = await makeRequest(this.endpointFor('/v1/command-file'), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
+      response = await makeRequest(this.endpointFor(path), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
     } catch (error) {
       if (error instanceof VectorServerTransportError) throw error;
       throw new VectorServerTransportError('VECTOR_SERVER_UNAVAILABLE', 'The Vector server could not be reached.');
@@ -151,6 +163,18 @@ export class VectorServerClient {
   }
 
   async cli(args: readonly string[], metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCliResponse> {
+    return this.cliAt('/v1/cli', args, metadata);
+  }
+
+  async maintenanceCli(args: readonly string[], metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCliResponse> {
+    return this.cliAt('/v1/maintenance/cli', args, metadata);
+  }
+
+  async adminCli(args: readonly string[], metadata: VectorServerRequestMetadata = {}): Promise<VectorServerCliResponse> {
+    return this.cliAt('/v1/admin/cli', args, metadata);
+  }
+
+  private async cliAt(path: string, args: readonly string[], metadata: VectorServerRequestMetadata): Promise<VectorServerCliResponse> {
     const body = JSON.stringify({ args });
     if (Buffer.byteLength(body) > this.maxRequestBytes) {
       throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', 'CLI arguments exceed the configured request size limit.');
@@ -163,7 +187,7 @@ export class VectorServerClient {
     };
     let response: { statusCode: number; headers: IncomingHttpHeaders; body: Buffer };
     try {
-      response = await makeRequest(this.endpointFor('/v1/cli'), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
+      response = await makeRequest(this.endpointFor(path), body, headers, this.requestTimeoutMs, this.maxResponseBytes);
     } catch (error) {
       if (error instanceof VectorServerTransportError) throw error;
       throw new VectorServerTransportError('VECTOR_SERVER_UNAVAILABLE', 'The Vector server could not be reached.');

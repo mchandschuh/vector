@@ -7,6 +7,7 @@ import { resolveConfig } from '../config/resolveConfig.js';
 import { createContext } from './ContextFactory.js';
 import { validateCommandInput } from './commandInputValidation.js';
 import type { VdbCommandContext } from '../contracts/VdbCommandContext.js';
+import { assertCommandFileAuthority, type CommandAuthorityClass } from './commandAuthority.js';
 
 export type CommandFileDocument = CommandFileEntry | readonly CommandFileEntry[];
 export interface CommandFileEntry { command: string; args: Record<string, unknown>; }
@@ -19,6 +20,8 @@ export interface CommandFileRunnerOptions {
   createContext?: typeof createContext;
   /** Process-scoped context assembled by startup; owned and closed by its caller. */
   runtimeContext?: VdbCommandContext;
+  /** Server endpoint authority used to preflight every command before execution. */
+  commandAuthorityClass?: CommandAuthorityClass;
 }
 
 export class CommandFileError extends Error {
@@ -59,6 +62,7 @@ export async function runCommandFileEntries(entries: readonly CommandFileEntry[]
   const resolveRuntimeConfig = options.resolveConfig ?? resolveConfig;
   const makeContext = options.createContext ?? createContext;
   const config = options.runtimeContext ? undefined : await resolveRuntimeConfig(cwd);
+  if (options.commandAuthorityClass) assertCommandFileAuthority(entries, registry, options.commandAuthorityClass);
   const results: CommandFileRunResult[] = [];
   for (const [index, entry] of entries.entries()) {
     const module = registry.get(entry.command);

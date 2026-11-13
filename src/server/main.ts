@@ -12,6 +12,7 @@ import { DurableOperationService, PostgresDurableOperationRepository } from '../
 import { AgentWorkReadinessCycle } from './agentWorkReadinessCycle.js';
 import { AgentWorkReadinessSupervisor } from './agentWorkReadinessSupervisor.js';
 import { VectorWorkerControlProtocol } from './workerControlProtocol.js';
+import { assertCliCommandAuthority, type CommandAuthorityClass } from '../core/cli/commandAuthority.js';
 import {
   PostgresWorkflowAttemptRepository,
   PostgresWorkflowContextBundleRepository,
@@ -54,7 +55,7 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
     repository: new PostgresDurableOperationRepository(runtime.context.storage),
     execute: async (operation) => {
       if (operation.kind !== 'command-file') throw Object.assign(new Error(`Unsupported operation kind '${operation.kind}'.`), { code: 'OPERATION_KIND_UNSUPPORTED' });
-      return runCommandFileDocument(operation.payload, runtime.registry, { runtimeContext: runtime.context });
+      return runCommandFileDocument(operation.payload, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: 'user' });
     },
   });
   const agentWorkCycle = new AgentWorkReadinessCycle({ storage: runtime.context.storage, modules: runtime.moduleRegistry });
@@ -94,10 +95,11 @@ export async function startVectorServer(options: VectorServerOptions = {}): Prom
       });
       return { ready: health.ready, body: health as unknown as Record<string, unknown> };
     },
-    executeCommandFile: (document) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context }),
+    executeCommandFile: (document, authorityClass) => runCommandFileDocument(document, runtime.registry, { runtimeContext: runtime.context, commandAuthorityClass: authorityClass }),
     operations,
     workerProtocol,
-    executeCli: async (args) => {
+    executeCli: async (args, authorityClass: CommandAuthorityClass) => {
+      assertCliCommandAuthority(args, runtime.registry, authorityClass);
       let stdout = '';
       let stderr = '';
       let exitCode = 0;

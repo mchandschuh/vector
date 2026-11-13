@@ -7,7 +7,7 @@ export interface EmbeddingsMigrationFinalizeResult { readonly namespaces: readon
 /** Explicit P5B-10 cutover: old vectors remain searchable until this operator action. */
 export const embeddingsMigrationFinalizeCommand: VdbCommandModule<EmbeddingsMigrationFinalizeInput, EmbeddingsMigrationFinalizeResult> = {
   apiVersion: 1, name: 'embeddings migration finalize', command: 'embeddings migration finalize',
-  describe: 'Discard retained prior embedding vectors after an operator evaluation window (P5B-10)',
+  describe: 'Discard retained prior embedding vectors after an operator evaluation window (P5B-10)', authorityClass: 'admin',
   supportsCommandFile: true,
   inputSchema: { title: 'embeddings migration finalize input', type: 'object', additionalProperties: false, properties: { namespaces: { type: 'array', items: { type: 'string', minLength: 1 } } } },
   builder(yargs: Argv): Argv { return yargs.option('namespace', { type: 'array', string: true, description: 'Namespaces to finalize (repeatable); default all.' }); },
