@@ -1,17 +1,11 @@
 #!/usr/bin/env node
-/**
- * Creates a deterministic combined human/machine catalog from the catalogs of the core module and every
- * module repository found beside this checkout (see src/core/modules/moduleLocations.ts).
- * Run with: node --import tsx scripts/generate_module_catalog.js [--check]
- */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+/** Creates a deterministic combined human/machine catalog from trusted module catalogs and their definition artifacts. */
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { listModuleSourceDirectories, moduleIdForDirectory, resolveCoreModuleRoot, resolveModuleSourcesRoot } = await import('../src/core/modules/moduleLocations.ts');
-const modulesRoot = resolveModuleSourcesRoot(root);
-const moduleDirectories = [...new Set([resolveCoreModuleRoot(root), ...listModuleSourceDirectories(modulesRoot)])];
+const modulesRoot = join(root, 'modules');
 const outputDirectory = join(root, '.docs', 'workflows', 'sdlc', 'phases', '01', 'generated');
 const check = process.argv.includes('--check');
 const statuses = ['phase-1-enabled', 'phase-2-enabled', 'phase-6-enabled', 'phase-7-enabled', 'phase-9-enabled', 'future-reserved', 'core-bootstrap', 'core-system'];
@@ -27,8 +21,9 @@ const statusLabels = {
 };
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const catalogs = moduleDirectories
-  .map((directory) => ({ moduleId: moduleIdForDirectory(directory), file: join(directory, 'module-catalog.json') }))
+const catalogs = readdirSync(modulesRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => ({ moduleId: entry.name, file: join(modulesRoot, entry.name, 'module-catalog.json') }))
   .filter(({ file }) => { try { readFileSync(file, 'utf8'); return true; } catch { return false; } })
   .sort((left, right) => left.moduleId.localeCompare(right.moduleId))
   .map(({ moduleId, file }) => ({ moduleId, file, catalog: readJson(file) }));
@@ -41,7 +36,7 @@ const entries = catalogs.flatMap(({ moduleId, file, catalog }) => catalog.defini
   return {
     ...entry,
     moduleId,
-    artifact: relative(modulesRoot, artifactFile),
+    artifact: relative(root, artifactFile),
     logicalId: artifact.logicalId,
     title: artifact.title,
     inversePredicate: policy.inversePredicate,
@@ -51,7 +46,7 @@ const entries = catalogs.flatMap(({ moduleId, file, catalog }) => catalog.defini
     crossNamespace: policy.crossNamespace,
   };
 })).sort((left, right) => `${left.kind}:${left.moduleId}:${left.logicalType ?? left.predicate}`.localeCompare(`${right.kind}:${right.moduleId}:${right.logicalType ?? right.predicate}`));
-const combined = { formatVersion: 1, generatedFrom: catalogs.map(({ file }) => relative(modulesRoot, file)), entries };
+const combined = { formatVersion: 1, generatedFrom: catalogs.map(({ file }) => relative(root, file)), entries };
 const counts = Object.fromEntries(statuses.map((status) => [status, entries.filter((entry) => entry.installStatus === status).length]));
 const row = (values) => `| ${values.map((value) => String(value).replaceAll('|', '\\|')).join(' | ')} |`;
 const recordRows = entries.filter((entry) => entry.kind === 'record').map((entry) => row([`\`${entry.moduleId}\``, `\`${entry.logicalType}\``, `\`${entry.logicalId}\``, statusLabels[entry.installStatus], entry.supportStatement, entry.runtimePrerequisites.map((value) => `\`${value}\``).join(', '), `\`${entry.artifact}\``]));
