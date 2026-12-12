@@ -11,9 +11,9 @@ describe('AuditService', () => {
 
   it('runs a module provider only for its owned record types and reports unknown/ambiguous ownership', async () => {
     let calls = 0;
-    const provider = { id: 'sdlc.audit', audit: async () => { calls++; return []; } };
-    const modules = { getAll: () => [{ module: { id: 'sdlc', schemas: [{ targetLogicalType: 'requirement' }], auditProviders: [provider] } }, { module: { id: 'other', schemas: [{ targetLogicalType: 'requirement' }], auditProviders: [] } }] } as never;
-    const service = new AuditService(modules, { lint: async () => ({ namespace: 'n', findings: [] }) } as never, { list: async () => [{ logicalId: 'generic_1', logicalType: 'generic' }, { logicalId: 'req_1', logicalType: 'requirement' }] });
+    const provider = { id: 'sample.audit', audit: async () => { calls++; return []; } };
+    const modules = { getAll: () => [{ module: { id: 'sample', schemas: [{ targetLogicalType: 'item' }], auditProviders: [provider] } }, { module: { id: 'other', schemas: [{ targetLogicalType: 'item' }], auditProviders: [] } }] } as never;
+    const service = new AuditService(modules, { lint: async () => ({ namespace: 'n', findings: [] }) } as never, { list: async () => [{ logicalId: 'generic_1', logicalType: 'generic' }, { logicalId: 'item_1', logicalType: 'item' }] });
     const report = await service.run('team');
     expect(calls).toBe(0); expect(report.findings.map((finding) => finding.code)).toEqual(['AMBIGUOUS_RECORD_TYPE_OWNER', 'UNKNOWN_RECORD_TYPE_OWNER']);
   });

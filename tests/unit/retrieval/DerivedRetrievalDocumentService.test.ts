@@ -5,10 +5,10 @@ import { DerivedRetrievalDocumentService } from '../../../src/core/retrieval/Der
 import type { MaterializeDerivedRetrievalDocumentInput } from '../../../src/core/retrieval/contracts.js';
 
 const assertions = {
-  assert_b: { assertionId: 'assert_b', namespace: 'work', predicate: 'validates', source: { namespace: 'work', logicalId: 'test', recordId: 'rec_test', version: 1 }, target: { namespace: 'work', logicalId: 'requirement', recordId: 'rec_requirement', version: 2 }, definition: { namespace: 'work', definitionLogicalId: 'def_validates', definitionVersion: 3 }, evidenceRefs: [{ namespace: 'work', logicalId: 'run', recordId: 'rec_run', version: 1 }], snapshotRef: { namespace: 'work', logicalId: 'snapshot', recordId: 'rec_snapshot', version: 1 } },
-  assert_a: { assertionId: 'assert_a', namespace: 'work', predicate: 'implements', source: { namespace: 'work', logicalId: 'artifact', recordId: 'rec_artifact', version: 1 }, target: { namespace: 'work', logicalId: 'requirement', recordId: 'rec_requirement', version: 2 }, definition: { namespace: 'work', definitionLogicalId: 'def_implements', definitionVersion: 1 } },
+  assert_b: { assertionId: 'assert_b', namespace: 'work', predicate: 'checks', source: { namespace: 'work', logicalId: 'test', recordId: 'rec_test', version: 1 }, target: { namespace: 'work', logicalId: 'item', recordId: 'rec_item', version: 2 }, definition: { namespace: 'work', definitionLogicalId: 'def_checks', definitionVersion: 3 }, evidenceRefs: [{ namespace: 'work', logicalId: 'run', recordId: 'rec_run', version: 1 }], snapshotRef: { namespace: 'work', logicalId: 'snapshot', recordId: 'rec_snapshot', version: 1 } },
+  assert_a: { assertionId: 'assert_a', namespace: 'work', predicate: 'covers', source: { namespace: 'work', logicalId: 'artifact', recordId: 'rec_artifact', version: 1 }, target: { namespace: 'work', logicalId: 'item', recordId: 'rec_item', version: 2 }, definition: { namespace: 'work', definitionLogicalId: 'def_covers', definitionVersion: 1 } },
 } as const;
-const content = 'artifact --implements--> requirement\ntest --validates--> requirement';
+const content = 'artifact --covers--> item\ntest --checks--> item';
 const input = (): MaterializeDerivedRetrievalDocumentInput => ({
   namespace: 'work', sourceAssertionIds: ['assert_b', 'assert_a'], validScope: { kind: 'all-current' }, transactionScope: {},
   embeddingProvider: 'test', embeddingModel: 'model', embeddingDimensions: 1536,
@@ -33,7 +33,7 @@ describe('DerivedRetrievalDocumentService', () => {
     const state = service();
     await expect(state.service.materialize(input())).resolves.toMatchObject({
       documentId: 'derived_1', content, sourceAssertionIds: ['assert_a', 'assert_b'], sourceWatermark: '9',
-      sourceVersionIds: ['rec_artifact', 'rec_def_implements_v1', 'rec_def_validates_v3', 'rec_requirement', 'rec_run', 'rec_snapshot', 'rec_test'],
+      sourceVersionIds: ['rec_artifact', 'rec_def_checks_v3', 'rec_def_covers_v1', 'rec_item', 'rec_run', 'rec_snapshot', 'rec_test'],
     });
     expect(state.documents.create).toHaveBeenCalledOnce();
   });

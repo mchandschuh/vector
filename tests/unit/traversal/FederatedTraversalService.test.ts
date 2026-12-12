@@ -19,15 +19,15 @@ function scriptedPolicy(decisions: Record<string, PolicyDecision>): CrossNamespa
 }
 
 const alpha: FederatedNamespaceGraph = {
-  nodes: [{ logicalId: 'anchor', logicalType: 'requirement' }, { logicalId: 'local-child', logicalType: 'test-case' }],
+  nodes: [{ logicalId: 'anchor', logicalType: 'item' }, { logicalId: 'local-child', logicalType: 'check' }],
   edges: [
-    { relationshipId: 'r1', predicate: 'validates', source: { namespace: 'alpha', logicalId: 'local-child' }, target: { namespace: 'alpha', logicalId: 'anchor' } },
+    { relationshipId: 'r1', predicate: 'checks', source: { namespace: 'alpha', logicalId: 'local-child' }, target: { namespace: 'alpha', logicalId: 'anchor' } },
     { relationshipId: 'a1', predicate: 'dependsOn', source: { namespace: 'alpha', logicalId: 'anchor' }, target: { namespace: 'beta', logicalId: 'shared-lib' } },
     { relationshipId: 'a2', predicate: 'dependsOn', source: { namespace: 'alpha', logicalId: 'anchor' }, target: { namespace: 'gamma', logicalId: 'ghost-lib' } },
   ],
 };
 const beta: FederatedNamespaceGraph = {
-  nodes: [{ logicalId: 'shared-lib', logicalType: 'component' }, { logicalId: 'beta-only', logicalType: 'component' }],
+  nodes: [{ logicalId: 'shared-lib', logicalType: 'library' }, { logicalId: 'beta-only', logicalType: 'library' }],
   edges: [{ relationshipId: 'b1', predicate: 'dependsOn', source: { namespace: 'beta', logicalId: 'shared-lib' }, target: { namespace: 'beta', logicalId: 'beta-only' } }],
 };
 
@@ -35,10 +35,10 @@ describe('FederatedTraversalService', () => {
   it('leaves same-namespace traversal unaffected: no policy call for the requesting namespace', async () => {
     const policy = scriptedPolicy({});
     const service = new FederatedTraversalService(repository({ alpha }), policy);
-    const result = await service.traverse({ requestingNamespace: 'alpha', anchorLogicalId: 'anchor', allowedPredicates: ['validates'], maxDepth: 3 });
+    const result = await service.traverse({ requestingNamespace: 'alpha', anchorLogicalId: 'anchor', allowedPredicates: ['checks'], maxDepth: 3 });
     expect(result.nodes).toEqual(expect.arrayContaining([
-      { ref: { namespace: 'alpha', logicalId: 'anchor' }, status: 'present', logicalType: 'requirement' },
-      { ref: { namespace: 'alpha', logicalId: 'local-child' }, status: 'present', logicalType: 'test-case' },
+      { ref: { namespace: 'alpha', logicalId: 'anchor' }, status: 'present', logicalType: 'item' },
+      { ref: { namespace: 'alpha', logicalId: 'local-child' }, status: 'present', logicalType: 'check' },
     ]));
     expect(policy.calls).toEqual([]);
   });
@@ -49,8 +49,8 @@ describe('FederatedTraversalService', () => {
     const result = await service.traverse({ requestingNamespace: 'alpha', anchorLogicalId: 'anchor', allowedPredicates: ['dependsOn'], maxDepth: 2 });
 
     const byKey = (namespace: string, logicalId: string) => result.nodes.find((node) => node.ref.namespace === namespace && node.ref.logicalId === logicalId);
-    expect(byKey('alpha', 'anchor')).toMatchObject({ status: 'present', logicalType: 'requirement' });
-    expect(byKey('beta', 'shared-lib')).toMatchObject({ status: 'present', logicalType: 'component' });
+    expect(byKey('alpha', 'anchor')).toMatchObject({ status: 'present', logicalType: 'item' });
+    expect(byKey('beta', 'shared-lib')).toMatchObject({ status: 'present', logicalType: 'library' });
     expect(byKey('gamma', 'ghost-lib')).toEqual({ ref: { namespace: 'gamma', logicalId: 'ghost-lib' }, status: 'denied', reasonCode: 'CROSS_NAMESPACE_POLICY_DENIED' });
   });
 
@@ -65,7 +65,7 @@ describe('FederatedTraversalService', () => {
 
   it('never expands past a denied or unavailable node: its own edges are never read', async () => {
     const betaWithFurtherEdge: FederatedNamespaceGraph = {
-      nodes: [{ logicalId: 'shared-lib', logicalType: 'component' }],
+      nodes: [{ logicalId: 'shared-lib', logicalType: 'library' }],
       edges: [{ relationshipId: 'b2', predicate: 'dependsOn', source: { namespace: 'beta', logicalId: 'shared-lib' }, target: { namespace: 'delta', logicalId: 'never-reached' } }],
     };
     const policy = scriptedPolicy({ gamma: { allowed: false, reasonCode: 'DENIED' } });

@@ -41,7 +41,7 @@ describe('JsonlTransferService', () => {
     const service = new JsonlTransferService(storage as never);
     const lines = [
       JSON.stringify({ kind: 'header', format: 'vector.phase2.jsonl', version: 2, namespace: 'work' }),
-      JSON.stringify({ kind: 'module', value: { namespace: 'work', module_id: 'sdlc', module_version: '1.0.0' } }),
+      JSON.stringify({ kind: 'module', value: { namespace: 'work', module_id: 'sample', module_version: '1.0.0' } }),
     ];
 
     await expect(service.import({ lines })).rejects.toThrow('source/module is unavailable');

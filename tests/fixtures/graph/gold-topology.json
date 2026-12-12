@@ -1,0 +1,31 @@
+{
+  "namespace": "gold-graph-topology",
+  "records": [
+    { "logicalId": "gold_request_checkout", "logicalType": "request", "title": "Checkout reliability request" },
+    { "logicalId": "gold_group_resilient_checkout", "logicalType": "group", "title": "Resilient checkout" },
+    { "logicalId": "gold_item_retry_payment_v1", "logicalType": "item", "version": 1, "title": "Retry payment submission" },
+    { "logicalId": "gold_item_retry_payment_v2", "logicalType": "item", "version": 2, "title": "Retry payment submission with bounded retries" },
+    { "logicalId": "gold_rule_idempotency", "logicalType": "rule", "title": "Use idempotency keys" },
+    { "logicalId": "gold_part_checkout", "logicalType": "part", "title": "Checkout work" },
+    { "logicalId": "gold_part_retry", "logicalType": "part", "title": "Retry worker" },
+    { "logicalId": "gold_artifact_payment_client", "logicalType": "asset", "title": "Payment client" },
+    { "logicalId": "gold_check_payment_retry", "logicalType": "check", "title": "Payment retry test" },
+    { "logicalId": "gold_reference_provider", "logicalType": "link", "title": "Provider retry documentation" },
+    { "logicalId": "gold_generic_unrelated", "logicalType": "link", "title": "Unrelated generic reference" }
+  ],
+  "relationships": [
+    { "from": "gold_request_checkout", "to": "gold_group_resilient_checkout", "predicate": "answers" },
+    { "from": "gold_group_resilient_checkout", "to": "gold_item_retry_payment_v2", "predicate": "holds" },
+    { "from": "gold_item_retry_payment_v2", "to": "gold_rule_idempotency", "predicate": "limits" },
+    { "from": "gold_part_checkout", "to": "gold_part_retry", "predicate": "splitsInto" },
+    { "from": "gold_part_retry", "to": "gold_item_retry_payment_v2", "predicate": "covers" },
+    { "from": "gold_artifact_payment_client", "to": "gold_item_retry_payment_v2", "predicate": "covers" },
+    { "from": "gold_check_payment_retry", "to": "gold_item_retry_payment_v2", "predicate": "checks" },
+    { "from": "gold_artifact_payment_client", "to": "gold_reference_provider", "predicate": "cites" },
+    { "from": "gold_generic_unrelated", "to": "gold_group_resilient_checkout", "predicate": "related" }
+  ],
+  "negativeControls": [
+    { "from": "gold_artifact_payment_client", "to": "gold_part_retry", "predicate": "covers", "reason": "invalid endpoint type" },
+    { "from": "gold_part_retry", "to": "gold_part_checkout", "predicate": "splitsInto", "reason": "cycle" }
+  ]
+}
