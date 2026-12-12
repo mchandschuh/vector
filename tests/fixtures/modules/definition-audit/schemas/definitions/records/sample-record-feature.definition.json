@@ -1,0 +1,433 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_feature",
+  "logicalType": "schema",
+  "moduleId": "definition-audit",
+  "title": "SDLC Feature schema",
+  "summary": "Versioned schema definition for SDLC feature records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC feature logical type.",
+  "payload": {
+    "targetLogicalType": "feature",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable, non-empty name for this record or definition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and search."
+        },
+        "content": {
+          "type": "string",
+          "description": "Human-readable durable documentation describing this record or definition."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional classification labels used for filtering and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this record version is written."
+            }
+          },
+          "additionalProperties": true,
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "active",
+                "completed",
+                "cancelled"
+              ],
+              "description": "Lifecycle state of this domain record."
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Actor accountable for this decision."
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "description": "Relative work or requirement priority."
+            },
+            "scope": {
+              "type": "string",
+              "description": "Narrative boundary of the feature."
+            },
+            "productBoundary": {
+              "deprecated": true,
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "intendedUsers",
+                "desiredOutcome",
+                "v1Inclusions",
+                "explicitExclusions",
+                "authority",
+                "repositoryDisposition"
+              ],
+              "properties": {
+                "intendedUsers": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "description"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Stable identifier for an intended user group or actor category."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Observable description of the intended user group without inferred authorization."
+                      }
+                    },
+                    "description": "One addressable intended-user entry for the product boundary."
+                  },
+                  "description": "Non-empty addressable intended-user groups for the product boundary."
+                },
+                "desiredOutcome": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "statement",
+                    "observableResult"
+                  ],
+                  "properties": {
+                    "statement": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Human-approved outcome statement retained as product intent."
+                    },
+                    "observableResult": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Observable result that makes the desired outcome testable without selecting implementation technology."
+                    }
+                  },
+                  "description": "Structured desired outcome for the product boundary."
+                },
+                "v1Inclusions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "description"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Stable identifier for one explicitly included v1 capability or outcome."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Bounded description of what v1 includes without silently adding implementation work."
+                      }
+                    },
+                    "description": "One addressable v1 inclusion entry."
+                  },
+                  "description": "Non-empty addressable set of explicitly included v1 capabilities or outcomes."
+                },
+                "explicitExclusions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "description"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Stable identifier for one explicitly excluded capability or outcome."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Bounded description of what is excluded from the product boundary."
+                      }
+                    },
+                    "description": "One addressable explicit exclusion entry."
+                  },
+                  "description": "Explicitly excluded capabilities or outcomes that must not enter v1 decomposition."
+                },
+                "authority": {
+                  "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+                  "description": "Attributed human, policy, or service authority accountable for this product boundary."
+                },
+                "repositoryDisposition": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unbound",
+                        "bound"
+                      ],
+                      "description": "Whether the product boundary is deterministic repo-less discovery or bound to an exact repository branch."
+                    },
+                    "repository": {
+                      "$ref": "#/$defs/exactRef",
+                      "description": "Exact repository record version required when state is bound; omitted for unbound discovery."
+                    },
+                    "branch": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Repository branch required when state is bound; omitted for unbound discovery."
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unbound",
+                            "description": "Unbound product discovery has no repository or branch disposition."
+                          }
+                        },
+                        "description": "Selects the unbound branch for deterministic repository-free discovery."
+                      },
+                      "then": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "repository"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "branch"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "bound",
+                            "description": "Bound product discovery requires an exact repository and branch disposition."
+                          }
+                        },
+                        "description": "Selects the bound branch for exact repository-scoped disposition."
+                      },
+                      "then": {
+                        "required": [
+                          "repository",
+                          "branch"
+                        ]
+                      }
+                    }
+                  ],
+                  "description": "Closed repository-binding disposition; it records scope but never grants Workflow dispatch eligibility."
+                }
+              },
+              "examples": [
+                {
+                  "intendedUsers": [
+                    {
+                      "id": "household",
+                      "description": "Members of one household using the weekly plan."
+                    }
+                  ],
+                  "desiredOutcome": {
+                    "statement": "Create a weekly meal plan and grocery list.",
+                    "observableResult": "A household member can view the generated plan and list."
+                  },
+                  "v1Inclusions": [
+                    {
+                      "id": "weekly-plan",
+                      "description": "Create one weekly meal plan."
+                    }
+                  ],
+                  "explicitExclusions": [
+                    {
+                      "id": "nutrition-tracking",
+                      "description": "Nutrition tracking is outside v1."
+                    }
+                  ],
+                  "authority": {
+                    "kind": "human",
+                    "id": "product-owner"
+                  },
+                  "repositoryDisposition": {
+                    "state": "unbound"
+                  }
+                },
+                {
+                  "intendedUsers": [
+                    {
+                      "id": "internal-team",
+                      "description": "An internal team tracking project work."
+                    }
+                  ],
+                  "desiredOutcome": {
+                    "statement": "Track project work in one repository-backed product.",
+                    "observableResult": "A team member can inspect the current project boundary."
+                  },
+                  "v1Inclusions": [
+                    {
+                      "id": "project-dashboard",
+                      "description": "Display project status."
+                    }
+                  ],
+                  "explicitExclusions": [],
+                  "authority": {
+                    "kind": "human",
+                    "id": "product-owner"
+                  },
+                  "repositoryDisposition": {
+                    "state": "bound",
+                    "repository": {
+                      "namespace": "team",
+                      "logicalId": "repository",
+                      "recordId": "repository-v1",
+                      "version": 1
+                    },
+                    "branch": "main"
+                  }
+                }
+              ],
+              "x-negativeExamples": [
+                {
+                  "name": "rejects-unbound-repository-fields",
+                  "data": {
+                    "state": "unbound",
+                    "repository": {
+                      "namespace": "team",
+                      "logicalId": "repository",
+                      "recordId": "repository-v1",
+                      "version": 1
+                    }
+                  },
+                  "reason": "Unbound disposition must not contain repository or branch fields."
+                },
+                {
+                  "name": "rejects-bound-without-branch",
+                  "data": {
+                    "state": "bound",
+                    "repository": {
+                      "namespace": "team",
+                      "logicalId": "repository",
+                      "recordId": "repository-v1",
+                      "version": 1
+                    }
+                  },
+                  "reason": "Bound disposition requires an exact repository and non-empty branch."
+                },
+                {
+                  "name": "rejects-unknown-boundary-property",
+                  "data": {
+                    "state": "unbound",
+                    "unexpected": true
+                  },
+                  "reason": "Closed product-boundary objects reject unknown properties."
+                }
+              ],
+              "description": "Deprecated legacy compatibility field. It preserves historical feature records but is not authoritative product identity; new aggregate feature creation must supply an exact product reference and must not use feature productBoundary."
+            },
+            "extensions": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions",
+              "description": "Namespaced module-specific extension values not covered by the core payload contract."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Typed domain data governed by this schema."
+        }
+      },
+      "$defs": {
+        "exactRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "logicalId",
+            "recordId",
+            "version"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Namespace containing the exact repository record version."
+            },
+            "logicalId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable logical identity of the exact repository record."
+            },
+            "recordId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immutable physical identity of the exact repository record version."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Positive immutable version number for the exact repository record."
+            }
+          },
+          "description": "Closed exact immutable Vector record reference used for repository disposition."
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 4
+  }
+}

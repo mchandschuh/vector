@@ -7,7 +7,7 @@ import { WorkflowReadinessService } from '../../../src/core/workflow/WorkflowRea
 
 const digest = `sha256:${'a'.repeat(64)}` as const;
 const ref = (logicalId: string, version = 1) => ({ namespace: 'work', logicalId, recordId: `${logicalId}-v${version}`, version });
-const target = (): WorkflowTarget => ({ providerId: 'example.ready', providerVersion: '1.0.0', target: ref('task'), versionDigest: digest, repositoryScope: { repository: ref('repository'), branch: 'main' } });
+const target = (): WorkflowTarget => ({ providerId: 'example.ready', providerVersion: '1.0.0', target: ref('task'), versionDigest: digest });
 const provider = (overrides: Partial<WorkflowReadinessProvider> = {}): WorkflowReadinessProvider => ({
   providerId: 'example.ready', version: '1.0.0',
   evaluateReadiness: async (value) => ({ target: value, outcome: 'auto-dispatch', inputDigest: digest, policy: { id: 'default', version: '1' }, evaluator: { id: 'example', version: '1' }, reasons: [] }),

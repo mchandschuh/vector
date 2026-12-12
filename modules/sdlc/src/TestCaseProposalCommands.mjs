@@ -1,9 +1,0 @@
-import { validateTestCaseProposal } from './TestCaseProposalContract.mjs';
-import { TestCaseFinalizationService } from './TestCaseFinalizationService.mjs';
-
-export function createTestCaseProposalCommands() {
-  return [
-    { apiVersion: 1, name: 'sdlc test-case proposal validate', command: 'sdlc test-case proposal validate', describe: 'Validate a bounded test-case proposal without persistence, execution, coverage, or finalization authority', supportsCommandFile: true, inputSchema: { type: 'object', additionalProperties: false, required: ['kind', 'title', 'steps', 'sourceRefs', 'provenance'], properties: { kind: { type: 'string' }, title: { type: 'string' }, steps: { type: 'array' }, sourceRefs: { type: 'array' }, provenance: { type: 'object' } } }, builder: (yargs) => yargs.option('input', { type: 'string', demandOption: true }), parse: (argv) => JSON.parse(String(argv.input)), run: async (input, context) => validateTestCaseProposal(input, { namespace: context.namespace }) },
-    { apiVersion: 1, name: 'sdlc test-case finalize', command: 'sdlc test-case finalize', describe: 'Finalize an exact current test-case through human or policy authority and generic CAS persistence', supportsCommandFile: true, inputSchema: { type: 'object', additionalProperties: false, required: ['testCaseRef', 'sourceRefs', 'authority', 'sourceIdempotencyKey', 'proposal'], properties: { testCaseRef: { type: 'object' }, sourceRefs: { type: 'array' }, authority: { type: 'object' }, sourceIdempotencyKey: { type: 'string' }, proposal: { type: 'object' } } }, builder: (yargs) => yargs.option('input', { type: 'string', demandOption: true }), parse: (argv) => JSON.parse(String(argv.input)), run: async (input, context) => new TestCaseFinalizationService(context.records, context.mutationPlans).finalize(input, { namespace: context.namespace }) },
-  ];
-}

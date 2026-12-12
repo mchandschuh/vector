@@ -61,6 +61,7 @@ export const POSTGRES_MIGRATION_INVENTORY = [
   '053_agent_work_final_output_receipts.sql',
   '054_agent_work_materialization_receipts.sql',
   '055_vector_operations.sql',
+  '056_workflow_queue_without_repository_scope.sql',
 ] as const;
 
 /** JSONL inventory now includes the P3-13 temporal-transfer compatibility marker. */

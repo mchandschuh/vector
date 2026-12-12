@@ -9,35 +9,35 @@ import {
 
 describe('QualifiedLogicalRef resolution', () => {
   it('rejects a bare ID as a cross-namespace endpoint', () => {
-    expect(() => resolveCrossNamespaceEndpoint('decision-1')).toThrow(CrossNamespaceEndpointError);
+    expect(() => resolveCrossNamespaceEndpoint('entry-1')).toThrow(CrossNamespaceEndpointError);
     try {
-      resolveCrossNamespaceEndpoint('decision-1');
+      resolveCrossNamespaceEndpoint('entry-1');
     } catch (error) {
       expect(error).toBeInstanceOf(CrossNamespaceEndpointError);
-      expect((error as CrossNamespaceEndpointError).details).toEqual({ candidate: 'decision-1' });
+      expect((error as CrossNamespaceEndpointError).details).toEqual({ candidate: 'entry-1' });
     }
   });
 
   it('accepts a qualified ref of the same logical ID for resolution (not yet for write)', () => {
-    const bareLogicalId = 'decision-1';
+    const bareLogicalId = 'entry-1';
     const qualified: QualifiedLogicalRef = { namespace: 'project-a', logicalId: bareLogicalId };
-    expect(resolveCrossNamespaceEndpoint(qualified)).toEqual({ namespace: 'project-a', logicalId: 'decision-1' });
+    expect(resolveCrossNamespaceEndpoint(qualified)).toEqual({ namespace: 'project-a', logicalId: 'entry-1' });
     expect(isQualifiedLogicalRef(qualified)).toBe(true);
     expect(isQualifiedLogicalRef(bareLogicalId)).toBe(false);
   });
 
   it('preserves an optional versionId and rejects malformed candidates', () => {
-    expect(resolveCrossNamespaceEndpoint({ namespace: 'project-a', logicalId: 'decision-1', versionId: 'v2' }))
-      .toEqual({ namespace: 'project-a', logicalId: 'decision-1', versionId: 'v2' });
-    expect(() => resolveCrossNamespaceEndpoint({ namespace: '', logicalId: 'decision-1' } as QualifiedLogicalRef)).toThrow(CrossNamespaceEndpointError);
-    expect(() => resolveCrossNamespaceEndpoint({ logicalId: 'decision-1' } as unknown as QualifiedLogicalRef)).toThrow(CrossNamespaceEndpointError);
+    expect(resolveCrossNamespaceEndpoint({ namespace: 'project-a', logicalId: 'entry-1', versionId: 'v2' }))
+      .toEqual({ namespace: 'project-a', logicalId: 'entry-1', versionId: 'v2' });
+    expect(() => resolveCrossNamespaceEndpoint({ namespace: '', logicalId: 'entry-1' } as QualifiedLogicalRef)).toThrow(CrossNamespaceEndpointError);
+    expect(() => resolveCrossNamespaceEndpoint({ logicalId: 'entry-1' } as unknown as QualifiedLogicalRef)).toThrow(CrossNamespaceEndpointError);
     expect(() => resolveCrossNamespaceEndpoint(null as unknown as QualifiedLogicalRef)).toThrow(CrossNamespaceEndpointError);
   });
 });
 
 describe('DenyAllCrossNamespacePolicy', () => {
   const policy = new DenyAllCrossNamespacePolicy();
-  const source: QualifiedLogicalRef = { namespace: 'project-a', logicalId: 'work-item-1' };
+  const source: QualifiedLogicalRef = { namespace: 'project-a', logicalId: 'part-1' };
   const target: QualifiedLogicalRef = { namespace: 'project-b', logicalId: 'artifact-1' };
 
   it('denies every namespace pair for canCreate without an explicit permitting definition', async () => {

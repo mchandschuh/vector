@@ -46,6 +46,8 @@ export class VectorServerTransportError extends Error {
     message: string,
     readonly statusCode?: number,
     readonly details?: unknown,
+    /** The structured error envelope the server returned, when it returned one. */
+    readonly serverError?: { readonly error: string; readonly message?: string; readonly details?: unknown },
   ) {
     super(message);
     this.name = 'VectorServerTransportError';
@@ -168,7 +170,7 @@ export class VectorServerClient {
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       const errorBody = stableErrorBody(parsed);
-      throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', errorBody.message ?? 'The Vector server rejected the request.', response.statusCode, errorBody.details ?? errorBody.error);
+      throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', errorBody.message ?? 'The Vector server rejected the request.', response.statusCode, errorBody.details ?? errorBody.error, errorBody.error === undefined ? undefined : { ...errorBody, error: errorBody.error });
     }
     if (!parsed || typeof parsed !== 'object' || (parsed as Record<string, unknown>).action !== 'command-file' || !Array.isArray((parsed as Record<string, unknown>).results)) {
       throw new VectorServerTransportError('VECTOR_SERVER_INVALID_RESPONSE', 'The Vector server returned an invalid command response.', response.statusCode);
@@ -215,7 +217,7 @@ export class VectorServerClient {
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       const errorBody = stableErrorBody(parsed);
-      throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', errorBody.message ?? 'The Vector server rejected the request.', response.statusCode, errorBody.details ?? errorBody.error);
+      throw new VectorServerTransportError('VECTOR_SERVER_REQUEST_FAILED', errorBody.message ?? 'The Vector server rejected the request.', response.statusCode, errorBody.details ?? errorBody.error, errorBody.error === undefined ? undefined : { ...errorBody, error: errorBody.error });
     }
     if (!parsed || typeof parsed !== 'object' || (parsed as Record<string, unknown>).action !== 'cli' || typeof (parsed as Record<string, unknown>).stdout !== 'string' || typeof (parsed as Record<string, unknown>).stderr !== 'string' || typeof (parsed as Record<string, unknown>).exitCode !== 'number') {
       throw new VectorServerTransportError('VECTOR_SERVER_INVALID_RESPONSE', 'The Vector server returned an invalid CLI response.', response.statusCode);

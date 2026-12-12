@@ -4,14 +4,20 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DefinitionArtifactAuditor } from '../../../src/core/schemas/DefinitionArtifactAuditor.js';
 import { SchemaValidator } from '../../../src/core/schemas/SchemaValidator.js';
+import { coreModuleRoot } from '../../../src/core/modules/moduleLocations.js';
 
-const artifactRoot = join(process.cwd(), 'modules');
+// The core module ships with Vector; the domain module is a synthetic test fixture.
+const coreRoot = coreModuleRoot();
+const fixtureModule = join(process.cwd(), 'tests', 'fixtures', 'modules', 'definition-audit');
+const domain = 'definition-audit';
 const temporaryRoots: string[] = [];
 
+/** A modules root holding copies of the core module and the fixture domain module. */
 async function copiedModules(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'vector-definition-audit-'));
   temporaryRoots.push(root);
-  await cp(artifactRoot, root, { recursive: true });
+  await cp(coreRoot, join(root, 'core'), { recursive: true });
+  await cp(fixtureModule, join(root, domain), { recursive: true });
   return root;
 }
 
@@ -20,18 +26,39 @@ afterEach(async () => {
 });
 
 describe('DefinitionArtifactAuditor', () => {
-  it('validates the checked-in module definition catalog', async () => {
-    const report = await new DefinitionArtifactAuditor().auditModuleRoot(artifactRoot);
+  it('validates the core module and a domain module laid out under one root', async () => {
+    const report = await new DefinitionArtifactAuditor().auditModuleRoot(await copiedModules());
 
-    expect(report.valid).toBe(true);
     expect(report.issues).toEqual([]);
-    expect(report.moduleCount).toBe(5);
-    expect(report.recordDefinitionCount).toBe(49);
-    expect(report.relationshipDefinitionCount).toBe(54);
+    expect(report.valid).toBe(true);
+    expect(report.moduleCount).toBe(2);
+    expect(report.recordDefinitionCount).toBe(7);
+    expect(report.relationshipDefinitionCount).toBe(4);
+  });
+
+  it('validates module repositories named vector-module-<moduleId> in separate directories', async () => {
+    const root = await copiedModules();
+    const repository = join(root, 'repositories', `vector-module-${domain}`);
+    await cp(join(root, domain), repository, { recursive: true });
+    const report = await new DefinitionArtifactAuditor().auditModules({ coreRoot: join(root, 'core'), moduleRoots: [repository] });
+
+    expect(report.issues).toEqual([]);
+    expect(report.valid).toBe(true);
+    expect(report.moduleCount).toBe(2);
+  });
+
+  it('rejects a module repository whose name does not match its module id', async () => {
+    const root = await copiedModules();
+    const repository = join(root, 'repositories', 'vector-module-other');
+    await cp(join(root, domain), repository, { recursive: true });
+    const report = await new DefinitionArtifactAuditor().auditModules({ coreRoot: join(root, 'core'), moduleRoots: [repository] });
+
+    expect(report.valid).toBe(false);
+    expect(report.issues).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'MODULE_ID_MISMATCH' })]));
   });
 
   it('makes schema_schema accept its complete persisted payload and reject the old incomplete shape', async () => {
-    const artifact = JSON.parse(await readFile(join(artifactRoot, 'core', 'schemas', 'definitions', 'records', 'core-record-schema-definition.definition.json'), 'utf8')) as {
+    const artifact = JSON.parse(await readFile(join(coreRoot, 'schemas', 'definitions', 'records', 'core-record-schema-definition.definition.json'), 'utf8')) as {
       title: string; content: string; payload: { targetLogicalType: string; jsonSchema: Record<string, unknown> }; metadata: Record<string, unknown>;
     };
     const validator = new SchemaValidator();
@@ -47,7 +74,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects a moduleId that does not match its module root before loading', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
     const artifact = JSON.parse(await (await import('node:fs/promises')).readFile(file, 'utf8')) as Record<string, unknown>;
     artifact.moduleId = 'wrong-module';
     await writeFile(file, `${JSON.stringify(artifact)}\n`);
@@ -59,7 +86,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects a record definition with a non-compilable embedded schema', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
     const artifact = JSON.parse(await (await import('node:fs/promises')).readFile(file, 'utf8')) as { payload: { jsonSchema: Record<string, unknown> } };
     artifact.payload.jsonSchema.type = 123;
     await writeFile(file, `${JSON.stringify(artifact)}\n`);
@@ -71,8 +98,8 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects duplicate logical IDs across trusted module artifacts', async () => {
     const root = await copiedModules();
-    const source = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
-    const duplicate = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-feature.definition.json');
+    const source = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
+    const duplicate = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-feature.definition.json');
     const artifact = JSON.parse(await readFile(source, 'utf8')) as { logicalId: string };
     const existing = JSON.parse(await readFile(duplicate, 'utf8')) as { logicalId: string };
     artifact.logicalId = existing.logicalId;
@@ -86,7 +113,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects an embedded schema reference outside trusted common types', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
     const artifact = JSON.parse(await readFile(file, 'utf8')) as { payload: { jsonSchema: { properties: { payload: Record<string, unknown> } } } };
     artifact.payload.jsonSchema.properties.payload.$ref = 'https://example.invalid/foreign.schema.json#/$defs/unsafe';
     await writeFile(file, `${JSON.stringify(artifact)}\n`);
@@ -98,7 +125,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('materializes the system timestamp in memory without requiring it in an artifact', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
     const artifact = JSON.parse(await readFile(file, 'utf8')) as { metadata: Record<string, unknown> };
     delete artifact.metadata.timestamp;
     await writeFile(file, `${JSON.stringify(artifact)}\n`);
@@ -134,7 +161,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects an incomplete named relationship policy before loading', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'relationships', 'sdlc-relationship-implements.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'relationships', 'sample-relationship-implements.definition.json');
     const artifact = JSON.parse(await readFile(file, 'utf8')) as { payload: Record<string, unknown> };
     delete artifact.payload.crossNamespace;
     await writeFile(file, `${JSON.stringify(artifact)}\n`);
@@ -144,23 +171,9 @@ describe('DefinitionArtifactAuditor', () => {
     expect(report.issues).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'INVALID_RELATIONSHIP_DEFINITION' })]));
   });
 
-  it('enforces strict enabled payloads and addressable requirement/test contracts', async () => {
-    const root = await copiedModules();
-    const commonTypes = JSON.parse(await readFile(join(root, 'core', 'schemas', 'common-types', 'core-common-types.schema.json'), 'utf8')) as Record<string, unknown>;
-    const validator = new (await import('../../../src/core/schemas/SchemaValidator.js')).SchemaValidator({ trustedSchemas: [commonTypes] });
-    const requirement = JSON.parse(await readFile(join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json'), 'utf8')) as { payload: { jsonSchema: Record<string, unknown> } };
-    const testCase = JSON.parse(await readFile(join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-test-case.definition.json'), 'utf8')) as { payload: { jsonSchema: Record<string, unknown> } };
-    const base = { title: 'Valid', metadata: { timestamp: '2026-07-30T12:00:00Z' } };
-
-    expect(validator.validate(requirement.payload.jsonSchema, { ...base, payload: { kind: 'functional', status: 'draft', acceptanceCriteria: [{ id: 'AC-1', statement: 'It works.' }] } }).valid).toBe(true);
-    expect(validator.validate(requirement.payload.jsonSchema, { ...base, payload: { kind: 'functional', status: 'draft', acceptanceCriteria: [], typo: true } }).valid).toBe(false);
-    expect(validator.validate(testCase.payload.jsonSchema, { ...base, payload: { kind: 'unit', status: 'active', steps: [{ id: 'STEP-1', action: 'Run test', expected: 'Pass' }] } }).valid).toBe(true);
-    expect(validator.validate(testCase.payload.jsonSchema, { ...base, payload: { kind: 'unit', status: 'active', steps: [{ id: 'bad', action: 'Run test', expected: 'Pass' }] } }).valid).toBe(false);
-  });
-
   it('rejects a schema field without a detailed description before loading', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'schemas', 'definitions', 'records', 'sdlc-record-requirement.definition.json');
+    const file = join(root, domain, 'schemas', 'definitions', 'records', 'sample-record-requirement.definition.json');
     const artifact = JSON.parse(await readFile(file, 'utf8')) as {
       payload: { jsonSchema: { properties: { payload: { properties: Record<string, Record<string, unknown>> } } } };
     };
@@ -174,7 +187,7 @@ describe('DefinitionArtifactAuditor', () => {
 
   it('rejects a definition artifact omitted from its trusted module catalog', async () => {
     const root = await copiedModules();
-    const file = join(root, 'sdlc', 'module-catalog.json');
+    const file = join(root, domain, 'module-catalog.json');
     const catalog = JSON.parse(await readFile(file, 'utf8')) as { definitions: unknown[] };
     catalog.definitions.pop();
     await writeFile(file, `${JSON.stringify(catalog)}\n`);

@@ -496,12 +496,12 @@ describe('RecordService', () => {
     });
     it('runs applicable domain validation before deleting and blocks orphaning errors', async () => {
       const runner = { validateMutation: vi.fn().mockResolvedValue({ violations: [{ severity: 'error', code: 'REQUIRED_EDGE_ORPHANED', message: 'Cannot orphan a required edge.' }], executedValidatorIds: ['demo/required-edge'], hasBlockingViolations: true }) };
-      const validationTransactions = { create: () => ({ getRecord: vi.fn().mockResolvedValue({ recordId: 'rec_1', logicalId: 'log_test', namespace: 'myns', logicalType: 'work-item', recordKind: 'user', version: 1, isCurrent: true, status: 'active', metadata: {}, tags: [], schemaResolution: 'none', embeddingState: 'pending', createdAt: 'now', createdBy: 'cli' }), listRelationships: async () => [], listAssertions: async () => [], getModuleInstallation: async () => null }) };
+      const validationTransactions = { create: () => ({ getRecord: vi.fn().mockResolvedValue({ recordId: 'rec_1', logicalId: 'log_test', namespace: 'myns', logicalType: 'part', recordKind: 'user', version: 1, isCurrent: true, status: 'active', metadata: {}, tags: [], schemaResolution: 'none', embeddingState: 'pending', createdAt: 'now', createdBy: 'cli' }), listRelationships: async () => [], listAssertions: async () => [], getModuleInstallation: async () => null }) };
       const validated = new RecordService(mockStorage as never, mockIds as never, mockClock as never, undefined, undefined, undefined, runner as never, validationTransactions as never);
       mockStorage.query.mockImplementation((sql: string) => sql.includes('FOR UPDATE') ? [{ logical_id: 'log_test', current_record_id: 'rec_1' }] : sql.includes('record_id = ANY') ? [{ record_id: 'rec_1', version: 1 }] : []);
 
       await expect(validated.deleteInTransaction({ query: mockStorage.query, execute: mockStorage.execute }, 'log_test', 'myns', false)).rejects.toBeInstanceOf(DomainValidationError);
-      expect(runner.validateMutation).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ operation: 'record-delete', record: expect.objectContaining({ logicalType: 'work-item' }) }));
+      expect(runner.validateMutation).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ operation: 'record-delete', record: expect.objectContaining({ logicalType: 'part' }) }));
       expect(mockStorage.execute).not.toHaveBeenCalled();
     });
     it('validates logical_id is required', async () => {
@@ -518,7 +518,7 @@ describe('RecordService', () => {
     });
     it('runs restore validation transactionally but permits advisory warnings', async () => {
       const runner = { validateMutation: vi.fn().mockResolvedValue({ violations: [{ severity: 'warning', code: 'RELATIONSHIP_REVIEW_REQUIRED', message: 'Review related edges.' }], executedValidatorIds: ['demo/relationship-review'], hasBlockingViolations: false }) };
-      const validationTransactions = { create: () => ({ getRecord: vi.fn().mockResolvedValue({ recordId: 'rec_1', logicalId: 'log_test', namespace: 'myns', logicalType: 'work-item', recordKind: 'user', version: 1, isCurrent: false, status: 'active', metadata: {}, tags: [], schemaResolution: 'none', embeddingState: 'pending', createdAt: 'now', createdBy: 'cli' }), listRelationships: async () => [], listAssertions: async () => [], getModuleInstallation: async () => null }) };
+      const validationTransactions = { create: () => ({ getRecord: vi.fn().mockResolvedValue({ recordId: 'rec_1', logicalId: 'log_test', namespace: 'myns', logicalType: 'part', recordKind: 'user', version: 1, isCurrent: false, status: 'active', metadata: {}, tags: [], schemaResolution: 'none', embeddingState: 'pending', createdAt: 'now', createdBy: 'cli' }), listRelationships: async () => [], listAssertions: async () => [], getModuleInstallation: async () => null }) };
       const validated = new RecordService(mockStorage as never, mockIds as never, mockClock as never, undefined, undefined, undefined, runner as never, validationTransactions as never);
       mockStorage.query.mockImplementation((sql: string) => sql.includes('FOR UPDATE') ? [{ logical_id: 'log_test', current_record_id: 'rec_1' }] : sql.includes('SELECT record_id FROM record_versions') ? [{ record_id: 'rec_1' }] : sql.includes('record_id = ANY') ? [{ record_id: 'rec_1', version: 1 }] : []);
 

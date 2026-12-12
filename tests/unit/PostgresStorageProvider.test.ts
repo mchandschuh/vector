@@ -114,7 +114,7 @@ describe('PostgresStorageProvider', () => {
   });
 
   it('appends temporal storage and generic Workflow target/projection persistence through the shared inventory', () => {
-    expect(POSTGRES_MIGRATION_INVENTORY.slice(-27)).toEqual(['029_temporal_backfill_repair_queue.sql', '030_logical_relationship_identity.sql', '031_temporal_read_model_projection.sql', '032_namespace_temporal_force_purge.sql', '033_cross_namespace_assertions.sql', '034_embedding_queue.sql', '035_derived_retrieval_documents.sql', '036_embedding_migration_retention.sql', '037_workflow_target_registration.sql', '038_workflow_readiness_projection.sql', '039_workflow_attempt_leases.sql', '040_workflow_context_bundles.sql', '041_workflow_candidates.sql', '042_workflow_profile_declarations.sql', '043_workflow_worker_registrations.sql', '044_workflow_capability_claims.sql', '045_workflow_waits.sql', '046_workflow_runner_sessions.sql', '047_workflow_condition_notifications.sql', '048_workflow_target_execution_requirements.sql', '049_workflow_profile_agent_settings.sql', '050_graph_change_journal.sql', '051_agent_work_definition_activation.sql', '052_agent_work_discovery_batch_receipts.sql', '053_agent_work_final_output_receipts.sql', '054_agent_work_materialization_receipts.sql', '055_vector_operations.sql']);
+    expect(POSTGRES_MIGRATION_INVENTORY.slice(-28)).toEqual(['029_temporal_backfill_repair_queue.sql', '030_logical_relationship_identity.sql', '031_temporal_read_model_projection.sql', '032_namespace_temporal_force_purge.sql', '033_cross_namespace_assertions.sql', '034_embedding_queue.sql', '035_derived_retrieval_documents.sql', '036_embedding_migration_retention.sql', '037_workflow_target_registration.sql', '038_workflow_readiness_projection.sql', '039_workflow_attempt_leases.sql', '040_workflow_context_bundles.sql', '041_workflow_candidates.sql', '042_workflow_profile_declarations.sql', '043_workflow_worker_registrations.sql', '044_workflow_capability_claims.sql', '045_workflow_waits.sql', '046_workflow_runner_sessions.sql', '047_workflow_condition_notifications.sql', '048_workflow_target_execution_requirements.sql', '049_workflow_profile_agent_settings.sql', '050_graph_change_journal.sql', '051_agent_work_definition_activation.sql', '052_agent_work_discovery_batch_receipts.sql', '053_agent_work_final_output_receipts.sql', '054_agent_work_materialization_receipts.sql', '055_vector_operations.sql', '056_workflow_queue_without_repository_scope.sql']);
     expect(JSONL_TRANSFER_MIGRATION_INVENTORY).toEqual(POSTGRES_MIGRATION_INVENTORY);
     const operations = readFileSync(join(ROOT, 'src', 'core', 'storage', 'postgres', 'sql', '055_vector_operations.sql'), 'utf-8');
     expect(operations).toContain('CREATE TABLE IF NOT EXISTS vector_operations');
@@ -163,6 +163,16 @@ describe('PostgresStorageProvider', () => {
     const workflowContexts = readFileSync(join(ROOT, 'src', 'core', 'storage', 'postgres', 'sql', '040_workflow_context_bundles.sql'), 'utf-8');
     expect(workflowContexts).toContain('CREATE TABLE IF NOT EXISTS workflow_context_bundles');
     expect(workflowContexts).not.toContain('sdlc');
+    for (const workflowMigration of [workflowTargets, workflowAttempts, workflowContexts, readFileSync(join(ROOT, 'src', 'core', 'storage', 'postgres', 'sql', '038_workflow_readiness_projection.sql'), 'utf-8')]) {
+      expect(workflowMigration).not.toContain('repository_');
+      expect(workflowMigration).not.toContain('write_scope');
+    }
+    const withoutRepositoryScope = readFileSync(join(ROOT, 'src', 'core', 'storage', 'postgres', 'sql', '056_workflow_queue_without_repository_scope.sql'), 'utf-8');
+    expect(withoutRepositoryScope).toContain('DROP INDEX IF EXISTS uq_workflow_queue_active_write_scope');
+    expect(withoutRepositoryScope).toContain('DROP INDEX IF EXISTS uq_workflow_attempt_active_write_scope');
+    expect(withoutRepositoryScope).toContain('DROP CONSTRAINT IF EXISTS chk_workflow_target_registration_single_namespace');
+    for (const table of ['workflow_target_registrations', 'workflow_queue', 'workflow_attempts', 'workflow_context_bundles']) expect(withoutRepositoryScope).toContain(`ALTER TABLE ${table}\n  DROP COLUMN IF EXISTS repository_namespace`);
+    expect(withoutRepositoryScope).not.toMatch(/^\s*(CREATE|INSERT|UPDATE)\b/im);
     expect(readFileSync(join(ROOT, 'src', 'core', 'storage', 'postgres', 'sql', '041_workflow_candidates.sql'), 'utf-8')).toContain('CREATE TABLE IF NOT EXISTS workflow_candidates');
   });
 

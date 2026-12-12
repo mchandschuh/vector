@@ -4,8 +4,8 @@ import type { EvidenceApplicabilityRequest } from '../../../src/core/applicabili
 import type { DerivedRetrievalDocument } from '../../../src/core/retrieval/contracts.js';
 
 const document: DerivedRetrievalDocument = {
-  documentId: 'derived_1', namespace: 'work', content: 'artifact --implements--> requirement',
-  sourceWatermark: '1', sourceAssertionIds: ['assert_1'], sourceVersionIds: ['rec_artifact', 'rec_requirement'],
+  documentId: 'derived_1', namespace: 'work', content: 'artifact --covers--> item',
+  sourceWatermark: '1', sourceAssertionIds: ['assert_1'], sourceVersionIds: ['rec_artifact', 'rec_item'],
   validScope: {}, transactionScope: {}, embeddingProvider: 'test', embeddingModel: 'model',
   embeddingDimensions: 1536, embeddingTextHash: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
   algorithmVersion: 'generic-v1', createdAt: '2026-09-14T00:00:00.000Z', state: 'active',

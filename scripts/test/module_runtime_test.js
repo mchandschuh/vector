@@ -1,7 +1,14 @@
 #!/usr/bin/env node
-import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const auditDatabase = auditDatabaseFromArgv(process.argv);
-const databaseArgs = auditDatabaseArgs(auditDatabase);
+import { auditDatabaseFromArgv } from '../auditConfiguration.js';
+import { createIsolatedAuditDatabase } from './support/isolated_audit_database.mjs';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
+// B0053 moved runtime assembly (persisted module verification, import and command composition)
+// into the authoritative server. Each fixture therefore needs a fresh server started with that
+// fixture's trust configuration, so this audit owns a separate prepared database instead of
+// competing with the aggregate's server for the shared one.
+const isolatedDatabase = await createIsolatedAuditDatabase(auditDatabaseFromArgv(process.argv), { label: 'module_runtime' });
+const auditDatabase = isolatedDatabase.database;
+const databaseArgs = isolatedDatabase.args;
 /** Operator-visible envelope proof for currently executable module-runtime failures. */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, cpSync, readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
@@ -38,10 +45,65 @@ const invariants = {
   MODULE_CONTRIBUTED_FAMILY_ROUTING: { description: 'A trusted non-SDLC module contributes a multiword command family that the actual CLI routes without a core family allow-list, while core-family collisions fail with a structured envelope.', requiredEvidence: ['B4', 'F1'], evidence: [] },
 };
 const results = new Map();
+const serverEnvironment = { VDB_EMBEDDING_SUPERVISOR_ENABLED: 'false', VDB_AGENT_WORK_SUPERVISOR_ENABLED: 'false' };
+let managedServer;
+process.once('exit', () => managedServer?.stop());
+process.once('SIGTERM', () => { managedServer?.stop(); process.exit(143); });
+async function stopServer() { const server = managedServer; managedServer = undefined; server?.stop(); await server?.exited(); }
+/** Start a fresh authoritative server for one fixture; on failure record the dependent step as failed. */
+async function serverFor(stepId, cwd) {
+  await stopServer();
+  try {
+    managedServer = await startManagedVectorServer({ cwd, database: auditDatabase, dedicated: true, captureOutput: true, env: serverEnvironment });
+    return true;
+  } catch (error) {
+    console.log(`\n${stepId}: fresh authoritative server for ${cwd} did not start\n${error?.output || String(error)}`);
+    results.set(stepId, { passed: false });
+    return false;
+  }
+}
+// `module install <id>` (bootstrap) and the emergency recovery set stay on the explicit local path;
+// help and every other command are routed through the managed Vector HTTP server.
+const emergencyCommands = new Set(['init', 'doctor', 'module list', 'module show', 'module validate', 'module diagnose']);
+function localPrefix(args) {
+  if (args.includes('--help')) return [];
+  const words = args.filter((arg) => !arg.startsWith('-'));
+  const local = (words[0] === 'module' && words[1] === 'install' && words[2] !== undefined) || emergencyCommands.has(words[0]) || emergencyCommands.has(words.slice(0, 2).join(' '));
+  return local ? ['--local'] : [];
+}
+function parseLastJson(text) {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean).reverse();
+  for (const line of lines) { const json = parseJson(line); if (json && typeof json === 'object' && 'error' in json) return json; }
+  return parseJson(text);
+}
+/**
+ * Under B0053 a fresh CLI process no longer assembles a module runtime: the authoritative server
+ * does, once, at startup, for direct commands and command files alike. Steps that prove a fresh
+ * runtime rejects a persisted module before import therefore start a fresh server for the fixture
+ * and apply the step's unchanged checks to the server's startup failure envelope and exit code.
+ */
+async function runServerStartupStep(step) {
+  await stopServer();
+  let exit = 0; let captured = '';
+  try {
+    const server = await startManagedVectorServer({ cwd: step.cwd, database: auditDatabase, dedicated: true, captureOutput: true, env: serverEnvironment });
+    captured = server.output(); server.stop(); await server.exited();
+  } catch (error) {
+    exit = error?.code === 'MANAGED_VECTOR_SERVER_EXITED' ? (error.exitCode ?? 1) : 1;
+    captured = error?.output || String(error);
+  }
+  const output = parseLastJson(captured);
+  const io = { stdout: captured, stderr: captured };
+  const passed = exit === step.expectedExit && step.checks.every((check) => check.test(output, io));
+  console.log(`\n${step.id}: ${step.title}\nPurpose: ${step.purpose}\nUser command: ${step.userCommand}\nProcess: ${tsx} ${join(root, 'src', 'server', 'main.ts')} (cwd ${step.cwd})\nExpected/actual exit: ${step.expectedExit}/${exit}\n--- SERVER OUTPUT ---\n${captured || '(empty)'}`);
+  for (const check of step.checks) console.log(`${check.test(output, io) ? 'PASS' : 'FAIL'} ${check.label}`);
+  results.set(step.id, { passed });
+  if (passed) for (const id of step.proves) invariants[id].evidence.push(step.id);
+}
 
 function parseJson(value) { try { return JSON.parse(value); } catch { return undefined; } }
 function runStep(step) {
-  const invocation = step.invocation ?? [cli, '--local', ...step.args, ...databaseArgs];
+  const invocation = step.invocation ?? [cli, ...localPrefix(step.args), ...step.args, ...databaseArgs];
   const result = spawnSync(tsx, invocation, { cwd: step.cwd ?? root, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0', ...step.env } });
   const stdout = result.stdout || ''; const stderr = result.stderr || ''; const output = parseJson(stdout) ?? parseJson(stderr);
   const passed = result.status === step.expectedExit && step.checks.every((check) => check.test(output, { stdout, stderr }));
@@ -76,6 +138,7 @@ runStep({ id: 'N1', title: 'reject installation of an unloaded module', purpose:
   { label: 'returns MODULE_UNAVAILABLE', test: (json) => json?.error === 'MODULE_UNAVAILABLE' },
   { label: 'preserves module ID and install operation', test: (json) => json?.details?.moduleId === 'missing-audit-module' && json?.details?.operation === 'install' },
 ] });
+const helpServer = await serverFor('H1', root);
 for (const [id, args, usage] of [
   ['H1', ['module', '--help'], 'vector module <subcommand>'],
   ['H2', ['module', 'list', '--help'], 'vector module list'],
@@ -83,10 +146,11 @@ for (const [id, args, usage] of [
   ['H4', ['module', 'install', '--help'], 'vector module install <module-id>'],
   ['H5', ['module', 'validate', '--help'], 'vector module validate <moduleId>'],
   ['H6', ['module', 'diagnose', '--help'], 'vector module diagnose'],
-]) runStep({ id, title: `render ${args.join(' ')} help`, purpose: 'Nested module command-family help evidence for MODULE_COMMAND_FAMILY_SURFACES.', args, proves: ['MODULE_COMMAND_FAMILY_SURFACES'], expectedExit: 0, checks: [{ label: `renders ${usage}`, test: (_json, output) => output.stdout.includes(usage) }] });
+]) if (helpServer) runStep({ id, title: `render ${args.join(' ')} help`, purpose: 'Nested module command-family help evidence for MODULE_COMMAND_FAMILY_SURFACES.', args, proves: ['MODULE_COMMAND_FAMILY_SURFACES'], expectedExit: 0, checks: [{ label: `renders ${usage}`, test: (_json, output) => output.stdout.includes(usage) }] });
+await stopServer();
 const candidateFixture = mkdtempSync(join(tmpdir(), 'vector-candidate-install-audit-'));
 const candidateSuffix = `${Date.now()}${process.pid}`; const candidateNamespace = `audit_candidate_${candidateSuffix}`; const candidateModuleId = 'audit-alpha'; const candidateDir = join(candidateFixture, candidateModuleId); const candidateEntrypoint = 'index.mjs';
-cpSync(join(root, 'modules'), candidateFixture, { recursive: true });
+// The core module ships with Vector and is found from its installation, so the fixture holds only the candidate module.
 mkdirSync(candidateDir, { recursive: true });
 mkdirSync(join(candidateDir, 'schemas', 'definitions'), { recursive: true });
 writeFileSync(join(candidateDir, candidateEntrypoint), `export const vdbDomainModule = { apiVersion: 1, id: 'audit-alpha', version: '1.0.0', describe: 'Audit candidate module with no installable definitions.', commands: [], schemas: [], relationshipDefinitions: [] };\n`);
@@ -95,7 +159,7 @@ const candidateDigest = integrity(candidateDir);
 writeFileSync(join(candidateFixture, '.vdbrc.json'), JSON.stringify({ database: databaseConfig(), modules: { trustedLocalRoots: [candidateDir], allowPackageResolution: false, requiredIntegrity: true, installCandidates: [{ moduleId: candidateModuleId, moduleVersion: '1.0.0', sourceKind: 'local-path', sourceLocation: candidateDir, entrypoint: candidateEntrypoint, sourceIntegrity: candidateDigest }] } }));
 const candidatePool = new pg.Pool({ connectionString: databaseUrl() });
 try {
-  const migrate = spawnSync(tsx, [cli, '--local', '--help', ...databaseArgs], { cwd: candidateFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const migrate = spawnSync(tsx, [cli, '--local', 'storage', 'migrate', '--json', ...databaseArgs], { cwd: candidateFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   await candidatePool.query('INSERT INTO namespaces (name) VALUES ($1) ON CONFLICT (name) DO NOTHING', [candidateNamespace]);
   runStep({ id: 'I1', title: 'install explicit trusted candidate', purpose: 'Actual CLI installation transaction and module install dispatch proof.', args: ['module', 'install', candidateModuleId, '--namespace', candidateNamespace, '--json'], cwd: candidateFixture, proves: ['MODULE_INSTALLATION_IS_ATOMIC', 'MODULE_COMMAND_FAMILY_SURFACES'], expectedExit: 0, checks: [{ label: 'returns installed candidate provenance', test: (json) => json?.outcome === 'installed' && json?.installation?.moduleId === candidateModuleId && json?.installation?.sourceIntegrity === candidateDigest }] });
   runStep({ id: 'J1', title: 'list installed candidate through module family', purpose: 'Actual module list dispatch evidence for MODULE_COMMAND_FAMILY_SURFACES.', args: ['module', 'list', '--namespace', candidateNamespace, '--json'], cwd: candidateFixture, proves: ['MODULE_COMMAND_FAMILY_SURFACES'], expectedExit: 0, checks: [{ label: 'lists the persisted candidate installation', test: (json) => json?.runtime === 'active' && json?.modules?.some((module) => module?.installation?.moduleId === candidateModuleId && module?.installation?.namespace === candidateNamespace) }] });
@@ -134,7 +198,7 @@ const pool = new pg.Pool({ connectionString: databaseUrl() }); let durableSetup 
 try {
   await pool.query('CREATE EXTENSION IF NOT EXISTS vector'); await pool.query('CREATE EXTENSION IF NOT EXISTS age');
   // Execute the real CLI once to run its ordered migrations before writing the projection.
-  const migrate = spawnSync(tsx, [cli, '--local', '--help', ...databaseArgs], { cwd: runtimeFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const migrate = spawnSync(tsx, [cli, '--local', 'storage', 'migrate', '--json', ...databaseArgs], { cwd: runtimeFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   const digest = integrity(moduleDir); await pool.query('INSERT INTO namespaces (name) VALUES ($1) ON CONFLICT (name) DO NOTHING', [namespace]);
   await pool.query(`INSERT INTO installed_modules (namespace,module_id,installation_logical_id,module_version,source_kind,source_location,canonical_source_location,entrypoint,source_integrity,api_version,status,installed_at,installed_by,updated_at) VALUES ($1,$2,$3,'1.0.0','local-path',$4,$4,$5,$6,1,'active',NOW(),'audit',NOW()) ON CONFLICT (namespace,module_id) DO UPDATE SET source_integrity=EXCLUDED.source_integrity,status='active'`, [namespace, moduleId, `module_installation_${suffix}`, moduleDir, entrypoint, digest]); durableSetup = migrate.status === 0;
   results.set('B3', { passed: durableSetup }); if (durableSetup) invariants.MODULE_PERSISTED_INSTALLATION_RELOAD.evidence.push('B3'); console.log(`\nB3: persist active module installation\nPASS ${durableSetup} migrations, namespace, projection row, and integrity fixture prepared`);
@@ -142,14 +206,14 @@ try {
   const provenanceColumns = await pool.query(`SELECT count(*)::int AS count FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'relationships' AND column_name IN ('from_logical_id', 'to_logical_id', 'from_record_id', 'to_record_id', 'definition_logical_id', 'definition_record_id', 'definition_source', 'module_id', 'endpoint_resolution')`);
   const catalogReady = durableSetup && projectionCatalog.rows[0]?.count === 3 && provenanceColumns.rows[0]?.count === 9;
   results.set('B3A', { passed: catalogReady }); if (catalogReady) invariants.MODULE_PERSISTED_INSTALLATION_RELOAD.evidence.push('B3A'); console.log(`\nB3A: inspect persisted projection migration catalog\nPASS ${catalogReady} hardening constraints and all relationship provenance columns are present`);
-  runStep({ id: 'B4', title: 'route trusted non-SDLC contributed command family', purpose: 'Fresh-process proof for MODULE_PERSISTED_INSTALLATION_RELOAD and MODULE_CONTRIBUTED_FAMILY_ROUTING.', args: [commandName.split(' ')[0], commandName.split(' ')[1], '--json'], cwd: runtimeFixture, proves: ['MODULE_PERSISTED_INSTALLATION_RELOAD', 'MODULE_CONTRIBUTED_FAMILY_ROUTING'], expectedExit: 0, checks: [{ label: 'returns module command JSON after startup reload', test: (json) => json?.reloaded === true && json?.moduleId === moduleId }, { label: 'module import sentinel exists', test: () => existsSync(sentinel) }] });
+  if (await serverFor('B4', runtimeFixture)) runStep({ id: 'B4', title: 'route trusted non-SDLC contributed command family', purpose: 'Fresh-process proof for MODULE_PERSISTED_INSTALLATION_RELOAD and MODULE_CONTRIBUTED_FAMILY_ROUTING.', args: [commandName.split(' ')[0], commandName.split(' ')[1], '--json'], cwd: runtimeFixture, proves: ['MODULE_PERSISTED_INSTALLATION_RELOAD', 'MODULE_CONTRIBUTED_FAMILY_ROUTING'], expectedExit: 0, checks: [{ label: 'returns module command JSON after startup reload', test: (json) => json?.reloaded === true && json?.moduleId === moduleId }, { label: 'module import sentinel exists', test: () => existsSync(sentinel) }] });
   rmSync(sentinel, { force: true }); const commandFile = join(runtimeFixture, 'commands.json'); writeFileSync(commandFile, JSON.stringify({ command: commandName, args: {} }));
-  runStep({ id: 'B5', title: 'reload the same persisted module through a command file', purpose: 'Positive shared-registry proof for MODULE_COMMAND_FILE_PARITY.', args: ['--command-file', commandFile, '--json'], cwd: runtimeFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 0, checks: [{ label: 'returns the exact module command result from command-file execution', test: (json) => json?.action === 'command-file' && json?.results?.[0]?.command === commandName && json?.results?.[0]?.result?.moduleId === moduleId }, { label: 'module import sentinel proves startup runtime was loaded', test: () => existsSync(sentinel) }] });
+  if (await serverFor('B5', runtimeFixture)) runStep({ id: 'B5', title: 'reload the same persisted module through a command file', purpose: 'Positive shared-registry proof for MODULE_COMMAND_FILE_PARITY.', args: ['--command-file', commandFile, '--json'], cwd: runtimeFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 0, checks: [{ label: 'returns the exact module command result from command-file execution', test: (json) => json?.action === 'command-file' && json?.results?.[0]?.command === commandName && json?.results?.[0]?.result?.moduleId === moduleId }, { label: 'module import sentinel proves startup runtime was loaded', test: () => existsSync(sentinel) }] });
   rmSync(sentinel, { force: true }); await pool.query('UPDATE installed_modules SET source_integrity=$1 WHERE namespace=$2 AND module_id=$3', ['sha256:wrong', namespace, moduleId]);
-  runStep({ id: 'N3', title: 'reject wrong persisted integrity before import', purpose: 'Negative import control for MODULE_PERSISTED_INSTALLATION_RELOAD.', args: [commandName, '--json'], cwd: runtimeFixture, proves: ['MODULE_PERSISTED_INSTALLATION_RELOAD'], expectedExit: 1, checks: [{ label: 'returns MODULE_INTEGRITY_INVALID', test: (json) => json?.error === 'MODULE_INTEGRITY_INVALID' }, { label: 'bad source was not imported', test: () => !existsSync(sentinel) }] });
-  runStep({ id: 'N3A', title: 'reject wrong persisted integrity before command-file routing', purpose: 'Negative command-file parity proof for MODULE_COMMAND_FILE_PARITY.', args: ['--command-file', commandFile, '--json'], cwd: runtimeFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 1, checks: [{ label: 'returns the same MODULE_INTEGRITY_INVALID envelope', test: (json) => json?.error === 'MODULE_INTEGRITY_INVALID' && json?.details?.moduleId === moduleId }, { label: 'bad source was not imported or routed', test: () => !existsSync(sentinel) }] });
+  await runServerStartupStep({ id: 'N3', title: 'reject wrong persisted integrity before import', purpose: 'Negative import control for MODULE_PERSISTED_INSTALLATION_RELOAD.', userCommand: `vector server start (fresh runtime that would route: vector ${commandName} --json)`, cwd: runtimeFixture, proves: ['MODULE_PERSISTED_INSTALLATION_RELOAD'], expectedExit: 1, checks: [{ label: 'returns MODULE_INTEGRITY_INVALID', test: (json) => json?.error === 'MODULE_INTEGRITY_INVALID' }, { label: 'bad source was not imported', test: () => !existsSync(sentinel) }] });
+  await runServerStartupStep({ id: 'N3A', title: 'reject wrong persisted integrity before command-file routing', purpose: 'Negative command-file parity proof for MODULE_COMMAND_FILE_PARITY.', userCommand: `vector server start (fresh runtime that would execute: vector --command-file ${commandFile} --json)`, cwd: runtimeFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 1, checks: [{ label: 'returns the same MODULE_INTEGRITY_INVALID envelope', test: (json) => json?.error === 'MODULE_INTEGRITY_INVALID' && json?.details?.moduleId === moduleId }, { label: 'bad source was not imported or routed', test: () => !existsSync(sentinel) }] });
 } catch (error) { console.error(`B3 setup failure: ${error instanceof Error ? error.stack : String(error)}`); results.set('B3', { passed: false }); results.set('B3A', { passed: false }); results.set('B4', { passed: false }); results.set('N3', { passed: false }); }
-finally { let tornDown = false; try { await pool.query('DELETE FROM namespaces WHERE name=$1', [namespace]); tornDown = (await pool.query('SELECT name FROM namespaces WHERE name=$1', [namespace])).rowCount === 0; } catch (error) { console.error(`T1 teardown failure: ${String(error)}`); } await pool.end(); rmSync(runtimeFixture, { recursive: true, force: true }); results.set('T1', { passed: tornDown }); if (tornDown) invariants.MODULE_PERSISTED_INSTALLATION_RELOAD.evidence.push('T1'); console.log(`\nT1: teardown runtime fixture\nPASS ${tornDown} namespace projection absence confirmed`); }
+finally { await stopServer(); let tornDown = false; try { await pool.query('DELETE FROM namespaces WHERE name=$1', [namespace]); tornDown = (await pool.query('SELECT name FROM namespaces WHERE name=$1', [namespace])).rowCount === 0; } catch (error) { console.error(`T1 teardown failure: ${String(error)}`); } await pool.end(); rmSync(runtimeFixture, { recursive: true, force: true }); results.set('T1', { passed: tornDown }); if (tornDown) invariants.MODULE_PERSISTED_INSTALLATION_RELOAD.evidence.push('T1'); console.log(`\nT1: teardown runtime fixture\nPASS ${tornDown} namespace projection absence confirmed`); }
 const familyCollisionFixture = mkdtempSync(join(tmpdir(), 'vector-family-collision-audit-'));
 const familyCollisionSuffix = `${Date.now()}${process.pid}`; const familyCollisionNamespace = `audit_family_collision_${familyCollisionSuffix}`; const familyCollisionModuleId = `audit-family-collision-${familyCollisionSuffix}`; const familyCollisionDir = join(familyCollisionFixture, 'module'); const familyCollisionEntrypoint = 'index.mjs';
 writeFileSync(join(familyCollisionFixture, '.vdbrc.json'), JSON.stringify({ database: databaseConfig(), modules: { trustedLocalRoots: [familyCollisionDir], allowPackageResolution: false, requiredIntegrity: true } }));
@@ -157,10 +221,10 @@ await import('node:fs/promises').then(({ mkdir }) => mkdir(familyCollisionDir));
 writeFileSync(join(familyCollisionDir, familyCollisionEntrypoint), `export const vdbDomainModule = { apiVersion: 1, id: ${JSON.stringify(familyCollisionModuleId)}, version: '1.0.0', describe: 'family collision audit module', commands: [{ apiVersion: 1, name: 'module shadow', command: 'module shadow', describe: 'must collide', supportsCommandFile: false, builder: y => y, parse: () => ({}), run: async () => ({ shouldNotRun: true }) }], schemas: [], relationshipDefinitions: [] };\n`);
 const familyCollisionPool = new pg.Pool({ connectionString: databaseUrl() });
 try {
-  const migrate = spawnSync(tsx, [cli, '--local', '--help', ...databaseArgs], { cwd: familyCollisionFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } }); const digest = integrity(familyCollisionDir);
+  const migrate = spawnSync(tsx, [cli, '--local', 'storage', 'migrate', '--json', ...databaseArgs], { cwd: familyCollisionFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } }); const digest = integrity(familyCollisionDir);
   await familyCollisionPool.query('INSERT INTO namespaces (name) VALUES ($1) ON CONFLICT (name) DO NOTHING', [familyCollisionNamespace]);
   await familyCollisionPool.query(`INSERT INTO installed_modules (namespace,module_id,installation_logical_id,module_version,source_kind,source_location,canonical_source_location,entrypoint,source_integrity,api_version,status,installed_at,installed_by,updated_at) VALUES ($1,$2,$3,'1.0.0','local-path',$4,$4,$5,$6,1,'active',NOW(),'audit',NOW())`, [familyCollisionNamespace, familyCollisionModuleId, `module_installation_${familyCollisionSuffix}`, familyCollisionDir, familyCollisionEntrypoint, digest]);
-  runStep({ id: 'F1', title: 'reject trusted module collision with a core command family', purpose: 'Fresh-process collision envelope proof for generic module-family contribution routing.', args: ['unrelated-command', '--json'], cwd: familyCollisionFixture, proves: ['MODULE_CONTRIBUTED_FAMILY_ROUTING'], expectedExit: 1, checks: [{ label: 'returns structured core-family collision for module', test: (json) => migrate.status === 0 && json?.error === 'REGISTRY_COLLISION' && json?.details?.kind === 'core-family' && json?.details?.key === 'module' && json?.details?.candidate?.moduleId === familyCollisionModuleId }] });
+  await runServerStartupStep({ id: 'F1', title: 'reject trusted module collision with a core command family', purpose: 'Fresh-process collision envelope proof for generic module-family contribution routing.', userCommand: 'vector server start (fresh runtime that would route: vector unrelated-command --json)', cwd: familyCollisionFixture, proves: ['MODULE_CONTRIBUTED_FAMILY_ROUTING'], expectedExit: 1, checks: [{ label: 'returns structured core-family collision for module', test: (json) => migrate.status === 0 && json?.error === 'REGISTRY_COLLISION' && json?.details?.kind === 'core-family' && json?.details?.key === 'module' && json?.details?.candidate?.moduleId === familyCollisionModuleId }] });
 } catch (error) { console.error(`F1 setup failure: ${error instanceof Error ? error.stack : String(error)}`); results.set('F1', { passed: false }); }
 finally { await familyCollisionPool.query('DELETE FROM namespaces WHERE name=$1', [familyCollisionNamespace]).catch(() => undefined); await familyCollisionPool.end(); rmSync(familyCollisionFixture, { recursive: true, force: true }); }
 const conflictFixture = mkdtempSync(join(tmpdir(), 'vector-persisted-conflict-audit-'));
@@ -171,12 +235,12 @@ await import('node:fs/promises').then(({ mkdir }) => mkdir(conflictModuleDir));
 writeFileSync(join(conflictModuleDir, conflictEntrypoint), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(conflictSentinel)}, 'imported');\nexport const vdbDomainModule = { apiVersion: 1, id: ${JSON.stringify(conflictModuleId)}, version: '1.0.0', describe: 'conflict audit module', commands: [{ apiVersion: 1, name: ${JSON.stringify(conflictCommand)}, command: ${JSON.stringify(conflictCommand)}, describe: 'must not route', supportsCommandFile: false, builder: y => y, parse: () => ({}), run: async () => ({ shouldNotRun: true }) }], schemas: [], relationshipDefinitions: [] };\n`);
 const conflictPool = new pg.Pool({ connectionString: databaseUrl() }); let conflictSetup = false;
 try {
-  const migrate = spawnSync(tsx, [cli, '--local', '--help', ...databaseArgs], { cwd: conflictFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } }); const digest = integrity(conflictModuleDir);
+  const migrate = spawnSync(tsx, [cli, '--local', 'storage', 'migrate', '--json', ...databaseArgs], { cwd: conflictFixture, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } }); const digest = integrity(conflictModuleDir);
   await conflictPool.query('INSERT INTO namespaces (name) VALUES ($1), ($2) ON CONFLICT (name) DO NOTHING', [namespaceAlpha, namespaceZeta]);
   // Deliberately insert zeta first: the required envelope must still sort alpha before zeta.
   await conflictPool.query(`INSERT INTO installed_modules (namespace,module_id,installation_logical_id,module_version,source_kind,source_location,canonical_source_location,entrypoint,source_integrity,api_version,status,installed_at,installed_by,updated_at) VALUES ($1,$2,$3,$4,'local-path',$5,$5,$6,$7,1,'active',NOW(),'audit',NOW()),($8,$2,$9,$10,'local-path',$5,$5,$6,$7,1,'active',NOW(),'audit',NOW())`, [namespaceZeta, conflictModuleId, `module_installation_zeta_${conflictSuffix}`, '1.0.0', conflictModuleDir, conflictEntrypoint, digest, namespaceAlpha, `module_installation_alpha_${conflictSuffix}`, '2.0.0']);
   conflictSetup = migrate.status === 0; results.set('C1', { passed: conflictSetup }); if (conflictSetup) invariants.MODULE_PERSISTED_INSTALLATION_CONFLICT.evidence.push('C1'); console.log(`\nC1: persist reverse-order incompatible active identities\nPASS ${conflictSetup} two active namespace rows prepared`);
-  runStep({ id: 'N4', title: 'reject persisted module conflict before import or routing', purpose: 'Fresh-process deterministic-envelope proof for MODULE_PERSISTED_INSTALLATION_CONFLICT.', args: [conflictCommand, '--json'], cwd: conflictFixture, proves: ['MODULE_PERSISTED_INSTALLATION_CONFLICT'], expectedExit: 1, checks: [
+  await runServerStartupStep({ id: 'N4', title: 'reject persisted module conflict before import or routing', purpose: 'Fresh-process deterministic-envelope proof for MODULE_PERSISTED_INSTALLATION_CONFLICT.', userCommand: `vector server start (fresh runtime that would route: vector ${conflictCommand} --json)`, cwd: conflictFixture, proves: ['MODULE_PERSISTED_INSTALLATION_CONFLICT'], expectedExit: 1, checks: [
     { label: 'returns MODULE_CONFLICT for the exact module', test: (json) => json?.error === 'MODULE_CONFLICT' && json?.details?.moduleId === conflictModuleId },
     { label: 'sorts all identities by namespace despite reverse insertion', test: (json) => JSON.stringify(json?.details?.identities?.map((identity) => identity.namespace)) === JSON.stringify([namespaceAlpha, namespaceZeta]) },
     { label: 'reports the stable moduleVersion field difference', test: (json) => JSON.stringify(json?.details?.conflictingFields) === JSON.stringify(['moduleVersion']) },
@@ -184,7 +248,7 @@ try {
     { label: 'does not import a load-order winner or route the governed command', test: (json) => !existsSync(conflictSentinel) && json?.shouldNotRun === undefined },
   ] });
   const conflictCommandFile = join(conflictFixture, 'commands.json'); writeFileSync(conflictCommandFile, JSON.stringify({ command: conflictCommand, args: {} }));
-  runStep({ id: 'N4A', title: 'reject persisted module conflict before command-file routing', purpose: 'Conflict command-file parity proof for MODULE_COMMAND_FILE_PARITY.', args: ['--command-file', conflictCommandFile, '--json'], cwd: conflictFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 1, checks: [
+  await runServerStartupStep({ id: 'N4A', title: 'reject persisted module conflict before command-file routing', purpose: 'Conflict command-file parity proof for MODULE_COMMAND_FILE_PARITY.', userCommand: `vector server start (fresh runtime that would execute: vector --command-file ${conflictCommandFile} --json)`, cwd: conflictFixture, proves: ['MODULE_COMMAND_FILE_PARITY'], expectedExit: 1, checks: [
     { label: 'preserves deterministic MODULE_CONFLICT details', test: (json) => json?.error === 'MODULE_CONFLICT' && json?.details?.moduleId === conflictModuleId && JSON.stringify(json?.details?.identities?.map((identity) => identity.namespace)) === JSON.stringify([namespaceAlpha, namespaceZeta]) },
     { label: 'does not import or route the conflicting module command', test: (json) => !existsSync(conflictSentinel) && json?.shouldNotRun === undefined },
   ] });
@@ -205,7 +269,7 @@ try {
     { label: 'returns init dry-run result without activating a module', test: (json) => json?.dryRun === true && json?.database === databaseConfig().database },
     { label: 'does not import the conflicting module', test: () => !existsSync(conflictSentinel) },
   ] });
-  runStep({ id: 'N5', title: 'keep governed command fail-closed after failed activation', purpose: 'Negative routing proof for MODULE_EMERGENCY_COMMANDS.', args: [conflictCommand, '--json'], cwd: conflictFixture, proves: ['MODULE_EMERGENCY_COMMANDS'], expectedExit: 1, checks: [
+  await runServerStartupStep({ id: 'N5', title: 'keep governed command fail-closed after failed activation', purpose: 'Negative routing proof for MODULE_EMERGENCY_COMMANDS.', userCommand: `vector server start (fresh runtime that would route: vector ${conflictCommand} --json)`, cwd: conflictFixture, proves: ['MODULE_EMERGENCY_COMMANDS'], expectedExit: 1, checks: [
     { label: 'preserves original MODULE_CONFLICT instead of partial dispatch', test: (json) => json?.error === 'MODULE_CONFLICT' && json?.details?.moduleId === conflictModuleId },
     { label: 'does not import or route the governed command', test: (json) => !existsSync(conflictSentinel) && json?.shouldNotRun === undefined },
   ] });
@@ -215,6 +279,8 @@ let success = true;
 for (const [id, invariant] of Object.entries(invariants)) { const proven = invariant.requiredEvidence.every((step) => results.get(step)?.passed); console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${id} [${invariant.evidence.join(', ')}]`); success &&= proven; }
 process.exitCode = strict && !success ? 1 : 0;
 rmSync(configFixture, { recursive: true, force: true });
+await stopServer();
+await isolatedDatabase.drop().catch((error) => { console.error(`Isolated database teardown failure: ${error instanceof Error ? error.message : String(error)}`); });
 
 function databaseConfig() { return { host: auditDatabase.host, port: Number(auditDatabase.port), database: auditDatabase.database, user: auditDatabase.user, password: auditDatabase.password, ssl: auditDatabase.ssl }; }
 function databaseUrl() { const d = databaseConfig(); return `postgresql://${d.user}:${d.password}@${d.host}:${d.port}/${d.database}${d.ssl ? '?sslmode=require' : ''}`; }

@@ -6,9 +6,14 @@ import { request } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { auditDatabaseFromArgv } from '../auditConfiguration.js';
 import { PostgresStorageProvider } from '../../src/core/storage/postgres/PostgresStorageProvider.ts';
+import { createIsolatedAuditDatabase } from './support/isolated_audit_database.mjs';
 
 const strict = process.argv.includes('--strict');
-const database = auditDatabaseFromArgv(process.argv);
+// This audit starts, restarts and competes authoritative servers, and clears vector_operations.
+// It therefore runs against its own prepared database on the audit PostgreSQL server so that it
+// never competes with (or deletes durable state owned by) the aggregate's managed server.
+const isolated = await createIsolatedAuditDatabase(auditDatabaseFromArgv(process.argv), { label: 'b0053_restart' });
+const database = isolated.database;
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const sourceAuthority = `b0053-c13-${suffix}`;
 const root = process.cwd();
@@ -72,6 +77,7 @@ try {
 } finally {
   for (const child of [...children]) await stop(child).catch(() => undefined);
   await storage.execute('DELETE FROM vector_operations WHERE operation_id IN (SELECT operation_id FROM vector_operations ORDER BY created_at DESC LIMIT 10)', []).catch(() => undefined); await storage.close();
+  await isolated.drop().catch((error) => { console.error(`Isolated database teardown failure: ${error instanceof Error ? error.message : String(error)}`); });
 }
 let success = true;
 for (const [id, invariant] of Object.entries(invariants)) { const proven = invariant.required.every((stepId) => steps.get(stepId)?.passed); console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${id} [${invariant.required.join(', ')}]`); success &&= proven; }

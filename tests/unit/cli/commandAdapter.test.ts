@@ -187,9 +187,9 @@ describe('toYargsCommand', () => {
 
   it('preserves typed module error code and details in the JSON CLI envelope', async () => {
     const { deps, out, exitCodes } = makeDeps();
-    const yc = toYargsCommand(makeModule({ run: async () => { throw new ModuleUnavailableError({ moduleId: 'sdlc', namespace: 'default', operation: 'install' }); } }), deps);
+    const yc = toYargsCommand(makeModule({ run: async () => { throw new ModuleUnavailableError({ moduleId: 'sample', namespace: 'default', operation: 'install' }); } }), deps);
     await (yc.handler as (argv: unknown) => Promise<void>)({ json: true });
-    expect(JSON.parse(out[0])).toMatchObject({ error: 'MODULE_UNAVAILABLE', details: { moduleId: 'sdlc', namespace: 'default', operation: 'install' } });
+    expect(JSON.parse(out[0])).toMatchObject({ error: 'MODULE_UNAVAILABLE', details: { moduleId: 'sample', namespace: 'default', operation: 'install' } });
     expect(exitCodes).toEqual([1]);
   });
 

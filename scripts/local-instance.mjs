@@ -9,8 +9,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { copyFile, cp, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,11 +20,18 @@ const instanceDirectory = resolve(process.env.VECTOR_INSTANCE_DIR ?? join(root, 
 const instanceConfig = resolve(process.env.VECTOR_INSTANCE_CONFIG ?? join(instanceDirectory, 'vdbrc.json'));
 process.env.VECTOR_INSTANCE_CONFIG = instanceConfig;
 const namespace = process.env.VECTOR_NAMESPACE ?? 'default';
-const moduleIds = (process.env.VECTOR_MODULES ?? 'habits,personal')
+// Domain modules to install, e.g. VECTOR_MODULES=habits,personal, from the environment or .env.
+// Vector itself names none; the core module ships with Vector and is always present.
+const moduleIds = (process.env.VECTOR_MODULES ?? envFileValue('VECTOR_MODULES') ?? '')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
 const composeProject = process.env.VECTOR_COMPOSE_PROJECT ?? 'vector';
+// Domain modules are repositories named vector-module-<moduleId>, found beside this checkout unless
+// VDB_MODULE_SOURCES_ROOT names another directory. They are staged into build/modules, which the
+// runtime image copies to /app/modules next to the core module from this repository's modules/.
+const moduleSourcesRoot = resolve(root, process.env.VDB_MODULE_SOURCES_ROOT ?? '..');
+const stagedModulesRoot = join(root, 'build', 'modules');
 const command = process.argv[2] ?? 'help';
 const explicitReleaseTag = process.env.VECTOR_RELEASE_TAG;
 
@@ -92,9 +99,33 @@ async function moduleIntegrity(moduleDirectory) {
   return `sha256:${hash.digest('hex')}`;
 }
 
+function moduleSourceDirectory(moduleId) {
+  return join(moduleSourcesRoot, `vector-module-${moduleId}`);
+}
+
+/** Copy the selected domain modules into build/modules/<moduleId>, without their .git and node_modules. */
+async function stageModules() {
+  await rm(stagedModulesRoot, { recursive: true, force: true });
+  await mkdir(stagedModulesRoot, { recursive: true });
+  for (const moduleId of moduleIds) {
+    if (moduleId === 'core') fail('core ships with Vector; do not list it in VECTOR_MODULES.');
+    const source = moduleSourceDirectory(moduleId);
+    if (!existsSync(join(source, 'module-catalog.json'))) fail(`module '${moduleId}' was not found at ${source}; check out vector-module-${moduleId} there or set VDB_MODULE_SOURCES_ROOT.`);
+    await cp(source, join(stagedModulesRoot, moduleId), { recursive: true, filter: (path) => !/[/\\](\.git|node_modules)([/\\]|$)/.test(relative(source, path) ? `/${relative(source, path)}` : '') });
+  }
+}
+
+/** One KEY=value from this checkout's .env, if present; values are not interpreted further. */
+function envFileValue(key) {
+  const file = join(root, '.env');
+  if (!existsSync(file)) return undefined;
+  const line = readFileSync(file, 'utf8').split('\n').find((entry) => entry.startsWith(`${key}=`));
+  return line === undefined ? undefined : line.slice(key.length + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
+}
+
 async function moduleCandidate(moduleId) {
-  const moduleDirectory = join(root, 'modules', moduleId);
-  if (!existsSync(join(moduleDirectory, 'index.mjs'))) fail(`module '${moduleId}' has no modules/${moduleId}/index.mjs.`);
+  const moduleDirectory = join(stagedModulesRoot, moduleId);
+  if (!existsSync(join(moduleDirectory, 'index.mjs'))) fail(`module '${moduleId}' has no index.mjs in ${moduleDirectory}.`);
   const loaded = await import(pathToFileURL(join(moduleDirectory, 'index.mjs')).href);
   const module = loaded.vdbDomainModule;
   if (!module || module.id !== moduleId || !module.version) fail(`module '${moduleId}' has an invalid vdbDomainModule identity.`);
@@ -110,6 +141,7 @@ async function moduleCandidate(moduleId) {
 
 async function writeModuleConfig(tag) {
   await mkdir(instanceDirectory, { recursive: true });
+  await stageModules();
   const candidates = await Promise.all(moduleIds.map(moduleCandidate));
   const config = {
     modules: {
@@ -185,7 +217,7 @@ async function init() {
 }
 
 async function installedVersion(moduleId) {
-  const loaded = await import(pathToFileURL(join(root, 'modules', moduleId, 'index.mjs')).href);
+  const loaded = await import(pathToFileURL(join(stagedModulesRoot, moduleId, 'index.mjs')).href);
   return loaded.vdbDomainModule.version;
 }
 
@@ -248,7 +280,11 @@ Commands:
   stop       Stop Vector and PostgreSQL without deleting the named data volume.
 
 Environment:
-  VECTOR_MODULES       Comma-separated module IDs (default: habits,personal).
+  VECTOR_MODULES       Comma-separated domain module IDs to install, from the
+                       environment or .env (default: none). Core is always present.
+  VDB_MODULE_SOURCES_ROOT
+                       Directory holding the vector-module-<id> repositories
+                       (default: the parent of this checkout).
   VECTOR_NAMESPACE     Installation namespace (default: default).
   VECTOR_INSTANCE_DIR  Generated config/backups directory (default: .vector-instance).
   VECTOR_RELEASE_TAG   Explicit Docker image tag suffix for release.

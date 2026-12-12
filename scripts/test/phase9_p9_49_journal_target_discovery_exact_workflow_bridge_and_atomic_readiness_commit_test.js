@@ -22,7 +22,7 @@ const descriptor = { definitionId: 'synthetic.atomic-definition', definitionVers
 const providerId = 'synthetic.atomic-provider';
 const targetRef = { namespace, logicalId: `work.${suffix}`, recordId: `work.${suffix}-v1`, version: 1 };
 const repositoryRef = { namespace, logicalId: `repository.${suffix}`, recordId: `repository.${suffix}-v1`, version: 1 };
-const providerTarget = (record) => ({ providerId, providerVersion: '1.0.0', target: record.ref, versionDigest: digest(record.ref.logicalId), repositoryScope: { repository: repositoryRef, branch: 'main' } });
+const providerTarget = (record) => ({ providerId, providerVersion: '1.0.0', target: record.ref, versionDigest: digest(record.ref.logicalId) });
 const readiness = (target, outcome = 'auto-dispatch') => ({ target, outcome, inputDigest: digest(`${target.target.logicalId}:${outcome}`), policy: { id: 'synthetic-policy', version: '1.0.0' }, evaluator: { id: 'synthetic-evaluator', version: '1.0.0' }, reasons: outcome === 'auto-dispatch' ? [] : [{ code: 'BLOCKED_BY_FIXTURE', refs: [target.target] }], ...(outcome === 'auto-dispatch' ? { schedulingHint: { priority: 1, tieBreaker: target.target.logicalId } } : {}) });
 const targetProvider = { providerId, version: '1.0.0', resolveTarget: async (record) => providerTarget(record) };
 let readinessOutcome = 'auto-dispatch';

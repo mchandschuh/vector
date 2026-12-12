@@ -67,7 +67,7 @@ export const initCommand: VdbCommandModule<InitInput, InitResult> = {
       };
     }
 
-    const core = await loadCoreBootstrapContributions(config.cwd);
+    const core = await loadCoreBootstrapContributions();
     const schemas = await new DefaultSchemaInstaller(context.schemas, core.schemas).install();
     if (!core.relationshipDefinitions.length) throw new Error('Protected core relationship definitions are missing from the core bootstrap catalog.');
     const definitionService = new RelationshipDefinitionService(context.storage, context.ids, context.clock, undefined, context.relationshipDefinitionResolver);

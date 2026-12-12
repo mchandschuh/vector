@@ -131,7 +131,7 @@ export function createContext(options: ContextFactoryOptions): BuiltContext {
   const audits = new AuditService(moduleRegistry, new RelationshipLintService(new PostgresRelationshipLintRepository(storage)), new PostgresAuditRecordTypeRepository(storage));
   const schemas = new SchemaService(storage, ids, clock);
   const namespaces = new NamespaceService(storage);
-  const schemaResolver = new SchemaResolver(schemas, new SchemaValidator({ trustedSchemas: [loadTrustedCoreCommonTypes(`${config.cwd}/modules`)] }));
+  const schemaResolver = new SchemaResolver(schemas, new SchemaValidator({ trustedSchemas: [loadTrustedCoreCommonTypes()] }));
   const records = new RecordService(storage, ids, clock, embeddings, relationships, schemaResolver, domainValidationRunner, undefined, journal);
   const transfers = new JsonlTransferService(storage, embeddings);
   const assertionRepository = new PostgresRelationshipAssertionRepository(storage);

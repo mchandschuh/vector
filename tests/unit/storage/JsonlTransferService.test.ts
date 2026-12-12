@@ -3,7 +3,7 @@ import { JsonlTransferService, JSONL_TRANSFER_STORAGE_MIGRATIONS, TransferValida
 
 describe('JsonlTransferService', () => {
   it('declares the shared transfer migration inventory including temporal transfer slices', () => {
-    expect(JSONL_TRANSFER_STORAGE_MIGRATIONS.at(-1)).toBe('055_vector_operations.sql');
+    expect(JSONL_TRANSFER_STORAGE_MIGRATIONS.at(-1)).toBe('056_workflow_queue_without_repository_scope.sql');
     expect(JSONL_TRANSFER_STORAGE_MIGRATIONS).toContain('021_relationship_assertions.sql');
     expect(JSONL_TRANSFER_STORAGE_MIGRATIONS).toContain('027_temporal_jsonl_transfer.sql');
   });
@@ -41,7 +41,7 @@ describe('JsonlTransferService', () => {
     const service = new JsonlTransferService(storage as never);
     const lines = [
       JSON.stringify({ kind: 'header', format: 'vector.phase2.jsonl', version: 2, namespace: 'work' }),
-      JSON.stringify({ kind: 'module', value: { namespace: 'work', module_id: 'sdlc', module_version: '1.0.0' } }),
+      JSON.stringify({ kind: 'module', value: { namespace: 'work', module_id: 'sample', module_version: '1.0.0' } }),
     ];
 
     await expect(service.import({ lines })).rejects.toThrow('source/module is unavailable');

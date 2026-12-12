@@ -7,16 +7,16 @@ const tx = {} as StorageProviderTx;
 const record = (logicalId: string, recordId: string) => ({ logicalId, recordId, namespace: 'work', logicalType: 'artifact', version: 1, embeddingState: 'pending' as const, createdAt: '2026-08-03T00:00:00.000Z', validationStatus: 'unvalidated' as const, schemaResolution: 'none' as const });
 const plan = (): MutationPlan => ({ operations: [
   { op: 'create-record', ref: 'run', input: { namespace: 'work', logicalType: 'run', content: 'run' } },
-  { op: 'create-record', ref: 'requirement', input: { namespace: 'work', logicalType: 'requirement', content: 'requirement' } },
-  { op: 'create-relationship', ref: 'executes', input: { namespace: 'work', predicate: 'executes', category: 'logical', source: { ref: 'run' }, target: { ref: 'requirement' }, actorId: 'agent' } },
-  { op: 'create-assertion', ref: 'supports', input: { namespace: 'work', predicate: 'supports', category: 'evidentiary', source: { ref: 'run' }, target: { ref: 'requirement' }, evidenceRefs: [{ ref: 'run' }], actor: { kind: 'service', id: 'ci' }, definition: { kind: 'namespace-exact', namespace: 'work', definitionLogicalId: 'def_supports', definitionVersion: 1, moduleId: 'demo', moduleVersion: '1.0.0' } } },
+  { op: 'create-record', ref: 'item', input: { namespace: 'work', logicalType: 'item', content: 'item' } },
+  { op: 'create-relationship', ref: 'targets', input: { namespace: 'work', predicate: 'targets', category: 'logical', source: { ref: 'run' }, target: { ref: 'item' }, actorId: 'agent' } },
+  { op: 'create-assertion', ref: 'affirms', input: { namespace: 'work', predicate: 'affirms', category: 'evidentiary', source: { ref: 'run' }, target: { ref: 'item' }, evidenceRefs: [{ ref: 'run' }], actor: { kind: 'service', id: 'ci' }, definition: { kind: 'namespace-exact', namespace: 'work', definitionLogicalId: 'def_affirms', definitionVersion: 1, moduleId: 'demo', moduleVersion: '1.0.0' } } },
 ] });
 function fixture(failAt?: string, idempotency?: MutationPlanIdempotencyRepository) {
   const calls: string[] = []; let transactions = 0; let rollbacks = 0;
   const storage: Pick<StorageProvider, 'withTransaction'> = { withTransaction: async <T>(work: (inner: StorageProviderTx) => Promise<T>) => { transactions += 1; try { return await work(tx); } catch (error) { rollbacks += 1; throw error; } } };
   const executor: MutationPlanOperationExecutor = {
     prepareCreateRecord: (input) => ({ namespace: input.namespace, logicalId: input.logicalId ?? `generated-${input.logicalType}`, logicalType: input.logicalType, recordId: `prepared-${input.logicalType}`, version: 1 }),
-    createRecord: async (_tx, input, prepared) => { calls.push(`record:${input.logicalType}`); if (failAt === input.logicalType) throw new Error('fault'); return input.logicalType === 'run' ? record('run', prepared.recordId) : record('requirement', prepared.recordId); },
+    createRecord: async (_tx, input, prepared) => { calls.push(`record:${input.logicalType}`); if (failAt === input.logicalType) throw new Error('fault'); return input.logicalType === 'run' ? record('run', prepared.recordId) : record('item', prepared.recordId); },
     updateRecord: async (_tx, logicalId, input, namespace) => { calls.push(`update:${logicalId}`); if (failAt === 'update') throw new Error('fault'); return { ...record(logicalId, 'rec_updated'), namespace, version: (input.expectedVersion ?? 0) + 1 }; },
     createDirectRelationship: async (_tx, input) => { calls.push(`relationship:${input.source.recordId}->${input.target.recordId}`); if (failAt === 'relationship') throw new Error('fault'); return { relationshipId: 'rel_01' }; },
     createAssertion: async (_tx, input) => { calls.push(`assertion:${input.source.recordId}->${input.target.recordId}:${input.evidenceRefs?.[0]?.recordId}`); if (failAt === 'assertion') throw new Error('fault'); return { assertion: {} as never, receipt: { assertionId: 'assert_01' } as never }; },
@@ -27,15 +27,15 @@ function fixture(failAt?: string, idempotency?: MutationPlanIdempotencyRepositor
 describe('MutationPlanService', () => {
   it('resolves preceding aliases and composes all generic operation kinds in one transaction', async () => {
     const f = fixture(); const receipt = await f.service.execute(plan());
-    expect(f.calls).toEqual(['record:run', 'record:requirement', 'relationship:prepared-run->prepared-requirement', 'assertion:prepared-run->prepared-requirement:prepared-run']);
+    expect(f.calls).toEqual(['record:run', 'record:item', 'relationship:prepared-run->prepared-item', 'assertion:prepared-run->prepared-item:prepared-run']);
     expect(f.state()).toEqual({ transactions: 1, rollbacks: 0 });
-    expect(receipt.operationReceipts.map((entry) => entry.resultId)).toEqual(['prepared-run', 'prepared-requirement', 'rel_01', 'assert_01']);
+    expect(receipt.operationReceipts.map((entry) => entry.resultId)).toEqual(['prepared-run', 'prepared-item', 'rel_01', 'assert_01']);
   });
   it('executes expected-version update-record operations in the same transaction and receipt', async () => {
     const f = fixture();
-    const receipt = await f.service.execute({ operations: [{ op: 'update-record', ref: 'requirement-successor', namespace: 'work', logicalId: 'requirement-1', input: { expectedVersion: 1, payload: { kind: 'functional', status: 'draft', acceptanceCriteria: [{ id: 'AC-1', statement: 'Updated.' }] } } }] });
-    expect(f.calls).toEqual(['update:requirement-1']);
-    expect(receipt.operationReceipts).toEqual([{ ref: 'requirement-successor', op: 'update-record', resultId: 'rec_updated' }]);
+    const receipt = await f.service.execute({ operations: [{ op: 'update-record', ref: 'item-successor', namespace: 'work', logicalId: 'item-1', input: { expectedVersion: 1, payload: { kind: 'sample', status: 'draft', entries: [{ id: 'E-1', statement: 'Updated.' }] } } }] });
+    expect(f.calls).toEqual(['update:item-1']);
+    expect(receipt.operationReceipts).toEqual([{ ref: 'item-successor', op: 'update-record', resultId: 'rec_updated' }]);
     expect(f.state()).toEqual({ transactions: 1, rollbacks: 0 });
   });
   it('rejects duplicate and forward aliases before opening a transaction', async () => {
@@ -45,10 +45,10 @@ describe('MutationPlanService', () => {
   });
   it('rejects update-record operations without a positive expected version before opening a transaction', async () => {
     const f = fixture();
-    await expect(f.service.execute({ operations: [{ op: 'update-record', ref: 'bad', namespace: 'work', logicalId: 'requirement-1', input: { payload: {} } }] })).rejects.toBeInstanceOf(MutationPlanValidationError);
+    await expect(f.service.execute({ operations: [{ op: 'update-record', ref: 'bad', namespace: 'work', logicalId: 'item-1', input: { payload: {} } }] })).rejects.toBeInstanceOf(MutationPlanValidationError);
     expect(f.calls).toEqual([]); expect(f.state()).toEqual({ transactions: 0, rollbacks: 0 });
   });
-  it.each([['run', 1], ['requirement', 2], ['relationship', 3], ['assertion', 4]] as const)('rolls back the whole plan when %s stage faults', async (stage, callsBeforeFault) => {
+  it.each([['run', 1], ['item', 2], ['relationship', 3], ['assertion', 4]] as const)('rolls back the whole plan when %s stage faults', async (stage, callsBeforeFault) => {
     const f = fixture(stage); await expect(f.service.execute(plan())).rejects.toThrow('fault');
     expect(f.calls).toHaveLength(callsBeforeFault); expect(f.state()).toEqual({ transactions: 1, rollbacks: 1 });
   });

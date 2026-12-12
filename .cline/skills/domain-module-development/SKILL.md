@@ -18,7 +18,7 @@ or other module-specific production change in `src/core/`.
 ## Required module layout
 
 ```text
-modules/<moduleId>/
+vector-module-<moduleId>/        (its own repository)
   module-catalog.json
   src/                         # module runtime/commands/validators
   schemas/                     # module-owned definition artifacts
@@ -29,15 +29,18 @@ modules/<moduleId>/
     audit/                     # optional module-specific audit helpers
 ```
 
-Use `modules/core/` only for protected core bootstrap definitions and resources. Do not
+Every domain module is its own repository named `vector-module-<moduleId>`,
+checked out beside the Vector checkout. The core module is part of Vector and stays in
+this repository at `modules/core`; use it only for protected core bootstrap definitions
+and resources. Do not
 place domain types in `src/core/schemas/defaultSchemas.ts`.
 
 ## Test placement and discovery
 
 - Core platform tests belong in `tests/unit/` or `tests/integration/`.
-- Domain behavior tests belong in `modules/<moduleId>/tests/`, even for a checked-in
-  first-party reference module such as `sdlc`.
-- Vitest discovery must include `modules/**/tests/**/*.test.ts` alongside core tests.
+- Domain behavior tests belong in the module's own repository, `vector-module-<moduleId>/tests/`,
+  and run there with `npm test`; they import the runtime as `vector/src/...` from the
+  Vector checkout named by `VECTOR_ROOT` (default `../vector`).
   `npm test` runs all discovered tests; `npm run test:modules` runs only colocated
   module tests.
 - A module test imports its own files and public core contracts/services. Do not rely
@@ -71,7 +74,7 @@ Prove it installs and runs without any module-specific production edit under `sr
 ## Agent checklist
 
 1. Create or update the module manifest, schema/policy artifacts, and catalog.
-2. Put module source and tests beneath `modules/<moduleId>/`.
+2. Put module source and tests in the `vector-module-<moduleId>` repository.
 3. Keep core changes generic; reject a proposed core switch on the module ID.
 4. Run `npm run test:modules`, affected strict module audits, and `npm test` as scope
    requires.

@@ -8,7 +8,7 @@ const ref = { namespace: 'synthetic', logicalId: 'work', recordId: 'work-v1', ve
 const targetProvider = {
   async resolveTarget(record) {
     if (record.logicalType !== 'synthetic-work') return null;
-    return { providerId, providerVersion, target: record.ref, versionDigest: digest, repositoryScope: { repository: record.ref, branch: 'main' } };
+    return { providerId, providerVersion, target: record.ref, versionDigest: digest };
   },
 };
 const readinessProvider = {

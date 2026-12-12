@@ -7,7 +7,7 @@ import { WorkflowTargetProviderRegistry } from '../../../src/core/workflow/Workf
 
 const digest = `sha256:${'a'.repeat(64)}` as `sha256:${string}`;
 const ref = { namespace: 'work', logicalId: 'task', recordId: 'task-v1', version: 1 };
-const target: WorkflowTarget = { providerId: 'synthetic.provider', providerVersion: '1.0.0', target: ref, versionDigest: digest, repositoryScope: { repository: ref, branch: 'main' } };
+const target: WorkflowTarget = { providerId: 'synthetic.provider', providerVersion: '1.0.0', target: ref, versionDigest: digest };
 const descriptor = { definitionId: 'synthetic.definition', definitionVersion: '1.0.0', descriptorDigest: digest, moduleRelease: { moduleId: 'synthetic', moduleVersion: '1.0.0', sourceIntegrity: digest, releaseAvailability: 'resident-until-drained' } } as never;
 const change: GraphChange = { sequence: 1n, namespace: 'work', transactionId: 'tx-1', committedAt: '2026-09-24T00:00:00.000Z', kind: 'record-created', recordRef: ref };
 const decision: WorkflowReadinessDecision = { target, outcome: 'auto-dispatch', inputDigest: digest, policy: { id: 'policy', version: '1.0.0' }, evaluator: { id: 'evaluator', version: '1.0.0' }, reasons: [], schedulingHint: { priority: 1, tieBreaker: 'task' } };

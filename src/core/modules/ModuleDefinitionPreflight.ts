@@ -1,4 +1,5 @@
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
+import { coreModuleRoot as shippedCoreModuleRoot } from './moduleLocations.js';
 import { DefinitionArtifactAuditor } from '../schemas/DefinitionArtifactAuditor.js';
 import { getInstallableDefinitions, readModuleCatalog, resolveCatalogArtifact } from '../schemas/ModuleCatalog.js';
 import { ModuleSourceRejectedError } from './moduleErrors.js';
@@ -9,12 +10,15 @@ import type { LoadedModule } from './moduleLoader.js';
  * same verified module tree. This runs before the installation transaction.
  */
 export class ModuleDefinitionPreflight {
-  constructor(private readonly auditor = new DefinitionArtifactAuditor()) {}
+  constructor(
+    private readonly auditor = new DefinitionArtifactAuditor(),
+    private readonly coreModuleRoot: () => string = shippedCoreModuleRoot,
+  ) {}
 
   async assertInstallable(loaded: LoadedModule): Promise<void> {
     const moduleRoot = resolve(loaded.source.canonicalSourceLocation);
-    const modulesRoot = dirname(moduleRoot);
-    const report = await this.auditor.auditModuleRoot(modulesRoot);
+    // The audit covers this module and the core module that ships with Vector.
+    const report = await this.auditor.auditModules({ coreRoot: this.coreModuleRoot(), moduleRoots: [moduleRoot] });
     if (!report.valid) this.reject(loaded, `definition preflight failed: ${report.issues.map((issue) => issue.code).join(', ')}`);
 
     const catalogFile = resolve(moduleRoot, 'module-catalog.json');

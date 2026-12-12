@@ -6,12 +6,13 @@ The Vector Compose stack now includes two separate services:
 - `vector`: the Node-based Vector runtime and command-file HTTP endpoint.
 
 The Vector service is built from `docker/vector/Dockerfile`, contains the compiled
-runtime and the checked-in module tree, and connects to PostgreSQL over the Compose
+runtime and the module tree staged in `build/modules`, and connects to PostgreSQL over the Compose
 network. It is not executed inside the PostgreSQL container.
 
 The service also mounts `VDB_MODULES_HOST_PATH` read-only at
-`/data/personal/janus/vector/checkout/modules`. The default is the repository's
-`./modules` directory. Set this to the Janus runtime module directory when the
+`/data/personal/janus/vector/checkout/modules`. The default is `./build/modules`,
+where `scripts/local-instance.mjs` stages the selected domain modules
+from their `vector-module-<id>` repositories. Set this to the Janus runtime module directory when the
 database contains persisted module identities with that source path; the module
 integrity and trust policy still apply and no module is installed automatically.
 

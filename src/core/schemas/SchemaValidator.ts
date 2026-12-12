@@ -1,6 +1,6 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface SchemaValidationIssue {
@@ -19,14 +19,13 @@ export interface SchemaValidatorOptions {
   trustedSchemas?: Record<string, unknown>[];
 }
 
-/** Read the checked-in core resource that module schemas may reference. */
-export function loadTrustedCoreCommonTypes(modulesRoot: string): Record<string, unknown> {
-  const relative = join('core', 'schemas', 'common-types', 'core-common-types.schema.json');
-  const configuredResource = join(modulesRoot, relative);
-  // Test/integration fixtures commonly model only an external candidate source.
-  // Core common types remain a checked-in trusted resource, not fixture input.
-  const checkedInResource = join(dirname(fileURLToPath(import.meta.url)), '../../../modules', relative);
-  return JSON.parse(readFileSync(existsSync(configuredResource) ? configuredResource : checkedInResource, 'utf8')) as Record<string, unknown>;
+/**
+ * Read the core module's common-types schema, which module schemas may reference.
+ * The core module ships with Vector at `modules/core`; this file sits three levels
+ * below the application root in both `src/` and `dist/`.
+ */
+export function loadTrustedCoreCommonTypes(coreModuleRoot = fileURLToPath(new URL('../../../modules/core', import.meta.url))): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(coreModuleRoot, 'schemas', 'common-types', 'core-common-types.schema.json'), 'utf8')) as Record<string, unknown>;
 }
 
 /**

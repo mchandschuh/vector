@@ -11,13 +11,13 @@ const namespace = `workflow-lease-${Date.now()}_${process.pid}`;
 const digest = `sha256:${'f'.repeat(64)}` as const;
 const config: VdbResolvedConfig = { provider: 'postgresql', database: { host: process.env.VDB_DB_HOST || 'localhost', port: Number(process.env.VDB_DB_PORT || 5432), database: process.env.VDB_DB_NAME || 'vdb_test', user: process.env.VDB_DB_USER || 'postgres', password: process.env.VDB_DB_PASSWORD || '', ssl: process.env.VDB_DB_SSL === 'true' }, embedding: { provider: 'openrouter', model: 'test', apiKey: 'test', dimensions: 1536 }, logging: { level: 'info', format: 'text' }, resolvedAt: new Date() };
 
-function target(name: string, repository = `repository-${name}`): WorkflowTarget { return { providerId: 'test.workflow-lease', providerVersion: '1', target: { namespace, logicalId: name, recordId: `${name}-v1`, version: 1 }, versionDigest: digest, repositoryScope: { repository: { namespace, logicalId: repository, recordId: `${repository}-v1`, version: 1 }, branch: 'main' } }; }
+function target(name: string): WorkflowTarget { return { providerId: 'test.workflow-lease', providerVersion: '1', target: { namespace, logicalId: name, recordId: `${name}-v1`, version: 1 }, versionDigest: digest }; }
 function decision(value: WorkflowTarget, priority = 1): WorkflowReadinessDecision { return { target: value, outcome: 'auto-dispatch', inputDigest: digest, policy: { id: 'policy', version: '1' }, evaluator: { id: 'evaluator', version: '1' }, reasons: [], schedulingHint: { priority, tieBreaker: value.target.logicalId } }; }
 
 (skip ? describe.skip : describe)('generic Workflow durable attempt and lease storage (P6-06 Commit 6A)', () => {
   let storage: PostgresStorageProvider; let projections: PostgresWorkflowProjectionRepository; let attempts: PostgresWorkflowAttemptRepository;
   async function seed(value: WorkflowTarget, priority = 1): Promise<void> {
-    await storage.execute(`INSERT INTO workflow_target_registrations (provider_id, provider_version, target_namespace, target_logical_id, target_record_id, target_version, version_digest, repository_namespace, repository_logical_id, repository_record_id, repository_version, repository_branch, source_idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`, [value.providerId, value.providerVersion, value.target.namespace, value.target.logicalId, value.target.recordId, value.target.version, value.versionDigest, value.repositoryScope.repository.namespace, value.repositoryScope.repository.logicalId, value.repositoryScope.repository.recordId, value.repositoryScope.repository.version, value.repositoryScope.branch, `source-${value.target.logicalId}`]);
+    await storage.execute(`INSERT INTO workflow_target_registrations (provider_id, provider_version, target_namespace, target_logical_id, target_record_id, target_version, version_digest, source_idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [value.providerId, value.providerVersion, value.target.namespace, value.target.logicalId, value.target.recordId, value.target.version, value.versionDigest, `source-${value.target.logicalId}`]);
     await projections.enqueue((await projections.storeProjection(decision(value, priority))).projection);
   }
   async function claim(worker: string, source: string) { return attempts.claimNextLegacy({ workerInstance: worker, sourceIdempotencyKey: source, leaseDurationMs: 60_000 }, async () => true); }
@@ -32,6 +32,17 @@ function decision(value: WorkflowTarget, priority = 1): WorkflowReadinessDecisio
     expect(first).toMatchObject({ status: 'created', attempt: { state: 'leased', workerInstance: 'worker-a', queueEntry: { projection: { target: { target: { logicalId: 'first' } } } } } });
     expect(repeat).toMatchObject({ status: 'unchanged', attempt: { attemptId: first?.attempt.attemptId }, capability: { claimToken: first?.capability.claimToken } });
     await expect(projections.listQueue()).resolves.toMatchObject([{ projection: { target: { target: { logicalId: 'later' } } } }]);
+  });
+
+  it('leases two distinct targets at the same time and keeps one active attempt per target', async () => {
+    await seed(target('parallel-a'), 1); await seed(target('parallel-b'), 2);
+    const first = await claim('worker-a', 'claim-a'); const second = await claim('worker-b', 'claim-b');
+    expect(first).toMatchObject({ status: 'created', attempt: { state: 'leased', queueEntry: { projection: { target: { target: { logicalId: 'parallel-a' } } } } } });
+    expect(second).toMatchObject({ status: 'created', attempt: { state: 'leased', queueEntry: { projection: { target: { target: { logicalId: 'parallel-b' } } } } } });
+    await expect(storage.query<{ count: string }>('SELECT count(*)::text AS count FROM workflow_attempts WHERE target_namespace = $1 AND state = $2', [namespace, 'leased'])).resolves.toEqual([{ count: '2' }]);
+    await expect(claim('worker-c', 'claim-c')).resolves.toBeNull();
+    await expect(storage.execute(`INSERT INTO workflow_attempts (attempt_id, projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version, worker_instance, source_idempotency_key, state)
+      SELECT 'duplicate-active', projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version, 'worker-c', 'duplicate-active', 'leased' FROM workflow_attempts WHERE attempt_id = $1`, [first!.attempt.attemptId])).rejects.toMatchObject({ code: '23505', constraint: 'uq_workflow_attempt_active_target' });
   });
 
   it('allows one competing claimant for one queue entry and leaves no duplicate durable lease or attempt', async () => {

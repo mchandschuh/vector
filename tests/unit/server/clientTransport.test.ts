@@ -79,4 +79,13 @@ describe('Vector server client transport', () => {
     await expect(new VectorServerClient({ endpoint: oversized, maxResponseBytes: 10 }).commandFile({ command: 'help' })).rejects.toMatchObject({ code: 'VECTOR_SERVER_INVALID_RESPONSE' });
     await expect(new VectorServerClient({ endpoint: oversized, maxRequestBytes: 10 }).commandFile({ command: 'help', args: { value: 'too large' } })).rejects.toMatchObject({ code: 'VECTOR_SERVER_REQUEST_FAILED' });
   });
+
+  it('retains the server error envelope on rejected command files and CLI requests', async () => {
+    const envelope = { error: 'COMMAND_SCHEMA_VALIDATION_FAILED', message: 'Command schema validation failed', details: { command: 'custom echo' } };
+    const rejected = await endpoint(() => ({ status: 400, body: envelope }));
+    await expect(new VectorServerClient({ endpoint: rejected }).commandFile({ command: 'custom echo' })).rejects.toMatchObject({ code: 'VECTOR_SERVER_REQUEST_FAILED', serverError: envelope });
+    await expect(new VectorServerClient({ endpoint: rejected }).cli(['custom', 'echo'])).rejects.toMatchObject({ code: 'VECTOR_SERVER_REQUEST_FAILED', serverError: envelope });
+    const anonymous = await endpoint(() => ({ status: 500, body: { message: 'no code' } }));
+    await expect(new VectorServerClient({ endpoint: anonymous }).commandFile({ command: 'help' })).rejects.toMatchObject({ code: 'VECTOR_SERVER_REQUEST_FAILED', serverError: undefined });
+  });
 });

@@ -2,6 +2,7 @@ import type { Dirent } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { SchemaValidator, type SchemaValidationIssue } from './SchemaValidator.js';
+import { moduleIdForDirectory } from '../modules/moduleLocations.js';
 import { moduleInstallStatuses, readModuleCatalog, resolveCatalogArtifact, type ModuleInstallStatus } from './ModuleCatalog.js';
 
 export interface DefinitionArtifactAuditIssue {
@@ -40,21 +41,35 @@ interface DefinitionArtifact {
 export class DefinitionArtifactAuditor {
   constructor(private readonly validator: SchemaValidator = new SchemaValidator()) {}
 
+  /** Audits every module directory under one root; the core module must be the `core` subdirectory. */
   async auditModuleRoot(modulesRoot: string): Promise<DefinitionArtifactAuditReport> {
+    const moduleRoots = (await readdir(modulesRoot, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(modulesRoot, entry.name));
+    return this.auditModules({ coreRoot: join(modulesRoot, 'core'), moduleRoots, displayRoot: modulesRoot });
+  }
+
+  /**
+   * Audits the core module and the given module directories. Each directory is
+   * named for its module id, either `<moduleId>` or `vector-module-<moduleId>`.
+   * The core root is always audited, whether or not it is listed again.
+   */
+  async auditModules(options: { readonly coreRoot: string; readonly moduleRoots: readonly string[]; readonly displayRoot?: string }): Promise<DefinitionArtifactAuditReport> {
     const issues: DefinitionArtifactAuditIssue[] = [];
+    const coreRoot = resolve(options.coreRoot);
     const logicalIds = new Map<string, string>();
     let recordDefinitionCount = 0;
     let relationshipDefinitionCount = 0;
     let moduleCount = 0;
     const installStatusCounts = Object.fromEntries(moduleInstallStatuses.map((status) => [status, 0])) as Record<ModuleInstallStatus, number>;
 
-    const moduleEntries = (await readdir(modulesRoot, { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory())
-      .sort((left, right) => left.name.localeCompare(right.name));
+    const moduleEntries = [...new Set([coreRoot, ...options.moduleRoots.map((root) => resolve(root))])]
+      .map((root) => ({ root, name: moduleIdForDirectory(root) }))
+      .sort((left, right) => left.name.localeCompare(right.name) || left.root.localeCompare(right.root));
 
-    const coreDefinitionDirectory = join(modulesRoot, 'core', 'schemas', 'definitions');
+    const coreDefinitionDirectory = join(coreRoot, 'schemas', 'definitions');
     const coreRecordDefinitionDirectory = join(coreDefinitionDirectory, 'records');
-    const commonTypesSchema = await this.readJson(join(modulesRoot, 'core', 'schemas', 'common-types', 'core-common-types.schema.json'), issues);
+    const commonTypesSchema = await this.readJson(join(coreRoot, 'schemas', 'common-types', 'core-common-types.schema.json'), issues);
     let commonTypesUsable = false;
     if (commonTypesSchema) {
       try {
@@ -76,13 +91,14 @@ export class DefinitionArtifactAuditor {
 
     for (const moduleEntry of moduleEntries) {
       moduleCount++;
-      const definitionsDirectory = join(modulesRoot, moduleEntry.name, 'schemas', 'definitions');
+      const definitionsDirectory = join(moduleEntry.root, 'schemas', 'definitions');
+      const displayRoot = options.displayRoot ? resolve(options.displayRoot) : dirname(moduleEntry.root);
       const files = await this.definitionFiles(definitionsDirectory, issues);
       const artifacts = new Map<string, DefinitionArtifact>();
       for (const file of files) {
         const artifact = await this.readJson(file, issues) as DefinitionArtifact | null;
         if (!artifact) continue;
-        const displayFile = relative(modulesRoot, file);
+        const displayFile = relative(displayRoot, file);
         artifacts.set(resolve(file), artifact);
         this.validateArtifactEnvelope(artifact, moduleEntry.name, displayFile, issues, logicalIds);
         if (artifact.artifactKind === 'record-schema-definition') {
@@ -95,7 +111,7 @@ export class DefinitionArtifactAuditor {
           issues.push({ file: displayFile, code: 'UNKNOWN_ARTIFACT_KIND', message: 'artifactKind must be record-schema-definition or relationship-type-definition.' });
         }
       }
-      await this.validateModuleCatalog(join(modulesRoot, moduleEntry.name, 'module-catalog.json'), moduleEntry.name, artifacts, issues, installStatusCounts);
+      await this.validateModuleCatalog(join(moduleEntry.root, 'module-catalog.json'), moduleEntry.name, artifacts, issues, installStatusCounts);
     }
 
     return { valid: issues.length === 0, moduleCount, recordDefinitionCount, relationshipDefinitionCount, installStatusCounts, issues };

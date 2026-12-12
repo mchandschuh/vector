@@ -37,11 +37,11 @@ describe('groupRelationships', () => {
   });
 
   it('exposes a configured inverse label only on incoming reads without creating another edge', () => {
-    const canonical: Relationship = { ...base, relationshipType: 'implements', inverseRelationshipType: 'implementedBy' };
+    const canonical: Relationship = { ...base, relationshipType: 'covers', inverseRelationshipType: 'coveredBy' };
     const outgoing = groupRelationships('log_source', [canonical], true).logical;
     const incoming = groupRelationships('log_target', [canonical], true).logical;
-    expect(outgoing).toEqual([expect.objectContaining({ relationshipId: 'rel_1', relationshipType: 'implements', direction: 'outgoing' })]);
-    expect(incoming).toEqual([expect.objectContaining({ relationshipId: 'rel_1', relationshipType: 'implementedBy', direction: 'incoming' })]);
+    expect(outgoing).toEqual([expect.objectContaining({ relationshipId: 'rel_1', relationshipType: 'covers', direction: 'outgoing' })]);
+    expect(incoming).toEqual([expect.objectContaining({ relationshipId: 'rel_1', relationshipType: 'coveredBy', direction: 'incoming' })]);
     expect([...outgoing, ...incoming].map((view) => view.relationshipId)).toEqual(['rel_1', 'rel_1']);
   });
 });

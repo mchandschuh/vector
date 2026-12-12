@@ -22,8 +22,10 @@ node scripts/local-instance.mjs init
 
 The initializer:
 
-1. Generates ignored `.vector-instance/vdbrc.json` with the checked-in module
-   candidates and their integrity hashes.
+1. Stages the core module and the selected modules from their
+   `vector-module-<id>` repositories into the ignored `build/modules`, and
+   generates ignored `.vector-instance/vdbrc.json` with the module candidates and
+   their integrity hashes.
 2. Builds the PostgreSQL and Vector images.
 3. Starts PostgreSQL and waits for `pg_isready`.
 4. Runs the explicit `storage migrate` operation.
@@ -83,13 +85,20 @@ Copy them to separate durable storage for a real recovery posture.
 
 ## Module selection
 
-The default release set is `habits,personal`. Override it explicitly:
+Vector installs no domain modules unless you name them. List them in
+`VECTOR_MODULES`, in the environment or in `.env`:
 
 ```bash
-VECTOR_MODULES=habits,personal,sdlc node scripts/local-instance.mjs init
+VECTOR_MODULES=habits,personal node scripts/local-instance.mjs init
 ```
 
-The module source is copied into the release image at `/app/modules`. The
+The core module is part of Vector (`modules/core`) and is always present; do not
+list it. Each domain module is its own repository named `vector-module-<id>`,
+checked out beside this repository (`../vector-module-habits`, and so on). Set
+`VDB_MODULE_SOURCES_ROOT` to use another directory. The selected modules are staged
+into `build/modules`, leaving out `.git` and `node_modules`.
+
+The core module and the staged modules are copied into the release image at `/app/modules`. The
 generated `/app/.vdbrc.json` candidate descriptors require integrity hashes and
 are recreated for each initialization/release. Do not commit that generated
 file or disable integrity checking for a permanent instance.

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join } from 'node:path';
+import { coreModuleRoot } from '../modules/moduleLocations.js';
 import { isRelationshipCategory, isRelationshipStorageMode, type RelationshipTypeDefinition } from '../relationships/relationshipDefinition.js';
 import { readModuleCatalog, resolveCatalogArtifact, type ModuleCatalogEntry } from './ModuleCatalog.js';
 import type { RegisterSchemaInput } from './SchemaService.js';
@@ -7,7 +8,6 @@ import type { RegisterSchemaInput } from './SchemaService.js';
 /** Namespace containing schemas shared by all namespaces unless locally overridden. */
 export const DEFAULT_SCHEMA_NAMESPACE = 'default';
 export const CORE_MODULE_ID = 'core';
-export const CORE_MODULE_CATALOG_RELATIVE_PATH = 'modules/core/module-catalog.json';
 
 /** Stable definition for a protected core record schema installed by vector init. */
 export interface DefaultSchemaDefinition {
@@ -38,9 +38,9 @@ interface DefinitionArtifact {
   readonly metadata: Record<string, unknown>;
 }
 
-/** Loads application-owned core bootstrap assets selected only by the fixed core catalog. */
-export async function loadCoreBootstrapContributions(applicationRoot = process.cwd()): Promise<CoreBootstrapContributions> {
-  const catalogFile = resolve(applicationRoot, CORE_MODULE_CATALOG_RELATIVE_PATH);
+/** Loads the protected core bootstrap assets selected by the core module catalog shipped with Vector (modules/core). */
+export async function loadCoreBootstrapContributions(coreRoot = coreModuleRoot()): Promise<CoreBootstrapContributions> {
+  const catalogFile = join(coreRoot, 'module-catalog.json');
   const catalog = await readModuleCatalog(catalogFile);
   if (catalog.moduleId !== CORE_MODULE_ID) throw new Error(`Expected protected core catalog at ${catalogFile}.`);
   const entries = catalog.definitions.filter((entry) => entry.installStatus === 'core-bootstrap');

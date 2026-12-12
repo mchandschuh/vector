@@ -13,7 +13,6 @@ import { RegistryCollisionError } from '../contracts/RegistryCollisionError.js';
 import { PostgresModuleInstallationRepository } from './PostgresModuleInstallationRepository.js';
 import { ModuleDefinitionPreflight } from './ModuleDefinitionPreflight.js';
 import { loadTrustedCoreCommonTypes, SchemaValidator } from '../schemas/SchemaValidator.js';
-import { dirname } from 'node:path';
 import { SchemaRevalidationService } from '../schemas/SchemaRevalidationService.js';
 import { moduleInstallationFingerprint, stableJson } from './moduleInstallationFingerprint.js';
 import { TemporalLifecycleService } from '../temporal/TemporalLifecycleService.js';
@@ -59,7 +58,7 @@ export class PostgresModuleInstallationService implements ModuleInstallationServ
     const loaded = await this.candidates?.load(input.moduleId) ?? this.registry.get(input.moduleId); if (!loaded) throw new ModuleUnavailableError({ moduleId: input.moduleId, namespace: input.namespace, operation: 'install', repairHint: 'Configure a trusted installation candidate or load and verify the module before installing it.' });
     if (input.expectedVersion && input.expectedVersion !== loaded.module.version) throw new ModuleIntegrityError({ moduleId: input.moduleId, expected: input.expectedVersion, actual: loaded.module.version });
     await this.preflight.assertInstallable(loaded);
-    const schemaValidator = loaded.module.schemas.length ? new SchemaValidator({ trustedSchemas: [loadTrustedCoreCommonTypes(dirname(loaded.source.canonicalSourceLocation))] }) : new SchemaValidator();
+    const schemaValidator = loaded.module.schemas.length ? new SchemaValidator({ trustedSchemas: [loadTrustedCoreCommonTypes()] }) : new SchemaValidator();
     for (const contribution of loaded.module.schemas) schemaValidator.assertCompilable(contribution.jsonSchema as Record<string, unknown>);
     const fingerprint = moduleInstallationFingerprint(loaded, input.configuration);
     const result: InstallModuleResult = await this.storage.withTransaction(async (tx): Promise<InstallModuleResult> => {

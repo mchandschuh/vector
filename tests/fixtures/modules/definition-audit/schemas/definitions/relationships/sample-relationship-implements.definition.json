@@ -1,0 +1,40 @@
+{
+  "artifactKind": "relationship-type-definition",
+  "logicalId": "relationship_definition_sdlc_implements",
+  "logicalType": "relationship-type-definition",
+  "moduleId": "definition-audit",
+  "title": "SDLC implements relationship definition",
+  "summary": "Governed SDLC relationship policy for the implements predicate.",
+  "content": "Defines endpoint, navigation, lifecycle, and storage policy for the SDLC implements relationship.",
+  "payload": {
+    "predicate": "implements",
+    "category": "logical",
+    "semanticFamily": "implementation",
+    "inversePredicate": "implementedBy",
+    "source": {
+      "allowedLogicalTypes": [
+        "code-artifact",
+        "component",
+        "work-item"
+      ]
+    },
+    "target": {
+      "allowedLogicalTypes": [
+        "requirement",
+        "decision"
+      ]
+    },
+    "cardinality": {
+      "source": "many",
+      "target": "many",
+      "ruleId": "sdlc.implements.cardinality"
+    },
+    "acyclic": false,
+    "storageMode": "direct",
+    "crossNamespace": "inherit",
+    "carryPolicy": "revalidate"
+  },
+  "metadata": {
+    "definitionVersion": 1
+  }
+}

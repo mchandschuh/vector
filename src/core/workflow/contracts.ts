@@ -174,7 +174,6 @@ export interface WorkflowTarget {
   readonly target: QualifiedRecordVersionRef;
   /** Digest supplied by the domain provider for the exact target content it resolved. */
   readonly versionDigest: `sha256:${string}`;
-  readonly repositoryScope: { readonly repository: QualifiedRecordVersionRef; readonly branch: string };
   /** Optional until P8-05; capability-aware claim paths require this exact opaque requirement. */
   readonly executionRequirement?: WorkflowExecutionRequirement;
 }
@@ -265,7 +264,12 @@ export interface WorkflowReadinessInference {
   readonly disposition: string;
 }
 
-export type WorkflowReadinessOutcome = 'auto-dispatch' | 'needs-human-question' | 'needs-human-approval' | 'needs-more-design' | 'needs-smaller-planned-commit' | 'at-risk' | 'blocked' | 'stale' | 'unverifiable';
+/**
+ * Readiness outcome of one target. Only `auto-dispatch` is acted on by the runtime: it queues the
+ * target for dispatch. Every other outcome is a non-empty name declared by the module that owns
+ * the readiness policy; the runtime stores it and does not queue the target.
+ */
+export type WorkflowReadinessOutcome = 'auto-dispatch' | (string & NonNullable<unknown>);
 
 /** Domain readiness result over one immutable Workflow target; it is not a queue entry or lease. */
 export interface WorkflowReadinessDecision {

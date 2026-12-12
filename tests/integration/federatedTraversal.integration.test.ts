@@ -43,9 +43,9 @@ const config: VdbResolvedConfig = { provider: 'postgresql', database: { host: pr
     // a target namespace/record that was never created (RESTRICT prevents the
     // dangling-reference scenario PostgreSQL itself would otherwise need).
     await storage.execute('INSERT INTO namespaces (name) VALUES ($1), ($2), ($3)', [alpha, beta, gamma]);
-    await insertRecord(alpha, 'anchor', 'requirement');
-    await insertRecord(beta, 'shared-lib', 'component');
-    await insertRecord(gamma, 'ghost-lib', 'component');
+    await insertRecord(alpha, 'anchor', 'item');
+    await insertRecord(beta, 'shared-lib', 'library');
+    await insertRecord(gamma, 'ghost-lib', 'library');
     await insertRecord(alpha, 'definition', 'relationship-type-definition');
     await insertAssertion('assert_alpha_beta', alpha, 'anchor', beta, 'shared-lib');
     await insertAssertion('assert_alpha_gamma', alpha, 'anchor', gamma, 'ghost-lib');
@@ -74,8 +74,8 @@ const config: VdbResolvedConfig = { provider: 'postgresql', database: { host: pr
     const result = await service.traverse({ requestingNamespace: alpha, anchorLogicalId: 'anchor', allowedPredicates: ['dependsOn'], maxDepth: 2 });
 
     const byNamespace = (namespace: string) => result.nodes.find((node) => node.ref.namespace === namespace);
-    expect(byNamespace(alpha)).toMatchObject({ status: 'present', logicalType: 'requirement' });
-    expect(byNamespace(beta)).toMatchObject({ status: 'present', logicalType: 'component' });
+    expect(byNamespace(alpha)).toMatchObject({ status: 'present', logicalType: 'item' });
+    expect(byNamespace(beta)).toMatchObject({ status: 'present', logicalType: 'library' });
     expect(byNamespace(gamma)).toEqual({ ref: { namespace: gamma, logicalId: 'ghost-lib' }, status: 'denied', reasonCode: 'CROSS_NAMESPACE_POLICY_DENIED' });
   });
 

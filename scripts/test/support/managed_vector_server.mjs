@@ -36,9 +36,11 @@ function databaseEnvironment(database) {
   };
 }
 
-async function waitFor(url, child) {
+async function waitFor(url, child, output = () => '') {
   for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (child.exitCode !== null) throw new Error(`Managed Vector server exited before ${url} became ready.`);
+    if (child.exitCode !== null) {
+      throw Object.assign(new Error(`Managed Vector server exited before ${url} became ready.`), { code: 'MANAGED_VECTOR_SERVER_EXITED', exitCode: child.exitCode, output: output() });
+    }
     const result = spawnSync('curl', ['--silent', '--show-error', '--fail', '--max-time', '1', url], { encoding: 'utf8' });
     if (result.status === 0) return;
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -47,11 +49,18 @@ async function waitFor(url, child) {
   throw new Error(`Managed Vector server did not become ready at ${url}.`);
 }
 
-/** Start one managed Vector runtime for an operator audit and route CLI children through it. */
-export async function startManagedVectorServer({ cwd = ROOT, database, env = {} }) {
+/**
+ * Start one managed Vector runtime for an operator audit and route CLI children through it.
+ *
+ * By default an aggregate-owned server (VECTOR_SERVER_ENDPOINT and VECTOR_CONTROL_ENDPOINT) is
+ * reused. `dedicated: true` always starts a separate server; the caller must then give it a
+ * database that no other authoritative server owns. `captureOutput: true` keeps the server's
+ * stdout/stderr for `output()` and for the error thrown when the server exits before it is ready.
+ */
+export async function startManagedVectorServer({ cwd = ROOT, database, env = {}, dedicated = false, captureOutput = false }) {
   const existingPublicEndpoint = process.env.VECTOR_SERVER_ENDPOINT;
   const existingControlEndpoint = process.env.VECTOR_CONTROL_ENDPOINT;
-  if (existingPublicEndpoint && existingControlEndpoint) {
+  if (!dedicated && existingPublicEndpoint && existingControlEndpoint) {
     const existingChild = { exitCode: null };
     await waitFor(`${existingPublicEndpoint}/healthz`, existingChild);
     await waitFor(`${existingControlEndpoint}/healthz`, existingChild);
@@ -80,11 +89,27 @@ export async function startManagedVectorServer({ cwd = ROOT, database, env = {} 
       VDB_CONTROL_HOST: '127.0.0.1',
       VDB_CONTROL_PORT: String(controlPort),
     },
-    stdio: ['ignore', 'ignore', 'ignore'],
+    stdio: ['ignore', captureOutput ? 'pipe' : 'ignore', captureOutput ? 'pipe' : 'ignore'],
     detached: true,
   });
-  await waitFor(`${publicEndpoint}/healthz`, child);
-  await waitFor(`${controlEndpoint}/healthz`, child);
+  let captured = '';
+  if (captureOutput) {
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => { captured += chunk; });
+    child.stderr.on('data', (chunk) => { captured += chunk; });
+  }
+  const exited = new Promise((resolve) => child.once('exit', resolve));
+  const output = () => captured;
+  try {
+    await waitFor(`${publicEndpoint}/healthz`, child, output);
+    await waitFor(`${controlEndpoint}/healthz`, child, output);
+  } catch (error) {
+    // Let piped output drain so the caller sees the server's own startup diagnostic.
+    if (child.exitCode !== null) await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 500))]);
+    if (error && typeof error === 'object' && 'output' in error) error.output = output();
+    throw error;
+  }
   process.env.VECTOR_SERVER_ENDPOINT = publicEndpoint;
   process.env.VECTOR_CONTROL_ENDPOINT = controlEndpoint;
   let stopped = false;
@@ -102,6 +127,8 @@ export async function startManagedVectorServer({ cwd = ROOT, database, env = {} 
       if (previous.VECTOR_CONTROL_ENDPOINT === undefined) delete process.env.VECTOR_CONTROL_ENDPOINT;
       else process.env.VECTOR_CONTROL_ENDPOINT = previous.VECTOR_CONTROL_ENDPOINT;
     },
-    output() { return ''; },
+    /** Resolve once the server process has exited (after `stop()`). */
+    exited() { return child.exitCode !== null ? Promise.resolve() : exited.then(() => undefined); },
+    output,
   };
 }

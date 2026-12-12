@@ -13,7 +13,6 @@ const target: WorkflowTarget = {
   providerVersion: '1.0.0',
   target: { namespace: 'synthetic', logicalId: 'work', recordId: 'work-v1', version: 1 },
   versionDigest: digest,
-  repositoryScope: { repository: { namespace: 'synthetic', logicalId: 'repo', recordId: 'repo-v1', version: 1 }, branch: 'main' },
 };
 const runtime: WorkflowAgentRuntimeConfiguration = {
   profileId: 'synthetic.profile',
