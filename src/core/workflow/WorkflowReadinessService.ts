@@ -26,8 +26,8 @@ export class WorkflowReadinessService implements WorkflowReadinessFacade {
 }
 
 function validateTarget(target: WorkflowTarget): void {
-  if (!target.providerId.trim() || !target.providerVersion.trim() || !validExactRef(target.target) || !validExactRef(target.repositoryScope.repository) || !target.repositoryScope.branch.trim()) {
-    throw new WorkflowTargetContractError('WORKFLOW_TARGET_INVALID', 'Workflow readiness requires a complete exact target and repository scope.');
+  if (!target.providerId.trim() || !target.providerVersion.trim() || !validExactRef(target.target)) {
+    throw new WorkflowTargetContractError('WORKFLOW_TARGET_INVALID', 'Workflow readiness requires a complete exact target.');
   }
 }
 
@@ -37,9 +37,8 @@ function validExactRef(ref: QualifiedRecordVersionRef): boolean {
 
 function sameTarget(left: WorkflowTarget, right: WorkflowTarget): boolean {
   return left.providerId === right.providerId && left.providerVersion === right.providerVersion
-    && left.versionDigest === right.versionDigest && left.repositoryScope.branch === right.repositoryScope.branch
-    && sameQualifiedRecordVersionRef(left.target, right.target)
-    && sameQualifiedRecordVersionRef(left.repositoryScope.repository, right.repositoryScope.repository);
+    && left.versionDigest === right.versionDigest
+    && sameQualifiedRecordVersionRef(left.target, right.target);
 }
 
 function compareRef(left: QualifiedRecordVersionRef, right: QualifiedRecordVersionRef): number {

@@ -34,9 +34,6 @@ function validateRequest(request: RegisterWorkflowTargetRequest): void {
 function validateResolvedTarget(target: WorkflowTarget, request: RegisterWorkflowTargetRequest, providerVersion: string): void {
   if (target.providerId !== request.providerId || target.providerVersion !== providerVersion) throw new WorkflowTargetContractError('WORKFLOW_PROVIDER_IDENTITY_MISMATCH', 'Resolved Workflow target provider identity does not match the selected provider.');
   if (!sameRef(target.target, request.target)) throw new WorkflowTargetContractError('WORKFLOW_TARGET_IDENTITY_MISMATCH', 'Resolved Workflow target does not match the requested exact version.');
-  validateExactRef(target.repositoryScope.repository, 'repositoryScope.repository');
-  if (target.repositoryScope.repository.namespace !== target.target.namespace) throw new WorkflowTargetContractError('WORKFLOW_REPOSITORY_SCOPE_NAMESPACE_MISMATCH', 'Workflow target and repository scope must use one namespace.');
-  if (!target.repositoryScope.branch.trim()) throw new WorkflowTargetContractError('WORKFLOW_REPOSITORY_BRANCH_INVALID', 'Workflow repository branch is required.');
   if (!/^sha256:[0-9a-f]{64}$/.test(target.versionDigest)) throw new WorkflowTargetContractError('WORKFLOW_VERSION_DIGEST_INVALID', 'Workflow target version digest must be a sha256 digest.');
 }
 

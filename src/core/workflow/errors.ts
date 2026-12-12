@@ -12,7 +12,7 @@ export class WorkflowTargetRegistrationConflictError extends Error {
 /** A durable Workflow projection would violate exact-target or write-scope exclusion. */
 export class WorkflowProjectionConflictError extends Error {
   readonly code = 'WORKFLOW_PROJECTION_CONFLICT';
-  constructor(readonly reasonCode: 'WORKFLOW_QUEUE_TARGET_ACTIVE' | 'WORKFLOW_QUEUE_WRITE_SCOPE_ACTIVE') { super(`Workflow projection conflict: ${reasonCode}.`); this.name = 'WorkflowProjectionConflictError'; }
+  constructor(readonly reasonCode: 'WORKFLOW_QUEUE_TARGET_ACTIVE') { super(`Workflow projection conflict: ${reasonCode}.`); this.name = 'WorkflowProjectionConflictError'; }
 }
 export class WorkflowConditionNotificationConflictError extends Error {
   readonly code = 'WORKFLOW_CONDITION_NOTIFICATION_CONFLICT';

@@ -17,7 +17,6 @@ export const syntheticWorkflowTargetProvider = Object.freeze({
       providerVersion: '1.0.0',
       target: Object.freeze({ ...record.ref }),
       versionDigest: `sha256:${createHash('sha256').update(JSON.stringify({ ref: record.ref, payload })).digest('hex')}`,
-      repositoryScope: Object.freeze({ repository: Object.freeze({ ...payload.repository }), branch: payload.branch }),
     });
   },
 });

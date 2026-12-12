@@ -7,7 +7,7 @@ import { WorkflowTargetService } from '../../../src/core/workflow/WorkflowTarget
 import type { ModuleRegistry } from '../../../src/core/modules/moduleRegistry.js';
 
 const digest = `sha256:${'a'.repeat(64)}` as const;
-const target = (version = 1): WorkflowTarget => ({ providerId: 'example.target', providerVersion: '1.0.0', target: { namespace: 'work', logicalId: 'task', recordId: `task-v${version}`, version }, versionDigest: digest, repositoryScope: { repository: { namespace: 'work', logicalId: 'repository', recordId: 'repository-v1', version: 1 }, branch: 'main' } });
+const target = (version = 1): WorkflowTarget => ({ providerId: 'example.target', providerVersion: '1.0.0', target: { namespace: 'work', logicalId: 'task', recordId: `task-v${version}`, version }, versionDigest: digest });
 function modules(providers: readonly { providerId: string; version: string; resolveTarget: (record: any) => Promise<WorkflowTarget | null> }[]): ModuleRegistry {
   return { get: () => undefined, getAll: () => [{ module: { workflowTargetProviders: providers } }], register: () => undefined } as unknown as ModuleRegistry;
 }
@@ -36,7 +36,7 @@ describe('WorkflowTargetService', () => {
     const store = repository(); const provided = target();
     const service = new WorkflowTargetService(new WorkflowTargetProviderRegistry(modules([{ providerId: 'example.target', version: '1.0.0', resolveTarget: async () => provided }])), store.repository, reader());
     const request = { providerId: 'example.target', target: provided.target, sourceIdempotencyKey: 'import-01' };
-    await expect(service.register(request)).resolves.toMatchObject({ status: 'created', registration: { target: { namespace: 'work', logicalId: 'task', recordId: 'task-v1', version: 1 }, repositoryScope: { repository: { version: 1 }, branch: 'main' } } });
+    await expect(service.register(request)).resolves.toMatchObject({ status: 'created', registration: { target: { namespace: 'work', logicalId: 'task', recordId: 'task-v1', version: 1 } } });
     await expect(service.register(request)).resolves.toMatchObject({ status: 'unchanged' });
     expect(store.writes).toEqual([provided]);
   });

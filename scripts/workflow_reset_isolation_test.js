@@ -48,10 +48,8 @@ async function seed(pool) {
     await client.query('INSERT INTO namespaces (name, description) VALUES ($1, $2)', [namespace, 'Workflow reset isolation fixture']);
     await client.query(`INSERT INTO workflow_target_registrations
       (provider_id, provider_version, target_namespace, target_logical_id, target_record_id, target_version,
-       version_digest, repository_namespace, repository_logical_id, repository_record_id, repository_version,
-       repository_branch, source_idempotency_key, execution_requirement)
-      VALUES ('reset-provider', '1.0.0', $1, 'target', 'target-v1', 1, $2, $1, 'repo', 'repo-v1', 1,
-       'main', $3, $4::jsonb)`, [namespace, digest, `registration-${suffix}`, JSON.stringify({ profileId: `profile-${suffix}`, profileDeclarationVersion: 1 })]);
+       version_digest, source_idempotency_key, execution_requirement)
+      VALUES ('reset-provider', '1.0.0', $1, 'target', 'target-v1', 1, $2, $3, $4::jsonb)`, [namespace, digest, `registration-${suffix}`, JSON.stringify({ profileId: `profile-${suffix}`, profileDeclarationVersion: 1 })]);
     await client.query(`INSERT INTO workflow_dirty_targets
       (provider_id, target_namespace, target_logical_id, target_record_id, target_version, reason_code, changed_refs)
       VALUES ('reset-provider', $1, 'target', 'target-v1', 1, 'RESET_SEED', '[]'::jsonb)`, [namespace]);
@@ -64,14 +62,13 @@ async function seed(pool) {
     const projectionId = projection.rows[0].projection_id;
     await client.query(`INSERT INTO workflow_queue
       (projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version,
-       repository_namespace, repository_logical_id, repository_record_id, repository_version, repository_branch, priority, tie_breaker)
-      VALUES ($1, 'reset-provider', $2, 'target', 'target-v1', 1, $2, 'repo', 'repo-v1', 1, 'main', 1, 'target')`, [projectionId, namespace]);
+       priority, tie_breaker)
+      VALUES ($1, 'reset-provider', $2, 'target', 'target-v1', 1, 1, 'target')`, [projectionId, namespace]);
     await client.query(`INSERT INTO workflow_attempts
       (attempt_id, projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version,
-       repository_namespace, repository_logical_id, repository_record_id, repository_version, repository_branch,
        worker_instance, source_idempotency_key, state, registration_generation, profile_id, profile_declaration_version,
        grant_digest, registration_digest)
-      VALUES ($1, $2, 'reset-provider', $3, 'target', 'target-v1', 1, $3, 'repo', 'repo-v1', 1, 'main',
+      VALUES ($1, $2, 'reset-provider', $3, 'target', 'target-v1', 1,
        'reset-worker', $4, 'waiting-for-condition', 1, $5, 1, $6, $6)`, [`attempt-${suffix}`, projectionId, namespace, `attempt-${suffix}`, `profile-${suffix}`, digest]);
     await client.query(`INSERT INTO workflow_leases
       (lease_id, attempt_id, worker_instance, claim_token, expires_at)
@@ -80,11 +77,9 @@ async function seed(pool) {
       VALUES ($1, $2, 'wait')`, [`attempt-${suffix}`, `operation-${suffix}`]);
     await client.query(`INSERT INTO workflow_context_bundles
       (bundle_id, attempt_id, lease_id, provider_id, provider_version, target_namespace, target_logical_id,
-       target_record_id, target_version, target_version_digest, repository_namespace, repository_logical_id,
-       repository_record_id, repository_version, repository_branch, package_ref, policy_ref, input_refs,
+       target_record_id, target_version, target_version_digest, package_ref, policy_ref, input_refs,
        input_digest, selection_watermark, compiler_id, compiler_version, omissions, redactions, inference, rendered_prompt_digest)
-      VALUES ($1, $2, $3, 'reset-provider', '1.0.0', $4, 'target', 'target-v1', 1, $5, $4, 'repo',
-       'repo-v1', 1, 'main', '{}'::jsonb, '{}'::jsonb, '[]'::jsonb, $5, 'watermark', 'reset-compiler',
+      VALUES ($1, $2, $3, 'reset-provider', '1.0.0', $4, 'target', 'target-v1', 1, $5, '{}'::jsonb, '{}'::jsonb, '[]'::jsonb, $5, 'watermark', 'reset-compiler',
        '1', '[]'::jsonb, '[]'::jsonb, '{}'::jsonb, $5)`, [`bundle-${suffix}`, `attempt-${suffix}`, `lease-${suffix}`, namespace, digest]);
     await client.query(`INSERT INTO workflow_candidates
       (attempt_id, candidate_sequence, source_idempotency_key, state, receipts, repair_count, repair_budget)

@@ -73,7 +73,7 @@ function moduleRegistry() {
           },
           workflow: {
             providerId: 'synthetic.agent-work', providerVersion: '1.0.0',
-            targetProvider: { kind: 'definition-local', component: { componentId: 'synthetic-agent-work.target.v1', implementation: { resolveTarget: async (record) => record.logicalType === 'synthetic-work' ? { providerId: 'synthetic.agent-work', providerVersion: '1.0.0', target: record.ref, versionDigest: digest(record.ref.logicalId), repositoryScope: { repository: record.ref, branch: 'main' } } : null } } },
+            targetProvider: { kind: 'definition-local', component: { componentId: 'synthetic-agent-work.target.v1', implementation: { resolveTarget: async (record) => record.logicalType === 'synthetic-work' ? { providerId: 'synthetic.agent-work', providerVersion: '1.0.0', target: record.ref, versionDigest: digest(record.ref.logicalId) } : null } } },
             readinessProvider: { kind: 'definition-local', component: { componentId: 'synthetic-agent-work.readiness.v1', implementation: { evaluateReadiness: async (target) => ({ target, outcome: 'auto-dispatch', inputDigest: digest(target.target.logicalId), policy: { id: 'synthetic', version: '1.0.0' }, evaluator: { id: 'synthetic', version: '1.0.0' }, reasons: [], schedulingHint: { priority: 1, tieBreaker: target.target.logicalId } }), findDirtyTargets: async () => [] } } },
           },
           context: { componentId: 'synthetic-agent-work.context.v1', implementation: async () => ({}) }, systemPrompt: { componentId: 'synthetic-agent-work.system.v1', implementation: async () => 'bounded' }, prompt: { componentId: 'synthetic-agent-work.prompt.v1', implementation: async () => 'bounded' },

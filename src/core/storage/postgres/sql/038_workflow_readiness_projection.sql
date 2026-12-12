@@ -51,11 +51,6 @@ CREATE TABLE IF NOT EXISTS workflow_queue (
   target_logical_id TEXT NOT NULL CHECK (btrim(target_logical_id) <> ''),
   target_record_id TEXT NOT NULL CHECK (btrim(target_record_id) <> ''),
   target_version INTEGER NOT NULL CHECK (target_version > 0),
-  repository_namespace TEXT NOT NULL REFERENCES namespaces(name) ON DELETE RESTRICT,
-  repository_logical_id TEXT NOT NULL CHECK (btrim(repository_logical_id) <> ''),
-  repository_record_id TEXT NOT NULL CHECK (btrim(repository_record_id) <> ''),
-  repository_version INTEGER NOT NULL CHECK (repository_version > 0),
-  repository_branch TEXT NOT NULL CHECK (btrim(repository_branch) <> ''),
   priority DOUBLE PRECISION NOT NULL CHECK (priority <> 'Infinity'::float8 AND priority <> '-Infinity'::float8 AND priority <> 'NaN'::float8),
   tie_breaker TEXT NOT NULL CHECK (btrim(tie_breaker) <> ''),
   active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -66,8 +61,6 @@ CREATE TABLE IF NOT EXISTS workflow_queue (
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_workflow_queue_active_target
   ON workflow_queue(provider_id, target_namespace, target_logical_id, target_record_id, target_version) WHERE active;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_workflow_queue_active_write_scope
-  ON workflow_queue(repository_namespace, repository_logical_id, repository_record_id, repository_version, repository_branch) WHERE active;
 CREATE INDEX IF NOT EXISTS idx_workflow_dirty_targets_marked
   ON workflow_dirty_targets(marked_at, provider_id, target_namespace, target_logical_id, target_record_id, target_version);
 CREATE INDEX IF NOT EXISTS idx_workflow_queue_dispatch_order
