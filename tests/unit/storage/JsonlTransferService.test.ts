@@ -3,7 +3,7 @@ import { JsonlTransferService, JSONL_TRANSFER_STORAGE_MIGRATIONS, TransferValida
 
 describe('JsonlTransferService', () => {
   it('declares the shared transfer migration inventory including temporal transfer slices', () => {
-    expect(JSONL_TRANSFER_STORAGE_MIGRATIONS.at(-1)).toBe('055_vector_operations.sql');
+    expect(JSONL_TRANSFER_STORAGE_MIGRATIONS.at(-1)).toBe('056_workflow_queue_without_repository_scope.sql');
     expect(JSONL_TRANSFER_STORAGE_MIGRATIONS).toContain('021_relationship_assertions.sql');
     expect(JSONL_TRANSFER_STORAGE_MIGRATIONS).toContain('027_temporal_jsonl_transfer.sql');
   });

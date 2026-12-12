@@ -4,7 +4,7 @@ import type { WorkflowConditionNotificationRepository, WorkflowProjectionReposit
 import { WorkflowReconciliationService } from '../../../src/core/workflow/WorkflowReconciliationService.js';
 
 const digest = `sha256:${'a'.repeat(64)}` as const;
-const target = (logicalId: string): WorkflowTarget => ({ providerId: 'example.ready', providerVersion: '1', target: { namespace: 'work', logicalId, recordId: `${logicalId}-v1`, version: 1 }, versionDigest: digest, repositoryScope: { repository: { namespace: 'work', logicalId: 'repository', recordId: 'repository-v1', version: 1 }, branch: 'main' } });
+const target = (logicalId: string): WorkflowTarget => ({ providerId: 'example.ready', providerVersion: '1', target: { namespace: 'work', logicalId, recordId: `${logicalId}-v1`, version: 1 }, versionDigest: digest });
 const decision = (value: WorkflowTarget): WorkflowReadinessDecision => ({ target: value, outcome: 'auto-dispatch', inputDigest: digest, policy: { id: 'policy', version: '1' }, evaluator: { id: 'evaluator', version: '1' }, reasons: [], schedulingHint: { priority: 1, tieBreaker: value.target.logicalId } });
 
 describe('WorkflowReconciliationService', () => {

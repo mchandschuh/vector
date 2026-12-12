@@ -81,6 +81,6 @@ function validateSemanticContext(semantic: Extract<AgentWorkSemanticContextResul
   if (bundle.selectionWatermark !== expectedWatermark) throw new AgentWorkContextError('AGENT_WORK_SELECTION_WATERMARK_MISMATCH');
 }
 function sameRef(left: { namespace: string; logicalId: string; recordId: string; version: number }, right: { namespace: string; logicalId: string; recordId: string; version: number }): boolean { return left.namespace === right.namespace && left.logicalId === right.logicalId && left.recordId === right.recordId && left.version === right.version; }
-function sameTarget(left: WorkflowTarget, right: WorkflowTarget): boolean { return left.providerId === right.providerId && left.providerVersion === right.providerVersion && left.versionDigest === right.versionDigest && left.repositoryScope.branch === right.repositoryScope.branch && sameRef(left.target, right.target) && sameRef(left.repositoryScope.repository, right.repositoryScope.repository); }
+function sameTarget(left: WorkflowTarget, right: WorkflowTarget): boolean { return left.providerId === right.providerId && left.providerVersion === right.providerVersion && left.versionDigest === right.versionDigest && sameRef(left.target, right.target); }
 function byteLength(value: string): number { return new TextEncoder().encode(value).byteLength; }
 function deepFreeze<T>(value: T): T { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child); } return value; }

@@ -13,7 +13,7 @@ const namespace = `workflow-target-${Date.now()}_${process.pid}`;
 const config: VdbResolvedConfig = { provider: 'postgresql', database: { host: process.env.VDB_DB_HOST || 'localhost', port: Number(process.env.VDB_DB_PORT || 5432), database: process.env.VDB_DB_NAME || 'vdb_test', user: process.env.VDB_DB_USER || 'postgres', password: process.env.VDB_DB_PASSWORD || '', ssl: process.env.VDB_DB_SSL === 'true' }, embedding: { provider: 'openrouter', model: 'test', apiKey: 'test', dimensions: 1536 }, logging: { level: 'info', format: 'text' }, resolvedAt: new Date() };
 const digest = `sha256:${'b'.repeat(64)}` as const;
 const exact = { namespace, logicalId: 'target', recordId: `${namespace}-target-v1`, version: 1 };
-const resolved: WorkflowTarget = { providerId: 'test.workflow-target', providerVersion: '1.0.0', target: exact, versionDigest: digest, repositoryScope: { repository: { namespace, logicalId: 'repository', recordId: `${namespace}-repository-v1`, version: 1 }, branch: 'main' } };
+const resolved: WorkflowTarget = { providerId: 'test.workflow-target', providerVersion: '1.0.0', target: exact, versionDigest: digest };
 
 (skip ? describe.skip : describe)('generic Workflow target registration (P6-03 C1)', () => {
   let storage: PostgresStorageProvider; let service: WorkflowTargetService;
@@ -32,9 +32,9 @@ const resolved: WorkflowTarget = { providerId: 'test.workflow-target', providerV
 
   it('persists and reads every exact target and repository version, then replays identically', async () => {
     const request = { providerId: resolved.providerId, target: exact, sourceIdempotencyKey: `${namespace}-source-1` };
-    await expect(service.register(request)).resolves.toMatchObject({ status: 'created', registration: { target: exact, versionDigest: digest, repositoryScope: resolved.repositoryScope } });
+    await expect(service.register(request)).resolves.toMatchObject({ status: 'created', registration: { target: exact, versionDigest: digest } });
     await expect(service.register(request)).resolves.toMatchObject({ status: 'unchanged', registration: { target: exact } });
-    await expect(service.get(resolved.providerId, exact)).resolves.toMatchObject({ target: exact, repositoryScope: resolved.repositoryScope, sourceIdempotencyKey: request.sourceIdempotencyKey });
+    await expect(service.get(resolved.providerId, exact)).resolves.toMatchObject({ target: exact, sourceIdempotencyKey: request.sourceIdempotencyKey });
     await expect(storage.query<{ count: string }>('SELECT count(*)::text AS count FROM workflow_target_registrations WHERE target_namespace = $1', [namespace])).resolves.toEqual([{ count: '1' }]);
     await expect(storage.migrate()).resolves.toBeUndefined();
   });

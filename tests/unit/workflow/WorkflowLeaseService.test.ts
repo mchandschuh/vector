@@ -3,7 +3,7 @@ import type { WorkflowAttemptRepository, WorkflowQueueEntry, WorkflowReadinessFa
 import { WorkflowLeaseService } from '../../../src/core/workflow/WorkflowLeaseService.js';
 
 const digest = `sha256:${'a'.repeat(64)}` as const;
-const target: WorkflowTarget = { providerId: 'generic', providerVersion: '1', target: { namespace: 'n', logicalId: 't', recordId: 't1', version: 1 }, versionDigest: digest, repositoryScope: { repository: { namespace: 'n', logicalId: 'r', recordId: 'r1', version: 1 }, branch: 'main' } };
+const target: WorkflowTarget = { providerId: 'generic', providerVersion: '1', target: { namespace: 'n', logicalId: 't', recordId: 't1', version: 1 }, versionDigest: digest };
 const entry = { projection: { projectionId: '1', target, outcome: 'auto-dispatch', inputDigest: digest, policy: { id: 'p', version: '1' }, evaluator: { id: 'e', version: '1' }, reasons: [], schedulingHint: { priority: 1, tieBreaker: 't' }, projectedAt: '2026-09-15T00:00:00.000Z' }, orderKey: [1, 't'], queuedAt: '2026-09-15T00:00:00.000Z' } satisfies WorkflowQueueEntry;
 describe('WorkflowLeaseService', () => {
   it('only delegates a claim after a fresh matching auto-dispatch decision', async () => {

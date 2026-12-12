@@ -14,7 +14,6 @@ const workflowTarget = {
   providerVersion: '1',
   target,
   versionDigest: digest,
-  repositoryScope: { repository: { namespace: 'work', logicalId: 'repo', recordId: 'repo-v1', version: 1 }, branch: 'main' },
 };
 const capability = { attemptId: 'attempt-1', leaseId: 'lease-1', claimToken: 'claim-1', workerInstance: 'worker-1', expiresAt: '2099-01-01T00:00:00.000Z' };
 const manifest = { attemptId: 'attempt-1', expiresAt: '2099-01-01T00:00:00.000Z', target: workflowTarget } as unknown as WorkflowAttemptManifest;
