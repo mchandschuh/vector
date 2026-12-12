@@ -24,6 +24,8 @@ const moduleId = 'temporal-portability-audit'; const version = '1.0.0'; // The s
 // persisted installation outlives the copy.
 const moduleFixture = join(root, 'tests', 'fixtures', 'modules', 'temporal-portability');
 const moduleDir = join(workspace, 'modules', moduleId);
+const namespace = `p324portable${Date.now().toString(36)}`;
+const steps = [];
 cpSync(moduleFixture, moduleDir, { recursive: true });
 const invariants = {
   SYNTHETIC_MODULE_RELOADS_THROUGH_STANDARD_RUNTIME: ['H1', 'B1', 'B2'],
