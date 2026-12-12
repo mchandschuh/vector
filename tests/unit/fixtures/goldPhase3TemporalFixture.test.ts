@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
-const sdlcFixture = new URL('../../fixtures/sdlc/gold-phase3.json', import.meta.url);
+const coreFixture = new URL('../../fixtures/temporal/gold-phase3.json', import.meta.url);
 const portabilityFixture = new URL('../../fixtures/modules/temporal-portability/gold-phase3.json', import.meta.url);
 
 describe('Phase 03 temporal gold fixtures', () => {
   it('has complete, stable core policy, provenance, correction, and route controls', async () => {
-    const gold = JSON.parse(await readFile(sdlcFixture, 'utf8')) as any;
+    const gold = JSON.parse(await readFile(coreFixture, 'utf8')) as any;
     const ids = [
       ...Object.values(gold.exactRefs).map((ref: any) => ref.recordId),
       ...gold.policyScenarios.map((scenario: any) => scenario.segmentId),

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { AssertionContractError, RelationshipAssertionService, type AssertionInput, type AssertionRepository, type AssertionValidationContext } from '../../../src/core/assertions/index.js';
 
 const rows: unknown[] = [];
-const input = (): AssertionInput => ({ namespace: 'work', predicate: 'supports', category: 'evidentiary', source: { namespace: 'work', logicalId: 'run', recordId: 'rec_run', version: 1 }, target: { namespace: 'work', logicalId: 'requirement', recordId: 'rec_requirement', version: 1 }, evidenceRefs: [{ namespace: 'work', logicalId: 'test', recordId: 'rec_test', version: 1 }], actor: { kind: 'service', id: 'ci' }, definition: { kind: 'namespace-exact', namespace: 'work', definitionLogicalId: 'def_supports', definitionVersion: 1, moduleId: 'demo', moduleVersion: '1.0.0' } });
+const input = (): AssertionInput => ({ namespace: 'work', predicate: 'affirms', category: 'evidentiary', source: { namespace: 'work', logicalId: 'run', recordId: 'rec_run', version: 1 }, target: { namespace: 'work', logicalId: 'item', recordId: 'rec_item', version: 1 }, evidenceRefs: [{ namespace: 'work', logicalId: 'test', recordId: 'rec_test', version: 1 }], actor: { kind: 'service', id: 'ci' }, definition: { kind: 'namespace-exact', namespace: 'work', definitionLogicalId: 'def_affirms', definitionVersion: 1, moduleId: 'demo', moduleVersion: '1.0.0' } });
 const record = (ref: { namespace: string; logicalId: string; recordId: string; version: number }) => ({ ...ref, logicalType: 'artifact', recordKind: 'user' as const, isCurrent: true, status: 'active' as const, metadata: {}, tags: [], schemaResolution: 'none' as const, embeddingState: 'pending' as const, createdAt: '2026-08-03T00:00:00.000Z', createdBy: 'test' });
 function context(overrides: Partial<AssertionValidationContext> = {}): AssertionValidationContext {
   const base: AssertionValidationContext = {
     getRecord: async (ref) => record(ref),
-    resolveDefinition: async () => ({ definition: { logicalId: 'def_supports', predicate: 'supports', category: 'evidentiary', storageMode: 'asserted', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' }, source: input().definition, resolutionTrace: [] }),
+    resolveDefinition: async () => ({ definition: { logicalId: 'def_affirms', predicate: 'affirms', category: 'evidentiary', storageMode: 'asserted', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' }, source: input().definition, resolutionTrace: [] }),
     getModuleInstallation: async () => ({ status: 'active', version: '1.0.0' }),
     hasDuplicate: async () => false,
   };
@@ -23,7 +23,7 @@ describe('Assertion contract validation', () => {
   });
   it.each([
     ['missing exact evidence record', context({ getRecord: async (ref) => ref.logicalId === 'test' ? null : record(ref) })],
-    ['non-asserted policy', context({ resolveDefinition: async () => ({ definition: { logicalId: 'def_supports', predicate: 'supports', category: 'evidentiary', storageMode: 'direct', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' }, source: input().definition, resolutionTrace: [] }) })],
+    ['non-asserted policy', context({ resolveDefinition: async () => ({ definition: { logicalId: 'def_affirms', predicate: 'affirms', category: 'evidentiary', storageMode: 'direct', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' }, source: input().definition, resolutionTrace: [] }) })],
     ['unavailable owner', context({ getModuleInstallation: async () => null })],
     ['duplicate', context({ hasDuplicate: async () => true })],
   ])('rejects %s before repository persistence', async (_name, validation) => {

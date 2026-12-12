@@ -86,9 +86,9 @@ describe('PostgresModuleInstallationService lifecycle', () => {
   });
 
   it('rejects a changed relationship policy with governed edges unless an explicit compatibility plan is supplied', async () => {
-    const tx: StorageProviderTx = { query: vi.fn().mockResolvedValue([{ governed_count: 2, active_policy: { logicalId: 'definition_demo', predicate: 'implements', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' } }]), execute: vi.fn() };
+    const tx: StorageProviderTx = { query: vi.fn().mockResolvedValue([{ governed_count: 2, active_policy: { logicalId: 'definition_demo', predicate: 'covers', ownerModuleId: 'demo', ownerModuleVersion: '1.0.0' } }]), execute: vi.fn() };
     const storage = { withTransaction: vi.fn(async (fn) => fn(tx)) } as unknown as StorageProvider;
-    const loaded = { module: { id: 'demo', version: '2.0.0', schemas: [], relationshipDefinitions: [{ artifactPath: 'relationships/implements.json', definition: { logicalId: 'definition_demo', predicate: 'implements', ownerModuleId: 'demo', ownerModuleVersion: '2.0.0' } }] }, source: { moduleId: 'demo', moduleVersion: '2.0.0', sourceKind: 'local-path' as const, sourceLocation: '/trusted/demo', canonicalSourceLocation: '/trusted/demo', entrypoint: 'index.mjs', apiVersion: 1 as const, verifiedAt: 'now', discovery: 'bootstrap-configured' as const } };
+    const loaded = { module: { id: 'demo', version: '2.0.0', schemas: [], relationshipDefinitions: [{ artifactPath: 'relationships/covers.json', definition: { logicalId: 'definition_demo', predicate: 'covers', ownerModuleId: 'demo', ownerModuleVersion: '2.0.0' } }] }, source: { moduleId: 'demo', moduleVersion: '2.0.0', sourceKind: 'local-path' as const, sourceLocation: '/trusted/demo', canonicalSourceLocation: '/trusted/demo', entrypoint: 'index.mjs', apiVersion: 1 as const, verifiedAt: 'now', discovery: 'bootstrap-configured' as const } };
     const repository = { lockInstallation: vi.fn(), find: vi.fn().mockResolvedValue({ moduleVersion: '1.0.0', installationLogicalId: 'log_demo' }), upsertActive: vi.fn() } as unknown as PostgresModuleInstallationRepository;
     const service = new PostgresModuleInstallationService(storage, { get: vi.fn(() => loaded) } as unknown as ModuleRegistry, {} as IdGenerator, { now: () => '2026-01-02T00:00:00.000Z' } as Clock, repository, { assertInstallable: vi.fn() });
 

@@ -13,9 +13,9 @@ describe('DefaultRelationshipContractValidator', () => {
     expect(codes).toEqual(expect.arrayContaining(['RELATIONSHIP_CATEGORY_MISMATCH', 'RELATIONSHIP_SOURCE_TYPE_INVALID', 'RELATIONSHIP_STORAGE_MODE_UNSUPPORTED', 'RELATIONSHIP_CROSS_NAMESPACE_DENIED']));
   });
   it('enforces exact endpoint pairs when a policy declares them', async () => {
-    const relationship = candidate({ sourceLogicalType: 'product', targetLogicalType: 'requirement', effectiveDefinition: { ...candidate().effectiveDefinition, allowedEndpointPairs: [{ sourceLogicalType: 'product', targetLogicalType: 'requirement' }] } });
+    const relationship = candidate({ sourceLogicalType: 'group', targetLogicalType: 'item', effectiveDefinition: { ...candidate().effectiveDefinition, allowedEndpointPairs: [{ sourceLogicalType: 'group', targetLogicalType: 'item' }] } });
     await expect(new DefaultRelationshipContractValidator().validateCreate({ relationship }, context())).resolves.toEqual([]);
-    const rejected = candidate({ sourceLogicalType: 'product', targetLogicalType: 'work-item', effectiveDefinition: { ...relationship.effectiveDefinition } });
+    const rejected = candidate({ sourceLogicalType: 'group', targetLogicalType: 'part', effectiveDefinition: { ...relationship.effectiveDefinition } });
     await expect(new DefaultRelationshipContractValidator().validateCreate({ relationship: rejected }, context())).resolves.toEqual(expect.arrayContaining([expect.objectContaining({ code: 'RELATIONSHIP_ENDPOINT_PAIR_INVALID' })]));
   });
   it('rejects public authoring of protected lineage', async () => {

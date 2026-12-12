@@ -10,10 +10,10 @@ describe('stable DTO identifiers', () => {
   });
 
   it('keeps module IDs immutable lowercase protocol keys', () => {
-    expect(isModuleId('sdlc')).toBe(true);
+    expect(isModuleId('sample')).toBe(true);
     expect(isModuleId('audit-alpha')).toBe(true);
     expect(isModuleId('example.module')).toBe(true);
-    expect(isModuleId('SDLC')).toBe(false);
+    expect(isModuleId('SAMPLE')).toBe(false);
     expect(isModuleId('module/path')).toBe(false);
   });
 
@@ -24,7 +24,7 @@ describe('stable DTO identifiers', () => {
   });
 
   it('forms projection keys solely from namespace-qualified durable tuples', () => {
-    expect(installedModuleProjectionKey({ namespace: 'default', moduleId: 'sdlc' })).toBe('["default","sdlc"]');
+    expect(installedModuleProjectionKey({ namespace: 'default', moduleId: 'sample' })).toBe('["default","sample"]');
     expect(activeDefinitionProjectionKey({ namespace: 'default', definitionLogicalId: 'relationship_definition_core_default' })).toBe('["default","relationship_definition_core_default"]');
   });
 });

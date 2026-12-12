@@ -7,8 +7,8 @@ describe('thin CLI routing boundaries', () => {
     expect(isExplicitLocalCommand(['search', 'needle'])).toBe(false);
     expect(isExplicitLocalCommand(['--local', 'search', 'needle'])).toBe(false);
     // scripts/local-instance.mjs installs modules this way while the server is stopped.
-    expect(isExplicitLocalCommand(['--local', '--json', 'module', 'install', 'habits', '--namespace', 'default', '--expected-version', '1.0.0', '--json'])).toBe(true);
-    expect(isExplicitLocalCommand(['--local', 'module', 'install', 'habits', '--expected-version=1.0.0'])).toBe(true);
+    expect(isExplicitLocalCommand(['--local', '--json', 'module', 'install', 'sample', '--namespace', 'default', '--expected-version', '1.0.0', '--json'])).toBe(true);
+    expect(isExplicitLocalCommand(['--local', 'module', 'install', 'sample', '--expected-version=1.0.0'])).toBe(true);
     expect(isExplicitLocalCommand(['storage', 'migrate'])).toBe(false);
     expect(isExplicitLocalCommand(['--local', 'storage', 'migrate'])).toBe(true);
     expect(isExplicitLocalCommand(['module', 'diagnose'])).toBe(false);

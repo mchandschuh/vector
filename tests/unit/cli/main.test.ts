@@ -313,10 +313,10 @@ describe('emergency command recognition', () => {
   it('allows only exact recovery commands and rejects command-file or governed invocations', () => {
     expect(emergencyCommandName(['doctor', '--json'])).toBe('doctor');
     expect(emergencyCommandName(['module', 'diagnose', '--namespace', 'work'])).toBe('module diagnose');
-    expect(emergencyCommandName(['module', 'show', 'sdlc', '--json'])).toBe('module show');
-    expect(emergencyCommandName(['module', 'validate', 'sdlc', '--json'])).toBe('module validate');
-    expect(emergencyCommandName(['module', 'install', 'sdlc'])).toBeUndefined();
-    expect(emergencyCommandName(['add', 'requirement'])).toBeUndefined();
+    expect(emergencyCommandName(['module', 'show', 'sample', '--json'])).toBe('module show');
+    expect(emergencyCommandName(['module', 'validate', 'sample', '--json'])).toBe('module validate');
+    expect(emergencyCommandName(['module', 'install', 'sample'])).toBeUndefined();
+    expect(emergencyCommandName(['add', 'item'])).toBeUndefined();
     expect(emergencyCommandName(['doctor', '--command-file', 'commands.json'])).toBeUndefined();
     expect(emergencyCommandName(['doctor', '--unknown'])).toBeUndefined();
   });
@@ -324,10 +324,10 @@ describe('emergency command recognition', () => {
 
 describe('module installation startup selection', () => {
   it('extracts only a module install target, ignoring namespace values and unrelated commands', () => {
-    expect(moduleInstallCandidateId(['module', 'install', 'sdlc', '--namespace', 'work', '--json'])).toBe('sdlc');
-    expect(moduleInstallCandidateId(['--local', 'module', 'install', 'sdlc', '--namespace', 'work', '--json'])).toBe('sdlc');
+    expect(moduleInstallCandidateId(['module', 'install', 'sample', '--namespace', 'work', '--json'])).toBe('sample');
+    expect(moduleInstallCandidateId(['--local', 'module', 'install', 'sample', '--namespace', 'work', '--json'])).toBe('sample');
     expect(moduleInstallCandidateId(['module', 'list'])).toBeUndefined();
-    expect(moduleInstallCandidateId(['add', 'module', 'install', 'sdlc'])).toBeUndefined();
+    expect(moduleInstallCandidateId(['add', 'module', 'install', 'sample'])).toBeUndefined();
   });
 });
 
