@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['tests/**/*.test.ts', 'src/**/*.test.ts', 'modules/**/tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
     exclude: ['node_modules', 'dist'],
     // Integration tests share a single PostgreSQL database, so test files must
     // run sequentially to avoid cross-suite data races (e.g. one suite

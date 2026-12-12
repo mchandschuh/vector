@@ -1,7 +1,0 @@
-import { describe, expect, it } from 'vitest';
-import { sdlcIndependentReviewProvider } from '../../src/IndependentReviewProvider.mjs';
-const base = { candidate: { id: 'candidate-1', implementorId: 'agent-1', implementorKind: 'agent' }, reviewer: { id: 'human-1', kind: 'human' }, coverage: { state: 'complete' }, exactRefs: [{ logicalId: 'traceability-map', version: 1 }], disposition: 'accept' };
-describe('SDLC independent review provider', () => {
-  it('accepts complete coverage only for an independent reviewer', () => expect(sdlcIndependentReviewProvider.evaluate(base)).toMatchObject({ state: 'accepted', authority: { independent: true, accepted: true, implementorMayAccept: false } }));
-  it('rejects self-review and preserves revision/retry distinctions', () => { expect(sdlcIndependentReviewProvider.evaluate({ ...base, reviewer: { id: 'agent-1', kind: 'agent' } })).toMatchObject({ state: 'rejected', reasons: ['SELF_REVIEW_FORBIDDEN'] }); expect(sdlcIndependentReviewProvider.evaluate({ ...base, coverage: { state: 'technical-failure' }, disposition: 'retry' })).toMatchObject({ state: 'technical-retry' }); expect(sdlcIndependentReviewProvider.evaluate({ ...base, coverage: { state: 'stale' }, disposition: 'accept' })).toMatchObject({ state: 'revision-required' }); });
-});

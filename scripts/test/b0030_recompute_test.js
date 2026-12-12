@@ -4,11 +4,16 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CLI = join(ROOT, 'bin', 'vector.js');
 const STRICT = process.argv.includes('--strict');
-const database = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const database = auditDatabaseArgs(auditDatabase);
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 const steps = new Map();
 const invariants = {
   COMPILED_RECOMPUTE_HELP: { description: 'The compiled CLI exposes the recompute contract and all repair scopes.', requiredEvidence: ['H1'] },
@@ -21,7 +26,7 @@ function parseJson(text) {
 }
 
 function run(id, title, args, expectedExit, checks, proves) {
-  const invocation = [CLI, '--local', ...args, ...database];
+  const invocation = [CLI, ...args, ...database];
   const redactedInvocation = invocation.map((argument, index) => argument === '--db-password' ? argument : invocation[index - 1] === '--db-password' ? '[redacted]' : argument);
   const result = spawnSync(process.execPath, invocation, { cwd: ROOT, encoding: 'utf8' });
   const stdout = result.stdout ?? '';
@@ -75,4 +80,5 @@ for (const [name, invariant] of Object.entries(invariants)) {
   console.log(`${invariant.proven ? 'PROVEN' : 'NOT PROVEN'} ${name} [${invariant.requiredEvidence.join(', ')}]`);
   success &&= invariant.proven;
 }
+managedServer.stop();
 if (STRICT && (!success || [...steps.values()].some((result) => !result.passed))) process.exit(1);

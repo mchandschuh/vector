@@ -71,6 +71,12 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 [ "$ready" = true ] || { printf 'AUDIT_LOG_ALL_ERROR postgres_not_ready\n'; docker logs "$CONTAINER" || true; exit 1; }
+# Audits such as b0030-compiled-cli-discovery and b0053-restart-recovery run dist/;
+# build it from the current source so they never exercise a stale build.
+printf '%s\n' '--- build ---'
+npm run build -- --pretty false && mkdir -p dist/core/storage/postgres && rm -rf dist/core/storage/postgres/sql && cp -R src/core/storage/postgres/sql dist/core/storage/postgres/sql
+build_exit=$?
+[ "$build_exit" -eq 0 ] || { printf 'build_exit_code=%s\n' "$build_exit"; exit "$build_exit"; }
 printf '%s\n' '--- prepare:test-db ---'
 npm run prepare:test-db -- "${DB_ARGS[@]}"
 prepare_exit=$?

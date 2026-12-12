@@ -9,7 +9,10 @@ RUN npm ci --omit=optional
 
 COPY tsconfig.json .eslint* ./
 COPY src ./src
+# The core module ships in modules/. Domain modules live in their own repositories;
+# scripts/local-instance.mjs stages the selected ones into build/modules first.
 COPY modules ./modules
+COPY build/modules ./modules
 COPY bin ./bin
 
 RUN npm run build -- --pretty false \

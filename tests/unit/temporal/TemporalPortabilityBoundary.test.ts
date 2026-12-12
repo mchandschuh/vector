@@ -28,12 +28,12 @@ describe('synthetic temporal portability fixture', () => {
     expect(production.join('\n')).not.toMatch(/temporal-portability-audit|portableAlways|portableUntil|portableRevalidate|portableRecompute|portableNever/);
   });
 
-  it('keeps persisted audit installations pointed at the checked-in standard module root rather than a deleted temporary copy', async () => {
+  it('installs the checked-in fixture through a workspace copy whose installation is dropped with an isolated database', async () => {
     const audit = await readFile(join(process.cwd(), 'scripts/test/temporal_portability_test.js'), 'utf8');
-    const standardFixture = join(process.cwd(), 'modules', 'temporal-portability-audit', 'index.mjs');
-    expect(audit).toContain("const moduleDir = join(root, 'modules', moduleId)");
-    expect(audit).not.toContain("join(workspace, 'modules')");
-    await expect(readFile(standardFixture, 'utf8')).resolves.toContain("const moduleId = 'temporal-portability-audit'");
-    expect(audit).toContain('persisted installation retains the checked-in standard-root fixture source');
+    expect(audit).toContain("const moduleFixture = join(root, 'tests', 'fixtures', 'modules', 'temporal-portability')");
+    expect(audit).toContain("const moduleDir = join(workspace, 'modules', moduleId)");
+    expect(audit).toContain('createIsolatedAuditDatabase(');
+    expect(audit).toContain('await isolatedDatabase.drop()');
+    expect(audit).toContain('the installation that referenced it was in the dropped isolated database');
   });
 });

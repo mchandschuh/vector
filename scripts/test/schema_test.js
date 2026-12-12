@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -27,8 +28,9 @@ const VECTOR_ENTRY = join(ROOT_DIR, 'bin', 'vector.js');
 const CLI_ENTRY = join(ROOT_DIR, 'src', 'cli', 'main.ts');
 const TSX_ENTRY = join(ROOT_DIR, 'node_modules', '.bin', 'tsx');
 const INVOCATION_COMMAND = TSX_ENTRY;
-const INVOCATION_PREFIX_ARGS = [CLI_ENTRY, '--local'];
-const DATABASE_ARGS = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const INVOCATION_PREFIX_ARGS = [CLI_ENTRY];
+const AUDIT_DATABASE = auditDatabaseFromArgv(process.argv);
+const DATABASE_ARGS = auditDatabaseArgs(AUDIT_DATABASE);
 
 const HELP_ONLY = process.argv.includes('--help-only');
 const STRICT_MODE = !process.argv.includes('--report');
@@ -271,6 +273,9 @@ function cleanupNamespace() {
 }
 
 process.once('exit', cleanupNamespace);
+const managedServer = await startManagedVectorServer({ database: AUDIT_DATABASE });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 
 function skipStep(step, reason) {
   console.log(`SKIP :: STEP ${step.id}: ${step.title} :: ${reason}`);

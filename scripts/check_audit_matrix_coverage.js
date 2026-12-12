@@ -3,10 +3,15 @@
 /**
  * Verifies that the normative Phase 1–9 audit matrices and executable audit manifest
  * agree on rule ownership. The matrix remains authoritative for rule status; the
- * manifest is authoritative for executable audit ownership.
+ * manifests are authoritative for executable audit ownership.
+ *
+ * Modules are separate repositories named vector-module-<id>, found beside this
+ * checkout unless VDB_MODULE_SOURCES_ROOT names another directory. A module that
+ * owns audits for these matrices keeps them in its own scripts/test/audit-manifest.json,
+ * and that manifest is read together with this repository's.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,13 +26,14 @@ const defaultMatrixPaths = [
   join(root, '.docs', 'workflows', 'sdlc', 'phases', '08', 'audit-matrix.md'),
   join(root, '.docs', 'workflows', 'sdlc', 'phases', '09', 'audit-matrix.md'),
 ];
-const { matrixPaths, manifestPath, onlyRuleIds } = parseArguments(process.argv.slice(2));
+const { matrixPaths, manifestPath, explicitManifest, onlyRuleIds } = parseArguments(process.argv.slice(2));
 
 const matrices = matrixPaths.map((path) => ({ path, markdown: readFileSync(path, 'utf8') }));
-const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const manifestPaths = [manifestPath, ...moduleManifestPaths()];
+const manifests = manifestPaths.map((path) => JSON.parse(readFileSync(path, 'utf8')));
 const rules = matrices.flatMap(({ path, markdown }) => parseMatrixRules(markdown, path))
   .filter((rule) => onlyRuleIds.length === 0 || onlyRuleIds.includes(rule.id));
-const audits = Array.isArray(manifest.audits) ? manifest.audits : [];
+const audits = manifests.flatMap((manifest) => (Array.isArray(manifest.audits) ? manifest.audits : []));
 const manifestOwners = new Map();
 
 for (const audit of audits) {
@@ -49,7 +55,7 @@ const statusCounts = countBy(rules, (rule) => rule.status);
 
 console.log('Phase 1–9 Audit-Matrix Coverage Check');
 console.log(`Matrices: ${matrixPaths.map(relative).join(', ')}`);
-console.log(`Manifest: ${relative(manifestPath)}`);
+console.log(`Manifests: ${manifestPaths.map(relative).join(', ')}`);
 console.log(`Rules discovered: ${rules.length}`);
 console.log(`Status counts: implemented=${statusCounts.implemented ?? 0}, partial=${statusCounts.partial ?? 0}, planned=${statusCounts.planned ?? 0}, artifact-only=${statusCounts['artifact-only'] ?? 0}`);
 
@@ -120,6 +126,7 @@ function nonEmptyStepIds(value) {
 function parseArguments(args) {
   const matrixPaths = [];
   let manifestPath = join(root, 'scripts', 'test', 'audit-manifest.json');
+  let explicitManifest = false;
   const onlyRuleIds = [];
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--matrix') {
@@ -130,6 +137,7 @@ function parseArguments(args) {
       const value = args[++index];
       if (!value) throw new Error('--manifest requires a path.');
       manifestPath = value;
+      explicitManifest = true;
     } else if (args[index] === '--rule') {
       const value = args[++index];
       if (!value) throw new Error('--rule requires a matrix rule ID.');
@@ -138,7 +146,19 @@ function parseArguments(args) {
       throw new Error(`Unknown argument '${args[index]}'.`);
     }
   }
-  return { matrixPaths: matrixPaths.length > 0 ? matrixPaths : defaultMatrixPaths, manifestPath, onlyRuleIds };
+  return { matrixPaths: matrixPaths.length > 0 ? matrixPaths : defaultMatrixPaths, manifestPath, explicitManifest, onlyRuleIds };
+}
+
+/** Audit manifests of module repositories beside this checkout; none when --manifest was given. */
+function moduleManifestPaths() {
+  if (explicitManifest) return [];
+  const sourcesRoot = resolve(root, process.env.VDB_MODULE_SOURCES_ROOT ?? '..');
+  if (!existsSync(sourcesRoot)) return [];
+  return readdirSync(sourcesRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith('vector-module-'))
+    .map((entry) => join(sourcesRoot, entry.name, 'scripts', 'test', 'audit-manifest.json'))
+    .filter((path) => existsSync(path))
+    .sort();
 }
 
 function countBy(items, key) {
@@ -150,5 +170,7 @@ function countBy(items, key) {
 }
 
 function relative(path) {
-  return path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
+  if (path.startsWith(`${root}/`)) return path.slice(root.length + 1);
+  const parent = dirname(root);
+  return path.startsWith(`${parent}/`) ? `../${path.slice(parent.length + 1)}` : path;
 }

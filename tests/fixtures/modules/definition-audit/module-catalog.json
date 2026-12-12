@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "moduleId": "definition-audit",
+  "catalogVersion": "1.0.0",
+  "definitions": [
+    {
+      "artifact": "schemas/definitions/records/sample-record-feature.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "feature",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/records/sample-record-requirement.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "requirement",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/records/sample-record-test-case.definition.json",
+      "kind": "record",
+      "installStatus": "phase-1-enabled",
+      "logicalType": "test-case",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ]
+    },
+    {
+      "artifact": "schemas/definitions/relationships/sample-relationship-implements.definition.json",
+      "kind": "relationship",
+      "installStatus": "phase-1-enabled",
+      "predicate": "implements",
+      "supportStatement": "Strict direct current-state Phase 1 contract selected for installation.",
+      "runtimePrerequisites": [
+        "phase-1-direct-model-runtime"
+      ]
+    }
+  ]
+}

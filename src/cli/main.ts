@@ -194,7 +194,7 @@ function commandFileArguments(args: string[]): { paths: string[]; json: boolean;
 }
 
 const emergencyCommandNames = new Set(['init', 'doctor', 'module list', 'module show', 'module validate', 'module diagnose']);
-const valueBearingOptions = new Set(['--namespace', '-n', '--command-file', '--db-host', '--db-port', '--db-name', '--db-user', '--db-password']);
+const valueBearingOptions = new Set(['--namespace', '-n', '--command-file', '--db-host', '--db-port', '--db-name', '--db-user', '--db-password', '--expected-version']);
 const nonValueOptions = new Set(['--local', '--json', '--verbose', '-V', '--dry-run', '--reset', '-r', '--assert-healthy', '--db-ssl', '--no-db-ssl']);
 
 function commandPositionals(args: readonly string[]): string[] | undefined {
@@ -205,7 +205,7 @@ function commandPositionals(args: readonly string[]): string[] | undefined {
       index += 1;
       continue;
     }
-    if (arg.startsWith('--namespace=') || arg.startsWith('--command-file=') || arg.startsWith('--db-host=') || arg.startsWith('--db-port=') || arg.startsWith('--db-name=') || arg.startsWith('--db-user=') || arg.startsWith('--db-password=')) continue;
+    if (arg.startsWith('--namespace=') || arg.startsWith('--command-file=') || arg.startsWith('--db-host=') || arg.startsWith('--db-port=') || arg.startsWith('--db-name=') || arg.startsWith('--db-user=') || arg.startsWith('--db-password=') || arg.startsWith('--expected-version=')) continue;
     if (arg.startsWith('-')) {
       if (!nonValueOptions.has(arg)) return undefined;
       continue;
@@ -330,12 +330,23 @@ export async function main() {
     const json = args.includes('--json');
     const formatter = json ? new JsonOutputFormatter() : new HumanOutputFormatter();
     if (failure instanceof VectorServerTransportError) {
-      console[json ? 'log' : 'error'](JSON.stringify({ error: failure.code, message: failure.message }));
+      console[json ? 'log' : 'error'](JSON.stringify(transportErrorEnvelope(failure)));
     } else {
       console[json ? 'log' : 'error'](formatter.formatError(new DefaultErrorMapper().map(failure)));
     }
     process.exitCode = 1;
   }
+}
+
+/**
+ * A command rejected by the server keeps the server's structured envelope (for example
+ * COMMAND_SCHEMA_VALIDATION_FAILED with its details); only failures of the transport itself are
+ * reported with a VECTOR_SERVER_* code.
+ */
+export function transportErrorEnvelope(failure: VectorServerTransportError): { error: string; message: string; details?: unknown } {
+  const server = failure.serverError;
+  if (!server) return { error: failure.code, message: failure.message };
+  return { error: server.error, message: server.message ?? failure.message, ...(server.details === undefined ? {} : { details: server.details }) };
 }
 
 export function isExplicitLocalCommand(args: readonly string[]): boolean {

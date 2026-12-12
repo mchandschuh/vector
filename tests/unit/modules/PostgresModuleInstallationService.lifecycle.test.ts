@@ -7,9 +7,6 @@ import type { IdGenerator } from '../../../src/core/contracts/IdGenerator.js';
 import type { Clock } from '../../../src/core/contracts/Clock.js';
 import { PostgresModuleInstallationRepository } from '../../../src/core/modules/PostgresModuleInstallationRepository.js';
 import { moduleInstallationFingerprint } from '../../../src/core/modules/moduleInstallationFingerprint.js';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 const installation = { namespace: 'team', moduleId: 'demo', installationLogicalId: 'log_demo', moduleVersion: '1.0.0', sourceKind: 'local-path' as const, sourceLocation: '/source', canonicalSourceLocation: '/canonical', entrypoint: 'index.js', apiVersion: 1 as const, installedInNamespace: 'team', installedAt: '2026-01-01T00:00:00.000Z', installedBy: 'test', status: 'disabled' as const };
 
@@ -77,15 +74,11 @@ describe('PostgresModuleInstallationService lifecycle', () => {
     expect(repository.upsertActive).toHaveBeenCalledWith(tx, expect.objectContaining({ source: candidate.source }));
   });
 
-  it('compiles module schemas against the checked-in trusted core common-types resource', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'vector-common-types-'));
-    const moduleRoot = join(root, 'sdlc');
-    mkdirSync(join(root, 'core', 'schemas', 'common-types'), { recursive: true });
-    mkdirSync(moduleRoot, { recursive: true });
-    writeFileSync(join(root, 'core', 'schemas', 'common-types', 'core-common-types.schema.json'), JSON.stringify({ $id: 'vdb://schemas/core/common-types/1', $defs: { identifier: { type: 'string', minLength: 1 } } }));
+  it('compiles module schemas against the trusted core common-types resource shipped with Vector', async () => {
+    const moduleRoot = '/trusted/vector-module-demo';
     const tx: StorageProviderTx = { query: vi.fn().mockResolvedValue([]), execute: vi.fn() };
     const storage = { withTransaction: vi.fn(async (fn) => fn(tx)) } as unknown as StorageProvider;
-    const loaded = { module: { id: 'demo', version: '1.0.0', schemas: [{ logicalId: 'schema_demo', targetLogicalType: 'demo', title: 'Demo', summary: '', content: '', moduleId: 'demo', moduleVersion: '1.0.0', artifactPath: 'schema.json', metadata: {}, jsonSchema: { type: 'object', properties: { id: { $ref: 'vdb://schemas/core/common-types/1#/$defs/identifier' } } } }], relationshipDefinitions: [] }, source: { moduleId: 'demo', moduleVersion: '1.0.0', sourceKind: 'local-path' as const, sourceLocation: moduleRoot, canonicalSourceLocation: moduleRoot, entrypoint: 'index.mjs', apiVersion: 1 as const, verifiedAt: 'now', discovery: 'bootstrap-configured' as const } };
+    const loaded = { module: { id: 'demo', version: '1.0.0', schemas: [{ logicalId: 'schema_demo', targetLogicalType: 'demo', title: 'Demo', summary: '', content: '', moduleId: 'demo', moduleVersion: '1.0.0', artifactPath: 'schema.json', metadata: {}, jsonSchema: { type: 'object', properties: { id: { $ref: 'vdb://schemas/core/common-types/1#/$defs/nonEmptyString' } } } }], relationshipDefinitions: [] }, source: { moduleId: 'demo', moduleVersion: '1.0.0', sourceKind: 'local-path' as const, sourceLocation: moduleRoot, canonicalSourceLocation: moduleRoot, entrypoint: 'index.mjs', apiVersion: 1 as const, verifiedAt: 'now', discovery: 'bootstrap-configured' as const } };
     const repository = { lockInstallation: vi.fn(), find: vi.fn().mockResolvedValue(null), upsertActive: vi.fn().mockResolvedValue({ ...installation, status: 'active' }) } as unknown as PostgresModuleInstallationRepository;
     const service = new PostgresModuleInstallationService(storage, { get: vi.fn(() => loaded) } as unknown as ModuleRegistry, { generateLogicalId: () => 'log_demo', generateRecordId: () => 'rec_demo' } as unknown as IdGenerator, { now: () => '2026-01-02T00:00:00.000Z' } as Clock, repository, { assertInstallable: vi.fn() });
 

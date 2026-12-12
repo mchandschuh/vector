@@ -1,15 +1,15 @@
 {
   "formatVersion": 1,
   "generatedFrom": [
-    "modules/core/module-catalog.json",
-    "modules/habits/module-catalog.json",
-    "modules/personal/module-catalog.json",
-    "modules/sdlc/module-catalog.json",
-    "modules/temporal-portability-audit/module-catalog.json"
+    "vector-module-core/module-catalog.json",
+    "vector-module-habits/module-catalog.json",
+    "vector-module-personal/module-catalog.json",
+    "vector-module-sdlc/module-catalog.json",
+    "vector-module-temporal-portability-audit/module-catalog.json"
   ],
   "entries": [
     {
-      "artifact": "modules/core/schemas/definitions/records/core-record-module-installation.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/records/core-record-module-installation.definition.json",
       "kind": "record",
       "installStatus": "core-bootstrap",
       "logicalType": "module-installation",
@@ -22,7 +22,7 @@
       "title": "Core module-installation record"
     },
     {
-      "artifact": "modules/core/schemas/definitions/records/core-record-relationship-assertion.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/records/core-record-relationship-assertion.definition.json",
       "kind": "record",
       "installStatus": "core-bootstrap",
       "logicalType": "relationship-assertion",
@@ -35,7 +35,7 @@
       "title": "Versioned definition for relationship assertion records."
     },
     {
-      "artifact": "modules/core/schemas/definitions/records/core-record-relationship-type-definition.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/records/core-record-relationship-type-definition.definition.json",
       "kind": "record",
       "installStatus": "core-bootstrap",
       "logicalType": "relationship-type-definition",
@@ -48,7 +48,7 @@
       "title": "Core relationship-type-definition record"
     },
     {
-      "artifact": "modules/core/schemas/definitions/records/core-record-schema-definition.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/records/core-record-schema-definition.definition.json",
       "kind": "record",
       "installStatus": "core-bootstrap",
       "logicalType": "schema",
@@ -61,7 +61,7 @@
       "title": "Core schema-definition record"
     },
     {
-      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit.definition.json",
+      "artifact": "vector-module-habits/schemas/definitions/records/habits-record-habit.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "habit",
@@ -72,7 +72,7 @@
       "title": "Habits habit record schema"
     },
     {
-      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit-observation.definition.json",
+      "artifact": "vector-module-habits/schemas/definitions/records/habits-record-habit-observation.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "habit-observation",
@@ -83,7 +83,7 @@
       "title": "Habits habit-observation record schema"
     },
     {
-      "artifact": "modules/habits/schemas/definitions/records/habits-record-habit-score.definition.json",
+      "artifact": "vector-module-habits/schemas/definitions/records/habits-record-habit-score.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "habit-score",
@@ -94,7 +94,7 @@
       "title": "Habits habit-score record schema"
     },
     {
-      "artifact": "modules/personal/schemas/definitions/records/personal-record-note.definition.json",
+      "artifact": "vector-module-personal/schemas/definitions/records/personal-record-note.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "note",
@@ -105,7 +105,7 @@
       "title": "Personal note schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-application.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-application.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "application",
@@ -118,7 +118,7 @@
       "title": "SDLC Application schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-application-interface.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-application-interface.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "application-interface",
@@ -131,7 +131,7 @@
       "title": "SDLC Application Interface schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-bounded-context.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-bounded-context.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "bounded-context",
@@ -144,7 +144,7 @@
       "title": "SDLC Bounded Context schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-build.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-build.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "build",
@@ -157,7 +157,7 @@
       "title": "SDLC Build schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-change-request.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-change-request.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "change-request",
@@ -170,7 +170,7 @@
       "title": "SDLC Change Request schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-clarification-request.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-clarification-request.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "clarification-request",
@@ -181,7 +181,7 @@
       "title": "SDLC clarification-request schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-code-artifact.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-code-artifact.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "code-artifact",
@@ -194,7 +194,7 @@
       "title": "SDLC Code Artifact schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-code-snapshot.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-code-snapshot.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "code-snapshot",
@@ -205,7 +205,7 @@
       "title": "SDLC Code Snapshot schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-component.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-component.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "component",
@@ -218,7 +218,7 @@
       "title": "SDLC Component schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-criterion-allocator.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-criterion-allocator.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "criterion-allocator",
@@ -229,7 +229,7 @@
       "title": "SDLC criterion-allocator state schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-criterion-correspondence.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-criterion-correspondence.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "criterion-correspondence",
@@ -240,7 +240,7 @@
       "title": "SDLC criterion correspondence decision schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-data-domain.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-data-domain.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "data-domain",
@@ -253,7 +253,7 @@
       "title": "SDLC Data Domain schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-data-store.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-data-store.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "data-store",
@@ -266,7 +266,7 @@
       "title": "SDLC Data Store schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-decision.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-decision.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "decision",
@@ -279,7 +279,7 @@
       "title": "SDLC Decision schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-deployment.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-deployment.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "deployment",
@@ -292,7 +292,7 @@
       "title": "SDLC Deployment schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-design-brief.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-design-brief.definition.json",
       "kind": "record",
       "installStatus": "phase-6-enabled",
       "logicalType": "design-brief",
@@ -305,7 +305,7 @@
       "title": "SDLC design brief schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-design-spec.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-design-spec.definition.json",
       "kind": "record",
       "installStatus": "phase-9-enabled",
       "logicalType": "design-spec",
@@ -316,7 +316,7 @@
       "title": "SDLC pre-commit design specification schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-event-contract.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-event-contract.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "event-contract",
@@ -329,7 +329,7 @@
       "title": "SDLC Event Contract schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-evidence.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-evidence.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "evidence",
@@ -340,7 +340,7 @@
       "title": "SDLC Evidence schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-package.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-execution-package.definition.json",
       "kind": "record",
       "installStatus": "phase-6-enabled",
       "logicalType": "execution-package",
@@ -353,7 +353,7 @@
       "title": "SDLC execution package schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-policy-profile.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-execution-policy-profile.definition.json",
       "kind": "record",
       "installStatus": "phase-6-enabled",
       "logicalType": "execution-policy-profile",
@@ -366,7 +366,7 @@
       "title": "SDLC execution policy profile schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-result.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-execution-result.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "execution-result",
@@ -377,7 +377,7 @@
       "title": "SDLC Execution Result schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-execution-run.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-execution-run.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "execution-run",
@@ -388,7 +388,7 @@
       "title": "SDLC Execution Run schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-external-dependency.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-external-dependency.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "external-dependency",
@@ -401,7 +401,7 @@
       "title": "SDLC External Dependency schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-external-reference.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-external-reference.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "external-reference",
@@ -414,7 +414,7 @@
       "title": "SDLC External Reference schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-feature.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-feature.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "feature",
@@ -427,7 +427,7 @@
       "title": "SDLC Feature schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-git-commit-projection.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-git-commit-projection.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "git-commit-projection",
@@ -438,7 +438,7 @@
       "title": "SDLC Git Commit Projection schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-interaction-profile.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-interaction-profile.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "interaction-profile",
@@ -451,7 +451,7 @@
       "title": "SDLC interaction-profile schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-planned-commit.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-planned-commit.definition.json",
       "kind": "record",
       "installStatus": "phase-6-enabled",
       "logicalType": "planned-commit",
@@ -465,7 +465,7 @@
       "title": "SDLC planned commit schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-planning-issue.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-planning-issue.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "planning-issue",
@@ -476,7 +476,7 @@
       "title": "SDLC planning-issue schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-product.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-product.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "product",
@@ -489,7 +489,7 @@
       "title": "SDLC Product schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-ref-observation.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-ref-observation.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "ref-observation",
@@ -500,7 +500,7 @@
       "title": "SDLC Ref Observation schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-release.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-release.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "release",
@@ -513,7 +513,7 @@
       "title": "SDLC Release schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-repository.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-repository.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "repository",
@@ -526,7 +526,7 @@
       "title": "SDLC Repository schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-repository-alias.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-repository-alias.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "repository-alias",
@@ -539,7 +539,7 @@
       "title": "SDLC Repository Alias schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-requirement.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-requirement.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "requirement",
@@ -552,7 +552,7 @@
       "title": "SDLC Requirement schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-review.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-review.definition.json",
       "kind": "record",
       "installStatus": "phase-2-enabled",
       "logicalType": "review",
@@ -563,7 +563,7 @@
       "title": "SDLC Review schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-test-case.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-test-case.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "test-case",
@@ -576,7 +576,7 @@
       "title": "SDLC Test Case schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-traceability-map.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-traceability-map.definition.json",
       "kind": "record",
       "installStatus": "phase-7-enabled",
       "logicalType": "traceability-map",
@@ -589,7 +589,7 @@
       "title": "SDLC exact traceability map schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-work-item.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-work-item.definition.json",
       "kind": "record",
       "installStatus": "phase-1-enabled",
       "logicalType": "work-item",
@@ -602,7 +602,7 @@
       "title": "SDLC Work Item schema"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/records/sdlc-record-workspace-snapshot.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/records/sdlc-record-workspace-snapshot.definition.json",
       "kind": "record",
       "installStatus": "future-reserved",
       "logicalType": "workspace-snapshot",
@@ -615,7 +615,7 @@
       "title": "SDLC Workspace Snapshot schema"
     },
     {
-      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-revision-of.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/relationships/core-relationship-revision-of.definition.json",
       "kind": "relationship",
       "installStatus": "core-system",
       "predicate": "revisionOf",
@@ -633,7 +633,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-default.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/relationships/core-relationship-default.definition.json",
       "kind": "relationship",
       "installStatus": "core-bootstrap",
       "supportStatement": "Core bootstrap policy required for generic relationship initialization.",
@@ -645,7 +645,7 @@
       "title": "Core permissive relationship default"
     },
     {
-      "artifact": "modules/core/schemas/definitions/relationships/core-relationship-evidentiary-default.definition.json",
+      "artifact": "vector-module-core/schemas/definitions/relationships/core-relationship-evidentiary-default.definition.json",
       "kind": "relationship",
       "installStatus": "core-bootstrap",
       "supportStatement": "Core bootstrap policy required for generic evidentiary relationship initialization.",
@@ -657,7 +657,7 @@
       "title": "Core permissive evidentiary relationship default"
     },
     {
-      "artifact": "modules/habits/schemas/definitions/relationships/habits-relationship-observation-of.definition.json",
+      "artifact": "vector-module-habits/schemas/definitions/relationships/habits-relationship-observation-of.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "observationOf",
@@ -677,7 +677,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/habits/schemas/definitions/relationships/habits-relationship-score-for.definition.json",
+      "artifact": "vector-module-habits/schemas/definitions/relationships/habits-relationship-score-for.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "scoreFor",
@@ -697,7 +697,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-addresses.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-addresses.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "addresses",
@@ -721,7 +721,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-branched-from.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-branched-from.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "branchedFrom",
@@ -744,7 +744,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-built-as.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-built-as.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "builtAs",
@@ -768,7 +768,7 @@
       "crossNamespace": "allow"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-causes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-causes.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "causes",
@@ -795,7 +795,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-claims-to-fulfill.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-claims-to-fulfill.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "claimsToFulfill",
@@ -818,7 +818,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-clarifies.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-clarifies.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "clarifies",
@@ -842,7 +842,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-committed-in.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-committed-in.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "committedIn",
@@ -863,7 +863,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-compatible-with.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-compatible-with.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "compatibleWith",
@@ -889,7 +889,7 @@
       "crossNamespace": "allow"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-constrains.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-constrains.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "constrains",
@@ -934,7 +934,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-consumes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-consumes.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "consumes",
@@ -958,7 +958,7 @@
       "crossNamespace": "allow"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contains.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-contains.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "contains",
@@ -998,7 +998,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contradicts.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-contradicts.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "contradicts",
@@ -1021,7 +1021,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-contributes-to.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-contributes-to.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "contributesTo",
@@ -1047,7 +1047,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-decomposes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-decomposes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "decomposes",
@@ -1073,7 +1073,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-depends-on.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-depends-on.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "dependsOn",
@@ -1101,7 +1101,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-deployed-as.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-deployed-as.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "deployedAs",
@@ -1126,7 +1126,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-derived-from.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-derived-from.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "derivedFrom",
@@ -1153,7 +1153,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-evidenced-by.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-evidenced-by.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "evidencedBy",
@@ -1177,7 +1177,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-executed-against.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-executed-against.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "executedAgainst",
@@ -1198,7 +1198,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-executes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-executes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "executes",
@@ -1218,7 +1218,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-exposes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-exposes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "exposes",
@@ -1240,7 +1240,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-implements.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-implements.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "implements",
@@ -1265,7 +1265,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-invalidated-by.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-invalidated-by.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "invalidatedBy",
@@ -1289,7 +1289,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-justified-by.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-justified-by.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "justifiedBy",
@@ -1312,7 +1312,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-merged-into.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-merged-into.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "mergedInto",
@@ -1335,7 +1335,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-modifies.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-modifies.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "modifies",
@@ -1357,7 +1357,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-owns.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-owns.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "owns",
@@ -1381,7 +1381,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-persists.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-persists.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "persists",
@@ -1403,7 +1403,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-produces.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-produces.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "produces",
@@ -1428,7 +1428,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-provided-by.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-provided-by.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "providedBy",
@@ -1452,7 +1452,7 @@
       "crossNamespace": "allow"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-publishes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-publishes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "publishes",
@@ -1474,7 +1474,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-realizes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-realizes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "realizes",
@@ -1496,7 +1496,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-references.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-references.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "references",
@@ -1534,7 +1534,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-release-contains.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-release-contains.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "releaseContains",
@@ -1559,7 +1559,7 @@
       "crossNamespace": "allow"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-requires.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-requires.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "requires",
@@ -1585,7 +1585,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-resolved-by.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-resolved-by.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "resolvedBy",
@@ -1607,7 +1607,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-review-of.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-review-of.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "reviewOf",
@@ -1636,7 +1636,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-satisfies.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-satisfies.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "satisfies",
@@ -1660,7 +1660,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-similar-to.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-similar-to.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "similarTo",
@@ -1696,7 +1696,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-subscribes-to.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-subscribes-to.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "subscribesTo",
@@ -1718,7 +1718,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-supersedes.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-supersedes.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "supersedes",
@@ -1742,7 +1742,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-supports.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-supports.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "supports",
@@ -1765,7 +1765,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-tracks.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-tracks.definition.json",
       "kind": "relationship",
       "installStatus": "future-reserved",
       "predicate": "tracks",
@@ -1788,7 +1788,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/sdlc/schemas/definitions/relationships/sdlc-relationship-validates.definition.json",
+      "artifact": "vector-module-sdlc/schemas/definitions/relationships/sdlc-relationship-validates.definition.json",
       "kind": "relationship",
       "installStatus": "phase-1-enabled",
       "predicate": "validates",
@@ -1812,7 +1812,7 @@
       "crossNamespace": "inherit"
     },
     {
-      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableAlways.definition.json",
+      "artifact": "vector-module-temporal-portability-audit/schemas/definitions/relationships/portableAlways.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "portableAlways",
@@ -1826,7 +1826,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableNever.definition.json",
+      "artifact": "vector-module-temporal-portability-audit/schemas/definitions/relationships/portableNever.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "portableNever",
@@ -1840,7 +1840,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableRecompute.definition.json",
+      "artifact": "vector-module-temporal-portability-audit/schemas/definitions/relationships/portableRecompute.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "portableRecompute",
@@ -1854,7 +1854,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableRevalidate.definition.json",
+      "artifact": "vector-module-temporal-portability-audit/schemas/definitions/relationships/portableRevalidate.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "portableRevalidate",
@@ -1868,7 +1868,7 @@
       "crossNamespace": "deny"
     },
     {
-      "artifact": "modules/temporal-portability-audit/schemas/definitions/relationships/portableUntil.definition.json",
+      "artifact": "vector-module-temporal-portability-audit/schemas/definitions/relationships/portableUntil.definition.json",
       "kind": "relationship",
       "installStatus": "phase-2-enabled",
       "predicate": "portableUntil",

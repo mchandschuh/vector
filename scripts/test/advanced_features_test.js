@@ -6,14 +6,19 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
+import { auditDatabaseFromArgv } from '../auditConfiguration.js';
+import { createIsolatedAuditDatabase } from './support/isolated_audit_database.mjs';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
 const CLI = join(ROOT, 'src', 'cli', 'main.ts');
 const STRICT = process.argv.includes('--strict');
-const auditDatabase = auditDatabaseFromArgv(process.argv);
-const databaseArgs = auditDatabaseArgs(auditDatabase);
+// Custom command modules are loaded by the server at startup (VDB_COMMAND_PATHS), so this audit
+// runs its own server against its own prepared database instead of the aggregate's server.
+const isolatedDatabase = await createIsolatedAuditDatabase(auditDatabaseFromArgv(process.argv), { label: 'advanced' });
+const auditDatabase = isolatedDatabase.database;
+const databaseArgs = isolatedDatabase.args;
 const temp = mkdtempSync(join(tmpdir(), 'vdb-advanced-audit-'));
 const commandFile = join(temp, 'commands.json');
 const invalidCommandFile = join(temp, 'invalid-commands.json');
@@ -36,11 +41,23 @@ const customModulePath = join(temp, 'custom.command.mjs');
 writeFileSync(commandFile, JSON.stringify([{ command: 'custom echo', args: { text: 'first' } }, { command: 'custom echo', args: { text: 'second' } }]));
 writeFileSync(invalidCommandFile, JSON.stringify({ command: 'custom echo', args: { text: 7 } }));
 
+let managedServer;
+try {
+  // cwd stays at the repository root: the fixture .vdbrc.json is CLI-process configuration only.
+  managedServer = await startManagedVectorServer({ database: auditDatabase, dedicated: true, env: { VDB_COMMAND_PATHS: customModulePath, VDB_EMBEDDING_SUPERVISOR_ENABLED: 'false', VDB_AGENT_WORK_SUPERVISOR_ENABLED: 'false' } });
+} catch (error) {
+  rmSync(temp, { recursive: true, force: true });
+  await isolatedDatabase.drop();
+  throw error;
+}
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
+
 function json(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function run(id, args, expectedExit, checks) {
   console.log(`\n${'-'.repeat(110)}\nSTEP ${id}`);
   console.log(`User-facing command: vector ${args.map(JSON.stringify).join(' ')}`);
-  const result = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: temp, encoding: 'utf8', env: { ...process.env, VDB_COMMAND_PATHS: customModulePath } });
+  const result = spawnSync(TSX, [CLI, ...args, ...databaseArgs], { cwd: temp, encoding: 'utf8', env: { ...process.env, VDB_COMMAND_PATHS: customModulePath } });
   const stdout = result.stdout ?? ''; const stderr = result.stderr ?? ''; const exit = typeof result.status === 'number' ? result.status : 1; const parsed = json(stdout) ?? json(stderr);
   console.log(`--- STDOUT ---\n${stdout.trim() || '(empty)'}\n--- STDERR ---\n${stderr.trim() || '(empty)'}\n--- EXIT ---\n${exit}`);
   let passed = exit === expectedExit; const evidence = [`${passed ? 'PASS' : 'FAIL'} exit ${exit} (expected ${expectedExit})`];
@@ -62,4 +79,7 @@ let proven = true;
 for (const result of results) console.log(`${result.passed ? 'PASS' : 'FAIL'} ${result.id}: ${result.evidence.join(' | ')}`);
 for (const [name, required] of Object.entries(invariants)) { const valid = required.every((id) => results.some((result) => result.id === id && result.passed)); console.log(`${valid ? 'PROVEN' : 'NOT PROVEN'} ${name}`); proven &&= valid; }
 rmSync(temp, { recursive: true, force: true });
+managedServer.stop();
+await managedServer.exited();
+await isolatedDatabase.drop();
 if (STRICT && (!proven || results.some((result) => !result.passed))) process.exit(1);

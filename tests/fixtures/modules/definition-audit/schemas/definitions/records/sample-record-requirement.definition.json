@@ -1,0 +1,268 @@
+{
+  "artifactKind": "record-schema-definition",
+  "logicalId": "schema_sdlc_requirement",
+  "logicalType": "schema",
+  "moduleId": "definition-audit",
+  "title": "SDLC Requirement schema",
+  "summary": "Versioned schema definition for SDLC requirement records.",
+  "content": "Defines the persisted Vector record envelope and payload contract for the SDLC requirement logical type.",
+  "payload": {
+    "targetLogicalType": "requirement",
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "title",
+        "payload",
+        "metadata"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable, non-empty name for this record or definition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional concise synopsis for human navigation and search."
+        },
+        "content": {
+          "type": "string",
+          "description": "Human-readable durable documentation describing this record or definition."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional classification labels used for filtering and retrieval."
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "timestamp"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time",
+              "description": "System-managed UTC timestamp assigned when this record version is written."
+            }
+          },
+          "additionalProperties": true,
+          "description": "System and definition metadata associated with this immutable record version."
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "kind",
+            "status",
+            "acceptanceCriteria"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "functional",
+                "non-functional",
+                "constraint",
+                "interface",
+                "security",
+                "compliance",
+                "other"
+              ],
+              "description": "Domain-specific subtype that refines this record or actor."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "active",
+                "approved",
+                "deprecated",
+                "cancelled"
+              ],
+              "description": "Lifecycle state of this domain record."
+            },
+            "acceptanceCriteria": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^AC-[A-Za-z0-9][A-Za-z0-9._-]*$",
+                    "description": "Stable identifier scoped to the containing record or common type."
+                  },
+                  "statement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Non-empty human-readable acceptance criterion or consequence statement."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "failed",
+                      "waived"
+                    ],
+                    "description": "Lifecycle state of this domain record."
+                  }
+                }
+              },
+              "description": "Addressable conditions that define requirement acceptance."
+            },
+            "invariants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Stable exact invariant identifier supplied by the upstream requirement owner."
+                  },
+                  "statement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Non-empty condition that must remain true for the exact requirement version."
+                  }
+                }
+              },
+              "description": "Optional stable requirement-owned invariants preserved for exact downstream traceability."
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "description": "Relative work or requirement priority."
+            },
+            "externalReferences": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "vdb://schemas/core/common-types/1#/$defs/externalSystemRef"
+              },
+              "description": "Optional authoritative external identities associated with this native record."
+            },
+            "readiness": {
+              "$ref": "#/$defs/readiness",
+              "description": "Optional exact owner-scoped readiness projection evaluated by eligible workflow work."
+            },
+            "extensions": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/extensions",
+              "description": "Namespaced module-specific extension values not covered by the core payload contract."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Typed domain data governed by this schema."
+        }
+      },
+      "$defs": {
+        "readiness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "current",
+            "authorized",
+            "owner",
+            "scope"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "description": "Declared readiness lifecycle state for this exact immutable input version."
+            },
+            "current": {
+              "type": "boolean",
+              "description": "Whether this exact input version remains current for workflow eligibility."
+            },
+            "authorized": {
+              "type": "boolean",
+              "description": "Whether the declared owner authorized this exact input for workflow eligibility."
+            },
+            "owner": {
+              "$ref": "vdb://schemas/core/common-types/1#/$defs/actorRef",
+              "description": "Attributed owner whose authority scopes this readiness projection."
+            },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "repository",
+                "branch"
+              ],
+              "properties": {
+                "repository": {
+                  "$ref": "#/$defs/exactRef",
+                  "description": "Exact repository version to which this readiness projection is scoped."
+                },
+                "branch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Non-empty repository branch selected for this readiness projection."
+                }
+              },
+              "description": "Exact repository and branch scope for this readiness projection."
+            }
+          },
+          "description": "Closed workflow readiness facts used only for exact eligibility evaluation."
+        },
+        "exactRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "logicalId",
+            "recordId",
+            "version"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Namespace containing the exact referenced repository record version."
+            },
+            "logicalId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable logical identity of the exact referenced repository record."
+            },
+            "recordId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Immutable physical identifier of the exact referenced repository record version."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Positive immutable version number of the referenced repository record."
+            }
+          },
+          "description": "Exact immutable Vector record reference used to scope readiness."
+        }
+      }
+    }
+  },
+  "metadata": {
+    "definitionVersion": 4
+  }
+}

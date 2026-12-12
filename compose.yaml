@@ -60,7 +60,7 @@ services:
       retries: 20
       start_period: 10s
     volumes:
-      - ${VDB_MODULES_HOST_PATH:-./modules}:/data/personal/janus/vector/checkout/modules:ro
+      - ${VDB_MODULES_HOST_PATH:-./build/modules}:/data/personal/janus/vector/checkout/modules:ro
       - ${VECTOR_INSTANCE_CONFIG:-./.vector-instance/vdbrc.json}:/app/.vdbrc.json:ro
 
 volumes:

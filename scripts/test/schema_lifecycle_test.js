@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** Operator audit for schema compatibility reports and non-destructive quarantine. */
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tsx = join(root, 'node_modules', '.bin', 'tsx');
@@ -29,10 +31,14 @@ const incompatible = {
   }, additionalProperties: true,
 };
 
+// `init` is a storage bootstrap command and stays on the explicit local path; every other
+// command is routed through the managed Vector HTTP server.
+function localPrefix(args) { return args[0] === 'init' ? ['--local'] : []; }
+
 function run(id, purpose, args, expectedExit, check) {
   console.log(`\nSTEP ${id}: ${purpose}`);
   console.log(`  vector ${args.map(JSON.stringify).join(' ')}`);
-  const result = spawnSync(tsx, [cli, '--local', ...args, ...databaseArgs], { cwd: root, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const result = spawnSync(tsx, [cli, ...localPrefix(args), ...args, ...databaseArgs], { cwd: root, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   const stdout = result.stdout || '';
   const stderr = result.stderr || '';
   const exitCode = typeof result.status === 'number' ? result.status : 1;
@@ -107,9 +113,13 @@ function main() {
     audit.push({ id: 'HARNESS', purpose: 'Unexpected audit error', passed: false, detail: formatError(error) });
   } finally {
     cleanup();
+    managedServer.stop();
     const failed = printSummary();
     if (failed && strict && !reportOnly) process.exitCode = 1;
   }
 }
 
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 main();

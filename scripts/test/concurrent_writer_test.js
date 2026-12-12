@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const databaseArgs = auditDatabaseArgs(auditDatabaseFromArgv(process.argv));
+const auditDatabase = auditDatabaseFromArgv(process.argv);
+const databaseArgs = auditDatabaseArgs(auditDatabase);
 
 /** PostgreSQL concurrency audit: unconditioned writes serialize; --if-version rejects stale writers. */
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TSX = join(ROOT, 'node_modules', '.bin', 'tsx');
@@ -25,9 +27,16 @@ const invariants = { CONCURRENT_UPDATES_SERIALIZE: false, CONCURRENT_STRESS_WRIT
 function parse(text) { try { return JSON.parse(text.trim()); } catch { return undefined; } }
 function check(label, predicate) { const fn = ({ json, stdout, stderr }) => predicate({ json, stdout, stderr }); fn.label = label; return fn; }
 function quote(value) { return /^[A-Za-z0-9_./:-]+$/.test(value) ? value : JSON.stringify(value); }
+// `init` is a storage bootstrap command and stays on the explicit local path; every other
+// command, including each concurrent writer child, is routed through the managed Vector HTTP server.
+function localPrefix(args) { return args[0] === 'init' ? ['--local'] : []; }
+const managedServer = await startManagedVectorServer({ database: auditDatabase });
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
+
 function run(id, purpose, args, expectedExit, checks) {
   console.log(`\n${'='.repeat(100)}\n${id}: ${purpose}\nUser command: vector ${args.map(quote).join(' ')}`);
-  const execution = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
+  const execution = spawnSync(TSX, [CLI, ...localPrefix(args), ...args, ...databaseArgs], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0' } });
   const stdout = execution.stdout || ''; const stderr = execution.stderr || ''; const json = parse(stdout) ?? parse(stderr); const exit = execution.status ?? 1;
   console.log(`--- STDOUT ---\n${stdout || '(empty)'}--- STDERR ---\n${stderr || '(empty)'}--- EXIT ---\n${exit}`);
   let passed = exit === expectedExit; const evidence = [`${passed ? 'PASS' : 'FAIL'} exit ${exit} (expected ${expectedExit})`];
@@ -36,7 +45,7 @@ function run(id, purpose, args, expectedExit, checks) {
 }
 function startUpdate(content, logicalId = LOGICAL_ID) {
   return new Promise((resolve) => {
-    const child = spawn(TSX, [CLI, '--local', ...databaseArgs, 'update', logicalId, '--namespace', NAMESPACE, '--content', content, '--json'], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(TSX, [CLI, ...databaseArgs, 'update', logicalId, '--namespace', NAMESPACE, '--content', content, '--json'], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
     let stdout = ''; let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; }); child.stderr.on('data', (chunk) => { stderr += chunk; });
     child.on('close', (status) => resolve({ status: status ?? 1, stdout, stderr, json: parse(stdout) ?? parse(stderr), content }));
@@ -44,7 +53,7 @@ function startUpdate(content, logicalId = LOGICAL_ID) {
 }
 function startConditionalUpdate(option, value, expectedVersion) {
   return new Promise((resolve) => {
-    const child = spawn(TSX, [CLI, '--local', ...databaseArgs, 'update', LOGICAL_ID, '--namespace', NAMESPACE, option, value, '--if-version', String(expectedVersion), '--json'], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(TSX, [CLI, ...databaseArgs, 'update', LOGICAL_ID, '--namespace', NAMESPACE, option, value, '--if-version', String(expectedVersion), '--json'], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } });
     let stdout = ''; let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; }); child.stderr.on('data', (chunk) => { stderr += chunk; });
     child.on('close', (status) => resolve({ status: status ?? 1, stdout, stderr, json: parse(stdout) ?? parse(stderr), option, value }));
@@ -140,4 +149,5 @@ for (const result of results) console.log(`${result.passed ? 'PASS' : 'FAIL'} ${
 for (const [name, proven] of Object.entries(invariants)) console.log(`${proven ? 'PROVEN' : 'NOT PROVEN'} ${name}`);
 const success = results.every((result) => result.passed) && Object.values(invariants).every(Boolean);
 console.log(success ? 'Concurrent writer audit PASS' : 'Concurrent writer audit FAIL');
+managedServer.stop();
 if (STRICT && !success) process.exitCode = 1;

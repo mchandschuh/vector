@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { auditDatabaseArgs, auditDatabaseFromArgv } from '../auditConfiguration.js';
-const auditDatabase = auditDatabaseFromArgv(process.argv);
-const databaseArgs = auditDatabaseArgs(auditDatabase);
+import { createIsolatedAuditDatabase } from './support/isolated_audit_database.mjs';
+import { startManagedVectorServer } from './support/managed_vector_server.mjs';
+// The embedding provider is server configuration under managed routing, so this audit runs its
+// own server (configured for the offline embedding stub) against its own prepared database.
+const isolatedDatabase = await createIsolatedAuditDatabase(auditDatabaseFromArgv(process.argv), { label: 'semantic' });
+const auditDatabase = isolatedDatabase.database;
+const databaseArgs = isolatedDatabase.args;
 
 /** Offline operator audit for vector/hybrid search and embedding lifecycle behavior. */
 import { spawn, spawnSync } from 'node:child_process';
@@ -88,9 +93,13 @@ function environment() {
   ]) delete env[key];
   return env;
 }
+// `init` (bootstrap) and `doctor` (emergency recovery) stay on the explicit local path, so the
+// doctor steps keep their per-process provider configuration. Every other command is routed
+// through the managed Vector HTTP server.
+function localPrefix(args) { return ['init', 'doctor'].includes(args[0]) ? ['--local'] : []; }
 function run(id, purpose, args, expectedExit, checks, options = {}) {
   console.log(`\n${'='.repeat(100)}\n${id}: ${purpose}\nUser command: vector ${args.map(quote).join(' ')}\nProcess: ${TSX} ${CLI} ${args.map(quote).join(' ')}`);
-  const execution = spawnSync(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: options.cwd ?? ROOT, encoding: 'utf8', env: options.env ?? environment() });
+  const execution = spawnSync(TSX, [CLI, ...localPrefix(args), ...args, ...databaseArgs], { cwd: options.cwd ?? ROOT, encoding: 'utf8', env: options.env ?? environment() });
   const stdout = execution.stdout || ''; const stderr = execution.stderr || ''; const exit = execution.status ?? 1;
   const json = parseJson(stdout) ?? parseJson(stderr);
   console.log(`--- STDOUT ---\n${stdout || '(empty)'}--- STDERR ---\n${stderr || '(empty)'}--- EXIT ---\n${exit}`);
@@ -103,7 +112,7 @@ function run(id, purpose, args, expectedExit, checks, options = {}) {
 }
 function start(id, purpose, args, expectedExit, checks, options = {}) {
   console.log(`\n${'='.repeat(100)}\n${id}: ${purpose}\nUser command: vector ${args.map(quote).join(' ')}\nProcess: ${TSX} ${CLI} ${args.map(quote).join(' ')}`);
-  const child = spawn(TSX, [CLI, '--local', ...args, ...databaseArgs], { cwd: options.cwd ?? ROOT, encoding: 'utf8', env: options.env ?? environment() });
+  const child = spawn(TSX, [CLI, ...localPrefix(args), ...args, ...databaseArgs], { cwd: options.cwd ?? ROOT, encoding: 'utf8', env: options.env ?? environment() });
   let stdout = '';
   let stderr = '';
   child.stdout.on('data', (chunk) => { stdout += chunk; });
@@ -158,13 +167,16 @@ async function failQueueForLogicalId(logicalId) {
   await pool.query("UPDATE embedding_queue SET status = 'failed', last_error = 'semantic audit waited failure' WHERE logical_id = $1", [logicalId]);
 }
 async function cleanup() {
-  if (cleanupRegistered) for (const namespace of [DOCTOR_NAMESPACE, STATUS_NAMESPACE, WAIT_NAMESPACE, OTHER_NAMESPACE, NAMESPACE]) spawnSync(TSX, [CLI, '--local', ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], { cwd: ROOT, encoding: 'utf8', env: environment() });
+  if (cleanupRegistered) for (const namespace of [DOCTOR_NAMESPACE, STATUS_NAMESPACE, WAIT_NAMESPACE, OTHER_NAMESPACE, NAMESPACE]) spawnSync(TSX, [CLI, ...databaseArgs, 'namespace', 'delete', namespace, '--force', '--json'], { cwd: ROOT, encoding: 'utf8', env: environment() });
   if (!stub.killed) {
     const exited = new Promise((resolve) => stub.once('exit', resolve));
     stub.kill('SIGTERM');
     await Promise.race([exited, sleep(1_000)]);
   }
+  managedServer?.stop();
+  await managedServer?.exited();
   await pool.end();
+  await isolatedDatabase.drop().catch((error) => { console.error(`Isolated database teardown failure: ${error instanceof Error ? error.message : String(error)}`); });
   rmSync(noProviderDirectory, { recursive: true, force: true });
   rmSync(tempDirectory, { recursive: true, force: true });
 }
@@ -174,6 +186,16 @@ writeFileSync(stateFile, JSON.stringify({ retryNext: 0, failNext: 0, requestCoun
 const stub = spawn(process.execPath, [STUB, stateFile, API_KEY], { cwd: ROOT, stdio: 'ignore' });
 for (let attempt = 0; !state().port && attempt < 50; attempt++) await sleep(20);
 if (!state().port) throw new Error('Embedding stub failed to start');
+const serverEnvironment = Object.fromEntries(Object.entries(environment()).filter(([key]) => key.startsWith('VDB_EMBEDDING_')));
+let managedServer;
+try {
+  managedServer = await startManagedVectorServer({ database: auditDatabase, dedicated: true, env: { ...serverEnvironment, VDB_EMBEDDING_SUPERVISOR_ENABLED: 'false', VDB_AGENT_WORK_SUPERVISOR_ENABLED: 'false' } });
+} catch (error) {
+  await cleanup();
+  throw error;
+}
+process.once('exit', () => managedServer.stop());
+process.once('SIGTERM', () => { managedServer.stop(); process.exit(143); });
 
 console.log('Semantic search and embedding lifecycle audit context');
 console.log(`Repository: ${ROOT}\nStrict mode: ${STRICT}\nNamespace: ${NAMESPACE}\nEmbedding stub: http://127.0.0.1:${state().port}`);

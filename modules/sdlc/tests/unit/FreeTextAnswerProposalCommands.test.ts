@@ -1,7 +1,0 @@
-import { describe, expect, it } from 'vitest';
-import { createFreeTextAnswerProposalCommands } from '../../src/FreeTextAnswerProposalCommands.mjs';
-
-describe('P9-32 free-text proposal command', () => {
-  it('registers a distinct closed command-file-compatible surface', () => { const [command] = createFreeTextAnswerProposalCommands(); expect(command).toMatchObject({ name: 'sdlc free-text proposal interpret', command: 'sdlc free-text proposal interpret', supportsCommandFile: true }); expect(command.inputSchema.additionalProperties).toBe(false); });
-  it('delegates proposal-only interpretation without persistence', async () => { const [command] = createFreeTextAnswerProposalCommands(); const ref = { namespace: 'team', logicalId: 'feature.1', recordId: 'feature-v1', version: 1 }; await expect(command.run({ humanStatement: 'The search must return within two seconds.', targetRef: ref, sourceRefs: [ref], provenance: { producer: { kind: 'service', id: 'interpreter' }, profileId: 'profile@1', profileDeclarationVersion: 1, contextDigest: `sha256:${'a'.repeat(64)}` }, policy: { id: 'policy', version: '1', digest: `sha256:${'b'.repeat(64)}` } }, { records: { create: async () => { throw new Error('must not persist'); } } })).resolves.toMatchObject({ status: 'proposal', authoritative: false, persisted: false, finalized: false, appliesAnswer: false }); });
-});
