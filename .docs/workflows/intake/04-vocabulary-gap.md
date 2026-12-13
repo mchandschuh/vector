@@ -5,7 +5,10 @@ Everything in this document is **Proposed** unless a citation says it exists.
 
 Five definitions do this work ([02-work-queue-definitions.md](02-work-queue-definitions.md)):
 `intake.gap-match` (agentic), `intake.gap-plan` (agentic), `intake.gap-file` (deterministic),
-`intake.gap-observe` (deterministic), `intake.resume` (deterministic).
+`intake.gap-observe` (deterministic), `intake.resume` (deterministic). Between filing and observing runs
+the module release loop, nine `module.*` definitions described in
+[09-module-release-loop.md](09-module-release-loop.md): it learns that the module repository has
+released the vocabulary, and installs it into the running instance without a person.
 
 ## What exists
 
@@ -21,7 +24,7 @@ Five definitions do this work ([02-work-queue-definitions.md](02-work-queue-defi
 | Installation is one transaction per namespace; its outcome is `installed`, `upgraded` or `unchanged` | `src/core/modules/PostgresModuleInstallationService.ts:54-94`, `:70` |
 | A schema whose target type is already governed by another schema is refused | `PostgresModuleInstallationService.ts:125-126` |
 | A schema change that is incompatible with stored records, or a relationship policy change over existing edges, needs an explicit compatibility plan | `PostgresModuleInstallationService.ts:74-85`, `:100-111` |
-| The server does not install modules by itself; an operator runs the instance script, which stages modules from the sibling repositories and installs them | `docs/local-instance.md` ("Module selection" and the lines before it) |
+| The server does not install modules by itself; an operator runs the instance script, which stages the working tree of the sibling repositories into the image and installs them with Vector stopped | `scripts/local-instance.mjs:6-8`, `:106-116`, `:224-238`; `docs/local-instance.md` |
 
 ### In sdlc
 
@@ -56,7 +59,9 @@ namespace.
   "nearestModule": "habits",            // from classification; null when none is close
   "route": null,                        // set by intake.gap-plan: { "action": "extend" | "new-module", "moduleId": … }
   "demand": { "items": 3, "firstSeen": "…", "lastSeen": "…" },
-  "request": null,                      // set by intake.gap-file: { "repository": …, "draftKey": …, "workItemId": null, "status": null }
+  "request": null,                      // set by intake.gap-file: { "repository": …, "workItemId": "WI-0007", "status": "written" }
+                                        // status is kept current by module.source-observe
+  "release": null,                      // set by module.source-observe: the module-release that contains the work item
   "coverage": null,                     // set by intake.gap-observe: the schema or definition that covers the gap
   "history": []
 }
@@ -66,8 +71,8 @@ Held items point to their gap with a relationship (`heldFor`, a core relationshi
 `intake-item` to `vocabulary-gap`, same namespace, direct). An item of kind `fields` that was stored
 anyway points to its gap with `lostDetailIn`, so the detail can be added when the type grows.
 
-States: `open` → `planned` → `requested` → `covered` → `closed`; side states `awaiting-answer`, `stalled`,
-`dismissed`.
+States: `open` → `planned` → `requested` → `covered` → `closed`; for a new module, `open` →
+`new-module-approved` → `planned`; side states `awaiting-answer`, `stalled`, `dismissed`.
 
 ## Deduplication (`intake.gap-match`, agentic)
 
@@ -111,20 +116,24 @@ The target is a gap in `open`.
 | --- | --- |
 | `extend`, the module is installed in the namespace, confidence at or above `autoRoute` (start 0.80), and the gap's demand has reached `minDemand` (start 1) | gap `planned` |
 | `extend` below `autoRoute`, or two modules are plausible owners | a `human-question` listing the modules; gap `awaiting-answer` |
-| `new-module` | always a `human-question`: confirm that a new module is wanted, its id, and who creates the repository; gap `awaiting-answer` |
+| `new-module`, setting `newModule: ask` (the default) | a `human-question`: confirm that a new module is wanted and its id; gap `awaiting-answer`, then `new-module-approved` |
+| `new-module`, setting `newModule: auto` | gap `new-module-approved` |
 | The proposed type name is already governed by another schema in the namespace | route forced to `extend` of the owning module, because installation would refuse the collision (`PostgresModuleInstallationService.ts:125-126`) |
 
-Why a new module always asks: a module repository does not exist until someone creates it, binds it to
-sdlc and adds it to the instance's trusted module configuration. None of those steps can be done by a
-request inside a repository that does not exist. After the owner answers, the repository is created
-(by hand, or by a bootstrap script that is itself an sdlc work item, see open question 4 in
-[07-roadmap.md](07-roadmap.md)), and the gap is `planned` with that repository as its target.
+A gap in `new-module-approved` is the target of `module.source-create`, which creates the repository
+from a template, binds it to sdlc, registers it in Vector as a `module-source` record and writes the gap
+`planned` ([09-module-release-loop.md](09-module-release-loop.md), section 1). Nothing edits the
+instance's `.env`. The default asks first because a new repository is a lasting commitment and the
+owner's instruction names the request, not the creation; open question 4 in
+[07-roadmap.md](07-roadmap.md) asks whether `auto` should be the default.
 
-The draft text is written for a planner who has never seen the items. "Observed need" states the gap,
+The request text is written for a planner who has never seen the items. "Observed need" states the gap,
 the demand count, and one or two example items **with their content reduced to field names and types
 unless the namespace allows examples to leave Vector** (a module repository is a Git repository; item
 content may be private). "Required behavior" states the record type or fields or relationship type
-wanted, the catalog entry and definition artifact to add, and that the catalog check must pass. "Scope
+wanted, the catalog entry and definition artifact to add, that the catalog check must pass, that the
+module version in `index.mjs` and `package.json` is raised, and that the change is backward compatible
+with records already stored unless the request says why it cannot be. "Scope
 limits" states that nothing outside the module repository changes.
 
 ## Filing (`intake.gap-file`, deterministic)
@@ -132,34 +141,55 @@ limits" states that nothing outside the module repository changes.
 The target is a gap in `planned`. The work runs on a host worker that can reach the module repositories
 (G7 in [02-work-queue-definitions.md](02-work-queue-definitions.md)).
 
-1. Resolve the module repository from the sdlc registry by directory name `vector-module-<moduleId>`
-   (`sdlc repository list`).
-2. Write `<main checkout>/.claude/.scratch/sdlc-work-item-new/requires-approval/vector-gap-<id>.md` as a
-   new file, with front matter `title`, `priority` (from demand: `medium` by default), `requestedBy:
-   vector-intake`, `fromRepository: vector`, `key`, and the three body sections. If the file, or a
-   request commit with `Request-Draft: vector-gap-<id>`, already exists, write nothing.
-3. Write the gap's next version: `requested`, with the repository and the draft key.
+1. Resolve the module repository from the gap's `module-source` record (its sdlc repository id and
+   checkout).
+2. Search the requests on the repository's primary branch for the line `Vector-Gap: <namespace>/<gap
+   id>`. If one exists, take its work-item id and go to step 4.
+3. Write the complete request document to a temporary file (front matter `title`, `priority` from
+   demand with `medium` as the default, `authoredBy: vector-intake`, `fromRepository: vector`; the three
+   body sections; the `Vector-Gap` line) and run
+   `sdlc --repository <slug> work-item new --file <path> --json`. The command commits the request to the
+   primary branch and reports the work-item id (`sdlc:SKILL.md` §3.1).
+4. Write the gap's next version: `requested`, with the repository and the work-item id.
 
-Three things about this step are not established and are stated as such:
+No person approves the request. This replaces the earlier version of this plan, which wrote a draft into
+`requires-approval/` and waited for the user. The reasoning, the alternative (auto-approval of drafts
+inside sdlc) and the sdlc change that records the rule are in
+[09-module-release-loop.md](09-module-release-loop.md), section 1. In short:
 
-- **Inferred**: a process that is not an sdlc agent may place a draft in that directory. sdlc documents
-  the directory as the place where agents write drafts (`sdlc:SKILL.md` §3.8) and the format is fully
-  specified, but no sdlc document names an external writer.
-- **Unverified**: whether `requestedBy: vector-intake` and `fromRepository: vector` are acceptable
-  values. sdlc states the two are "not checked against any registry or identifier format"
-  (`sdlc:SKILL.md` §3.1), which suggests they are.
-- **A human gate**: the draft waits until the user approves it in a dispatcher session of the module
-  repository, and it is filed only while that repository's request filer runs (`sdlc:SKILL.md` §3.8).
-  Vector does not run `sdlc work-item new` itself. That command would work from a process outside the
-  agent guard (`sdlc:.docs/inter-repository-notifications.md`, fact 11, describes filing in another
-  repository), but sdlc's rule is that the user approves every request, and bypassing it is the owner's
-  decision, not this plan's (open question 3).
+- **Exists**: the command accepts a complete request file, and `authoredBy` and `fromRepository` are
+  "not checked against any registry or identifier format" (`sdlc:SKILL.md:425-426`). The agent guard that
+  blocks `work-item new` is a hook for sdlc's own agents (`sdlc:.claude/hooks/sdlc-agent-guard.mjs:18-21`);
+  a Vector worker is not one of them. **Inferred**: the command therefore works from a Vector host
+  worker. It was not run.
+- **The gate that replaces the approval** is sdlc's acceptance stage, turned on in each module
+  repository (`acceptance: "on"`, `sdlc:SKILL.md:3020-3024`; it is `"off"` by default,
+  `sdlc:config/defaults.json`): the request acceptor accepts, rejects or escalates each request against
+  the repository's guidelines.
+- **It contradicts sdlc's stated rule** that "the user approves each request before the request filer
+  files it" (`sdlc:SKILL.md:407`). That sentence is about agents' drafts, but the intent is plain. The
+  owner's decision to automate overrides it for Vector's requests; sdlc's documentation should say so,
+  which is one sdlc work item.
+
+## Release and installation
+
+A `complete` work item in the module repository changes nothing in Vector by itself. The module release
+loop turns it into installed vocabulary:
+
+1. `module.source-observe` reads the module repository's primary branch on a schedule, records each
+   request's status on its gap, and creates a `module-release` record when the module tree has changed.
+2. `module.release-fetch`, `module.release-verify`, `module.release-install` and
+   `module.release-confirm` take that release from a commit to an active installation, with
+   `module.compat-plan` and `module.release-rollback` for the two bad cases.
+
+All of it is in [09-module-release-loop.md](09-module-release-loop.md).
 
 ## Observing and resuming (`intake.gap-observe`, `intake.resume`, deterministic)
 
 `intake.gap-observe` targets gaps in `requested` (and `open` or `planned`, for coverage that arrives by
-another route). It runs when the installed vocabulary of the namespace changes (G5) and on a schedule
-(G6).
+another route, such as an operator's manual installation). It runs when a `module-release` installed in
+the namespace becomes `active`, when the installed vocabulary of the namespace changes (G5), and on a
+schedule (G6).
 
 1. **Coverage check, the only thing that releases items.** For a gap of kind `record-type` or `fields`:
    take up to five held items of the gap and run `intake.match`'s structural test and a schema lookup for
@@ -169,13 +199,14 @@ another route). It runs when the installed vocabulary of the namespace changes (
    The check is deliberately loose: `covered` only sends the held items back through classification,
    where the schema gate decides each of them. An item that still does not fit becomes `unfit` again and
    joins or opens a gap.
-2. **Request status, for visibility and for the bad cases.** Find the work item whose request commit
-   carries `Request-Draft: <key>`; read its status with `sdlc --repository <name> work-item list --json`.
-   Record it on the gap. Draft in `rejected/`, or request `rejected`, `withdrawn` or `abandoned`: the gap
-   becomes `stalled` and a `human-question` asks whether to reroute, re-request or dismiss the gap (and
-   with it, reject or keep holding the items). Work item `complete` but the gap not covered after the
-   next installation: the same question, with that fact.
-3. **Nothing else.** The observer never installs a module.
+2. **Not before the release is confirmed.** While a `module-release` of the covering module is
+   `installed` and not yet `active`, the observer writes nothing. This keeps records from being created
+   under a release that may still be rolled back.
+3. **The bad cases.** `module.source-observe` has recorded the request's status on the gap. Request
+   `rejected`, `withdrawn` or `abandoned`: the gap becomes `stalled` and a `human-question` asks whether
+   to reroute, re-request or dismiss the gap (and with it, reject or keep holding the items). Work item
+   `complete` and its release `active`, but the gap not covered: a new request is filed in the same
+   repository with the held items' failing cases as evidence, once; a second miss raises the question.
 
 `intake.resume` targets a gap in `covered`. It writes a new `normalized` version for up to a batch of
 held items (start 50) with a history line naming the gap, removes nothing, and writes the gap's next
@@ -183,12 +214,11 @@ version: `covered` again with a progress count while items remain, `closed` when
 
 ### Why installation is the signal and sdlc completion is not
 
-A work item that is `complete` in the module repository changes nothing in Vector. The vocabulary exists
-for intake only when a module version containing it is installed in the namespace, which today is an
-operator step (`docs/local-instance.md`) guarded by source trust, integrity and compatibility checks.
-That is the second human gate. Automating it means letting queue work run an installation against the
-live instance, with the trust configuration and, when needed, a compatibility plan "approvedBy" someone
-(`src/core/modules/moduleInstallation.ts:11-15`). This plan does not propose that; it is open question 5.
+The vocabulary exists for intake only when a module version containing it is installed and active in the
+namespace. sdlc completion is therefore the trigger for the release loop, and the release becoming
+`active` is the trigger for resuming. Two requests may land in one release, and one request may need a
+second release after a failed verification; keying the resume on the installed vocabulary handles both
+without bookkeeping.
 
 ## What a held item costs
 

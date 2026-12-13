@@ -73,15 +73,35 @@ is validated before anything is written.
 | `intake.classify` | A | `intake-item` in `needs-model` | Choose among installed record types, extract a payload, or report that none fits and what would | `classified` |
 | `intake.decide` | D | `intake-item` in `classified` | Validate the extracted payload against the schema; apply thresholds | `ready`, `awaiting-answer` (and a `human-question`), `unfit`, `rejected`, or child items for a split |
 | `intake.gap-match` | A | `intake-item` in `unfit` | Compare the missing vocabulary with open gaps; join one or describe a new one | `held` (and a new `vocabulary-gap` or a new version of an existing one) |
-| `intake.gap-plan` | A | `vocabulary-gap` in `open` | Decide extension or new module; draft the request text | gap `planned`, or a `human-question` and gap `awaiting-answer` |
-| `intake.gap-file` | D | `vocabulary-gap` in `planned` | Write the sdlc request draft into the module repository's queue | gap `requested` |
-| `intake.gap-observe` | D | A change of a schema or relationship-definition record in the namespace; a schedule | Check whether the gap is covered by the installed vocabulary; read the sdlc request's status | gap `covered`, `stalled` (and a `human-question`), or no change |
+| `intake.gap-plan` | A | `vocabulary-gap` in `open` | Decide extension or new module; write the request text | gap `planned` or `new-module-approved`, or a `human-question` and gap `awaiting-answer` |
+| `intake.gap-file` | D | `vocabulary-gap` in `planned` | File the request in the module repository with `sdlc work-item new --file`, once | gap `requested` with the work-item id |
+| `intake.gap-observe` | D | A `module-release` becoming `active`; a change of a schema or relationship-definition record in the namespace; a schedule | Check whether the gap is covered by the installed, confirmed vocabulary | gap `covered`, `stalled` (and a `human-question`), or no change |
 | `intake.resume` | D | `vocabulary-gap` in `covered` | Write a new `normalized` version for each item held on the gap, in bounded batches | items `normalized`; gap `closed` when none remain |
 | `intake.persist` | D | `intake-item` in `ready` | One mutation plan: the domain record and its provenance edge | `persisted` |
 | `intake.link-find` | D | `intake-item` in `persisted` | Explicit references, required edges, candidate search | `link-candidates` or `linked` |
 | `intake.link-judge` | A | `intake-item` in `link-candidates` | Give each candidate edge a verdict and a confidence | `link-judged` |
 | `intake.link-apply` | D | `intake-item` in `link-judged` | Create edges above the threshold, proposals below it, a question for an orphan | `linked` |
 | `intake.question-apply` | D | `human-question` in `answered` | Carry out the answer's action on the item or gap it blocks | question `resolved`; the item or gap in its next state |
+
+### The module release loop
+
+Nine more definitions carry a module repository's completed work into the running instance. They are
+named `module.*` because installing releases is a runtime concern with intake as one consumer. Each is
+described in [09-module-release-loop.md](09-module-release-loop.md).
+
+| Definition | Kind | Trigger and state | Work | Writes |
+| --- | --- | --- | --- | --- |
+| `module.source-create` | D | `vocabulary-gap` in `new-module-approved` | Create a module repository from a template, bind it to sdlc, register it | a `module-source`; gap `planned` |
+| `module.source-observe` | D | A schedule; a `module-source` with `observeRequested` | Read the primary branch of the registered checkout; record request statuses on gaps; detect a changed module tree | a `module-release` in `detected`; gap request status |
+| `module.release-fetch` | D | `module-release` in `detected` | Export the commit into the module store; compute the tree integrity | `fetched` |
+| `module.release-verify` | D | `module-release` in `fetched` | Trust verification, preflight, installation into a scratch namespace and against each real namespace, all rolled back | `verified`, `incompatible` or `rejected` |
+| `module.compat-plan` | A | `module-release` in `incompatible` | Analyse the incompatibility; write the request back to the repository or the question for a person | `rejected` and a request, or `awaiting-answer` and a `human-question` |
+| `module.release-install` | D | `module-release` in `verified` or `plan-approved` | Install in each namespace; swap the runtime generation | `installed` |
+| `module.release-confirm` | D | `module-release` in `installed` | Validate and diagnose each installation; health; one read per type | `active` or `confirm-failed` |
+| `module.release-rollback` | D | `module-release` in `confirm-failed` | Install the previous release again; swap back | `rolled-back`, or `suspect` and a `human-question` |
+| `module.release-report` | D | `module-release` in `rejected` or `rolled-back` | File a request in the module repository with the failed check, once | `reported`, or a `human-question` after repeated failures |
+
+In total: twenty-four definitions, nineteen deterministic and five agentic.
 
 ### How the queue handles a deterministic definition
 
@@ -160,7 +180,7 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 
 ### G1. Deterministic work
 
-- **Need.** Eleven of the fifteen definitions call no model.
+- **Need.** Nineteen of the twenty-four definitions call no model.
 - **Today.** A definition must name a model selection (`AgentWorkDefinitionAdmission.ts:88`) and supply
   context, system prompt and prompt components (`:104-106`). The worker has two modes, both model-driven
   (`AgentWorkerExecutionMode.ts:1`).
@@ -169,7 +189,7 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 
 ### G2. Declarative definitions and a parameterized record readiness provider
 
-- **Need.** Fifteen definitions that differ mostly in one state value.
+- **Need.** Twenty-four definitions that differ mostly in one state value.
 - **Today.** Readiness providers are code supplied by a module (`contracts.ts:294-300`).
 - **Proposed.** The dispatch refactor's definition format and its `core.readiness.record` provider with
   `fields` checks. Already planned.
@@ -222,32 +242,37 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 
 ### G6. Work that starts on a schedule
 
-- **Need.** A request that is rejected, withdrawn or abandoned in a module repository produces no change
-  in Vector, so `intake.gap-observe` would never run for it. Open questions and long-held items also
-  need a periodic look.
+- **Need.** Nothing that happens in a module repository produces a change in Vector: not a completed
+  work item, not a rejected one. `module.source-observe` is how Vector learns of both
+  ([09-module-release-loop.md](09-module-release-loop.md), section 2), and it has no record event to
+  start from. Open questions and long-held items also need a periodic look. With installation
+  automated, this generalization is on the critical path.
 - **Today.** Triggers are record and relationship events only (`contracts.ts:15-20`). The dispatch
   refactor's standard profile has the same event source, `core.events.record-changes`.
 - **Proposed, new.** A second event source, `core.events.schedule`, that produces a discovery pass for a
   definition at an interval, with the definition's target discovery selecting the records to look at.
-  Until it exists, the same check runs only when a person asks for it (`vector intake gap observe`),
-  which writes a new gap version and so re-enters the queue.
+  Until it exists, the observation runs when something writes a new version of the `module-source`
+  record: the wake-up command `vector module source observe`, called by a line in the module
+  repository's `post-merge` hook or by a person.
 
 ### G7. Work that must run where the module repositories are
 
-- **Need.** `intake.gap-file` writes a file into a module repository's checkout, and
-  `intake.gap-observe` reads sdlc's status there. `docs/development-vector-http.md` describes the Vector
+- **Need.** `intake.gap-file` runs an sdlc command in a module repository's checkout;
+  `module.source-create`, `module.source-observe`, `module.release-fetch` and `module.release-report`
+  read or write there and
+  write the module store. `docs/development-vector-http.md` describes the Vector
   service as a container that mounts only the staged module tree read-only; whether it can reach the
   repositories was not checked (**Unverified**) and it should not need to.
 - **Today.** Workers pull work from the server over its endpoint
   (`src/runner/AgentWorkerRuntimeFactory.ts:72-77`), so a worker can run on the host. A target's
   execution requirement names the capability ids a worker must hold (`contracts.ts:181-189`).
 - **Proposed.** A dispatch definition can state required capabilities (the dispatch refactor does not
-  mention them), for example `host.module-repositories`, so that only a host worker claims these two
+  mention them), for example `host.module-repositories`, so that only a host worker claims these
   definitions.
 
 ### G8. The agent invocation without a repository or tools
 
-- **Need.** Structured completion with no workspace, for four definitions.
+- **Need.** Structured completion with no workspace, for five definitions.
 - **Today.** The contracts allow it (`workspace.mode: 'none'`), and `StructuredAgentWorkerExecutor`
   exists (`src/runner/StructuredAgentWorkerExecutor.ts:79`), but the default worker cannot run it:
   `structuredCompletion` throws `AGENT_WORKER_STRUCTURED_COMPLETION_RUNTIME_UNAVAILABLE` unless
@@ -275,6 +300,53 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
   in bounded batches; when items remain it writes a new gap version in `covered` with a progress
   counter, which queues the next batch.
 
+### G11. Replacing a module in a running process
+
+- **Need.** A release is installed and takes effect with no restart and no image rebuild.
+- **Today.** A process loads its modules once, when it starts: it reads the active installations,
+  verifies and loads them, composes the command registry and registers each module
+  (`src/core/cli/runtimeStartup.ts:75-97`). The module registry refuses a second registration of a
+  module id (`src/core/modules/moduleRegistry.ts:42-55`). Work definitions are admitted once, when the
+  readiness cycle is built (`src/server/agentWorkReadinessCycle.ts:122-131`). The module code itself
+  comes from a directory baked into the image (`docker/vector/Dockerfile:15`). Two things already point
+  the right way: the loader makes the integrity part of the import URL so that "a changed release must
+  not reuse a prior ESM namespace" (`src/core/modules/NodeModuleLoader.ts:16-19`), and a definition's
+  release binding is named `resident-until-drained` (`src/core/agentWork/contracts.ts:12`).
+- **Proposed, new.** A *runtime generation*: the module registry, the composed command registry and the
+  admitted definitions as one immutable value that the server holds by reference. Installing a release
+  builds the next generation beside the current one, and one step in the server's command queue
+  (`src/server/main.ts:85-89`) replaces the reference. Leased work keeps the generation it started
+  under. Module code comes from a module store, a host directory mounted read-only at a trusted root,
+  not from the image.
+- **Until it exists.** Installation is followed by a restart of the Vector process. That is automatic
+  but is a short interruption, so "no downtime" is met only when G11 is done.
+
+### G12. Privileged work that runs inside the server
+
+- **Need.** `module.release-verify`, `-install`, `-confirm` and `-rollback` (not `-report`) run `admin` commands
+  (`src/commands/module-install.command.ts:6`) against the live process, and the swap of G11 can only
+  happen inside it.
+- **Today.** The server has a control listener for `maintenance` and `admin` commands
+  (`src/server/main.ts:139`; `src/server/httpServer.ts:104-110`). How a caller is authenticated there
+  was not read (**Unverified**). The dispatch refactor's shell invocation runs a process on a worker.
+- **Proposed.** A dispatch definition states the authority class its command needs, and only a worker
+  registered with that authority (one, beside the server) may claim it. The command reaches the server
+  through the control listener. A definition from a domain module may never state `admin`; only
+  core-shipped definitions (G3) may.
+
+### G13. Records of one namespace that concern another
+
+- **Need.** `module-source` and `module-release` records live in the `default` namespace, because
+  a process loads one release of a module for all namespaces
+  (`src/core/modules/TrustedModuleRuntimeLoader.ts:33-45`). Gaps and items live in the namespace
+  they were submitted to.
+- **Today.** Relationships across namespaces are denied by the default policy
+  (`src/core/relationships/crossNamespacePolicy.ts:36-44`).
+- **Proposed.** No relationship. A gap names its release, and a release its gaps, by namespace and
+  logical id in the payload; the target discovery handlers of `intake.gap-observe` and
+  `module.source-observe` resolve them. This needs G4 (a definition active in several namespaces) and
+  nothing else.
+
 ## Summary
 
 | Gap | Generalization | In the dispatch refactor? |
@@ -289,3 +361,6 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 | G8 | Built-in structured-completion runtime as `invoke.kind: agent` | The kind is named; the runtime is not |
 | G9 | One mutation plan per stage command | A rule for intake |
 | G10 | Batching inside `intake.resume` | No queue change |
+| G11 | Runtime generations: replace a module in a running process; module store | No, new |
+| G12 | Authority class required by a dispatch definition | No, new |
+| G13 | References across namespaces by id in the payload | No queue change |

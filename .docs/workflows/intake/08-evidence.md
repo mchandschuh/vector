@@ -4,8 +4,14 @@ What this plan rests on, and what it does not know. Read on 2026-12-12 at the co
 [README.md](README.md). Citation prefixes: none for this repository, `sdlc:` for the sdlc repository,
 `habits:` for `vector-module-habits`.
 
+Revised on 2026-12-13 for the module release loop, at Vector `d8772d9`, sdlc `493fa567`, and the module
+repositories at `0afae03` (habits), `52cf39b` (personal), `44b8c96` (sdlc) and `12ffdcc`
+(temporal-portability-audit). Facts 32 to 56 were read for the revision.
+
 Only files were read. No test, migration, instance command or container was run. One sdlc command was run,
-read-only, in the sdlc repository: `work-item list --json`.
+read-only, in the sdlc repository on 2026-12-12: `work-item list --json`. On 2026-12-13 these read-only
+Git commands were run in each module repository: `git tag`, `git remote`, `git branch --show-current`,
+`git status --short`, `git rev-parse --short HEAD`.
 
 ## Facts the design depends on
 
@@ -36,7 +42,7 @@ read-only, in the sdlc repository: `work-item list --json`.
 | 16 | The embedding column has 1536 dimensions | `src/core/storage/postgres/sql/001_init.sql:73` |
 | 17 | Domain modules are separate repositories named `vector-module-<id>`; only `modules/core` is in Vector | `src/core/modules/moduleLocations.ts:12-17`; directory listing |
 | 18 | Installation checks source trust and integrity, audits definitions, refuses a second schema for a governed type, and requires a plan for incompatible changes | `src/core/modules/NodeModuleSourceVerifier.ts:22-37`; `src/core/modules/ModuleDefinitionPreflight.ts:18-36`; `PostgresModuleInstallationService.ts:74-85`, `:100-111`, `:125-126` |
-| 19 | The server installs no module by itself | `docs/local-instance.md` (line 120) |
+| 19 | The server installs no module by itself | `scripts/local-instance.mjs:6-8`; `docs/local-instance.md` (line 120) |
 | 20 | Catalog sizes: habits 3 record types and 2 relationship types; personal 1 and 0; sdlc 35 and 30; temporal-portability-audit 0 and 5 (installable entries) | each repository's `module-catalog.json`, counted by script |
 
 ### Relationships
@@ -59,6 +65,41 @@ read-only, in the sdlc repository: `work-item list --json`.
 | 29 | WI-0206 (`ask`, `answer`, `resolve`, `withdraw`) is `active`; WI-0312 `active`; WI-0311 `planned`; WI-0200 `written` | output of `sdlc work-item list --json`, 2026-12-12 |
 | 30 | Neither Vector nor any of the four module repositories is bound to sdlc | no `.sdlc/` directory in any of them, listed 2026-12-12 |
 
+### Installation today (read for the revision)
+
+| # | Fact | Source |
+| --- | --- | --- |
+| 32 | The modules to install are named in `VECTOR_MODULES`; `stageModules()` copies each sibling repository's working tree, without `.git` and `node_modules`, into `build/modules` | `scripts/local-instance.mjs:23-28`, `:106-116` |
+| 33 | The image copies `build/modules` to `./modules` | `docker/vector/Dockerfile:15` |
+| 34 | The script computes a sha256 tree integrity per module and writes install candidates with `trustedLocalRoots: ['/app/modules']`, `allowPackageResolution: false`, `requiredIntegrity: true` | `scripts/local-instance.mjs:90-100`, `:126-160` |
+| 35 | `release()` stops Vector, builds the image, migrates, installs each module with `--expected-version` in a one-off `--local` container, and starts Vector | `scripts/local-instance.mjs:162-165`, `:224-238` |
+| 36 | `rollback` "does not run migrations or reinstall modules" | `docs/local-instance.md:69`; `scripts/local-instance.mjs:240-251` |
+| 37 | The runtime container has two trusted roots, one a host directory mounted read-only, and mounts its configuration read-only | `compose.yaml:42`, `:63`, `:64` |
+| 38 | Install candidates come from configuration, read when a process starts; the candidate resolver is an interface | `src/core/cli/runtimeStartup.ts:80-81`; `src/core/config/resolveConfig.ts:84-92`; `src/core/modules/moduleInstallation.ts:35-37` |
+| 39 | A process loads active installations once at start and registers them; the registry refuses a second registration of a module id | `src/core/cli/runtimeStartup.ts:75-97`; `src/core/modules/moduleRegistry.ts:49-54` |
+| 40 | Different identities of one module id among active installations are a conflict at start | `src/core/modules/TrustedModuleRuntimeLoader.ts:33-45` |
+| 41 | The loader puts the integrity in the import URL: "a changed release must not reuse a prior ESM namespace" | `src/core/modules/NodeModuleLoader.ts:16-19` |
+| 42 | Work definitions are admitted when the readiness cycle is constructed; a release binding is `resident-until-drained` | `src/server/agentWorkReadinessCycle.ts:122-131`; `src/core/agentWork/contracts.ts:8-13` |
+| 43 | `module install` has authority class `admin` and takes only `--expected-version`; it has no option for a compatibility plan | `src/commands/module-install.command.ts:6-9` |
+| 44 | The server has a user listener and a control listener for `maintenance` and `admin`; commands run one at a time | `src/server/main.ts:85-89`, `:138-139`; `src/server/httpServer.ts:104-110` |
+| 45 | A compatibility plan is `id`, `approvedBy`, `description`; it is "durable operator intent, not an implicit bypass: a future migration executor owns applying any payload remediation" | `src/core/modules/moduleInstallation.ts:6-15`; `PostgresModuleInstallationService.ts:113-115` |
+| 46 | The four module repositories have no tags, no remotes, a clean working tree, and are on `main` | Git commands above, 2026-12-13 |
+| 47 | Each module repository's `package.json` declares `devDependencies` only | the four files |
+| 48 | A module version is a constant in `index.mjs` | `habits:index.mjs:8`; `vector-module-personal/index.mjs:7` |
+
+### sdlc: filing, completion, notification (read for the revision)
+
+| # | Fact | Source |
+| --- | --- | --- |
+| 49 | `work-item new --file <path> --json` commits a complete request document; `authoredBy` and `fromRepository` are "not checked against any registry or identifier format" | `sdlc:SKILL.md:396`, `:425-426` |
+| 50 | "An agent never runs `sdlc work-item new`: the agent guard blocks it for every agent, and the user approves each request before the request filer files it" | `sdlc:SKILL.md:406-407` |
+| 51 | With `acceptance: "on"` a request without a decision is classified `accept` instead of `plan`; the default is `"off"` | `sdlc:SKILL.md:3020-3024`; `sdlc:config/defaults.json` |
+| 52 | The integrator merges with `git merge --no-ff` in the main checkout and "never pushes or tags" | `sdlc:.claude/agents/sdlc-integrator.md:6`, `:34-35`, `:76` |
+| 53 | The `post-merge` hook prints a reminder and a binding-change notice; hook content outside sdlc's managed block still runs | `sdlc:scripts/git_hooks.mjs:224-231`; `sdlc:README.md:294` |
+| 54 | The orchestrator event log is in the Git directory and is not committed | `sdlc:.claude/scripts/sdlc-orchestrator-lib.mjs:25`, `:556-560` |
+| 55 | sdlc's own design for learning of another repository's completion recommends reading the committed record on an interval, says a pushed wake-up "cannot be the source of truth", and rules out durable message queues, forge notifications and polling remotes | `sdlc:.docs/inter-repository-notifications.md`, "Options" and "Ruled out" (lines 161-320) |
+| 56 | An sdlc session is started by `scripts/launch.mjs`, which runs `claude --agent sdlc-claude-entry` | `sdlc:scripts/launch.mjs:3` |
+
 ### The roadmap
 
 | # | Fact | Source |
@@ -76,8 +117,9 @@ is used here only as a description of what the command can do.
 
 ## Not verified
 
-1. Whether a process that is not an sdlc agent is meant to write request drafts into a repository's
-   `requires-approval/` directory. The format is documented; an external writer is not.
+1. Whether `sdlc work-item new --file`, run by a process that is not an sdlc agent, in a repository
+   whose primary branch is `main`, works as documented. The command was not run. `sdlc:SKILL.md` §3.1
+   describes it in terms of `master`; other sdlc text says "`master`, otherwise `main`".
 2. Whether the Vector runtime container can reach the module repositories or the sdlc home. The plan
    assumes it cannot and puts that work on a host worker.
 3. How a required-relationship rule with enforcement `error` behaves at write time: whether a record can
@@ -97,3 +139,18 @@ is used here only as a description of what the command can do.
 10. Any threshold in this plan. All are starting values without measurement.
 11. `vector-module-personal`, `vector-module-sdlc` and `vector-module-temporal-portability-audit` beyond
     their catalogs and top-level listings.
+12. Whether a directory added to a bind-mounted host directory is visible in the running container
+    without a restart. The module store depends on it; it is ordinary bind-mount behaviour but was not
+    tested here.
+13. How the control listener authenticates a caller, and how a queue worker would hold `admin`
+    authority.
+14. Whether `scripts/launch.mjs` can run an sdlc session unattended.
+15. Whether a long-running worker process or a `--local` CLI process keeps using a module release after
+    another process installs a newer one, and with what effect.
+16. Whether installing a previous release over a newer one (the rollback of this plan) passes the
+    compatibility checks in practice. Only the forward checks were read.
+17. Whether an installation can run inside a caller's transaction that is then rolled back, as
+    `module.release-verify` proposes. `install` opens its own transaction
+    (`PostgresModuleInstallationService.ts:54-94`); a dry-run form is proposed, not existing.
+18. The whole of `sdlc:.docs/inter-repository-notifications.md` after line 430 (its walkthrough).
+19. The acceptance stage's behaviour for a request whose `authoredBy` is not an sdlc agent.

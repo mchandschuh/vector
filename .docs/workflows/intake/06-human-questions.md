@@ -84,10 +84,13 @@ stage; `blocks` holds record references; action kinds are intake's own closed li
 | `classify-as` (`logicalType`) | Item to `classified` with that type as method `declared` |
 | `hint` (free text) | Item to `normalized` with the text added to `hints` |
 | `reject` | Item to `rejected` |
-| `route-gap` (`action`, `moduleId`) | Gap to `planned` with that route |
+| `route-gap` (`action`, `moduleId`) | Gap to `planned` with that route, or to `new-module-approved` for a new module |
 | `dismiss-gap` (`itemsTo`: `reject` or `keep-held`) | Gap to `dismissed`; its items as stated |
 | `link-to` (`logicalId`, `predicate`) | Create that edge for the item's record |
 | `no-link` | Mark the orphan or required-link finding as accepted |
+| `approve-plan` | Release to `plan-approved` with a compatibility plan whose `approvedBy` is the answer's author ([09-module-release-loop.md](09-module-release-loop.md), section 3.5) |
+| `reject-release` | Release to `rejected`, so that `module.release-report` files a request in the module repository |
+| `keep-release` | A release in `suspect` (its rollback was refused) stays installed and becomes `active` |
 | `user` | Nothing; the person does the step and resolves the question |
 
 Commands: `vector question list`, `show`, `answer`, `withdraw`. `answer` and `withdraw` each write one
@@ -99,7 +102,8 @@ the `resolved` version when it has carried the answer out.
 All of it is work queue work ([02-work-queue-definitions.md](02-work-queue-definitions.md)):
 
 1. **Asking.** A deterministic definition (`intake.decide`, `intake.gap-plan`'s materializer,
-   `intake.gap-observe`, `intake.link-apply`) creates the question in the same mutation plan that moves
+   `intake.gap-observe`, `intake.link-apply`, and in the release loop `module.source-observe`,
+   `module.compat-plan`'s materializer, `module.release-rollback`, `module.release-report`) creates the question in the same mutation plan that moves
    its target to `awaiting-answer`. A question with a `key` that is already `open` or `answered` is not
    created again; the plan links the item to the existing one (the rule sdlc's design uses for `key`).
 2. **Waiting.** The item or gap is a version in `awaiting-answer`. No readiness accepts that state, so

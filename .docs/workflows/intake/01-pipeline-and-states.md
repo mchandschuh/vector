@@ -77,6 +77,12 @@ of `fit`, `ambiguous`, `no-fit`, `split`, `not-data`.
 Described in [04-vocabulary-gap.md](04-vocabulary-gap.md). A held item has no domain record, is not in
 the queue and holds no lease.
 
+The hold ends without a person: `intake.gap-file` files a request in the module repository that should
+own the vocabulary; the module release loop (nine `module.*` definitions,
+[09-module-release-loop.md](09-module-release-loop.md)) notices the completed work, fetches the released
+commit, verifies it, installs it into the running instance and confirms it; `intake.gap-observe` then
+marks the gap covered and `intake.resume` returns the items to `normalized`.
+
 ### 6. Persistence (`intake.persist`, deterministic)
 
 For a `fit`, one mutation plan (`MutationPlan`, `src/core/mutations/contracts.ts:46`) creates the domain
@@ -162,7 +168,7 @@ submitted ─> received ─> normalized ─> classified ─┬─> ready ─> pe
 | `ready` | `intake.decide` | One type chosen, payload validated against its schema | `intake.persist` |
 | `awaiting-answer` | `intake.decide` | A `human-question` is open for this item | none, until the question is answered |
 | `unfit` | `intake.decide` | No installed vocabulary fits | `intake.gap-match` |
-| `held` | `intake.gap-match` | Linked to a `vocabulary-gap` | none, until `intake.resume` |
+| `held` | `intake.gap-match` | Linked to a `vocabulary-gap`; the gap, not the item, moves through request, release and installation | none, until `intake.resume` |
 | `persisted` | `intake.persist` | The domain record exists with its provenance edge | `intake.link-find` |
 | `link-candidates` | `intake.link-find` | Candidate edges that need judgment are recorded | `intake.link-judge` |
 | `link-judged` | `intake.link-judge` | Each candidate has a verdict and a confidence | `intake.link-apply` |
@@ -191,6 +197,9 @@ Rules:
 | `vector intake assign --item <id> --logical-type <type>` | A human sets the type: writes `normalized` with `declaredLogicalType`, so the payload is still extracted and validated |
 | `vector intake reject --item <id> --reason <text>` | A human rejects the item |
 | `vector intake retry` / `reopen` | Leave `failed` or `rejected` |
+| `vector module source list` / `show` / `pause` / `resume` | The module repositories Vector installs from; `pause` stops automatic installation for one |
+| `vector module source observe --module <id>` | The wake-up: read that repository now |
+| `vector module release list` / `show` | Releases and where each is in the loop |
 
 Each write command only creates a record version; the queue does the rest. Each follows the help standard
 of the repository's commands and declares an `authorityClass`
