@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0001",
-  "status": "planned",
+  "status": "active",
   "title": "Add npm run test:unit, with test files in parallel, and make it a merge gate",
   "type": "feature",
   "priority": "medium",
@@ -23,7 +23,7 @@
     },
     "branch": {
       "name": "WI-0001-unit-test-gate",
-      "created": false,
+      "created": true,
       "rationale": "Keeps the `test:unit` script, its vitest configuration and the new gate together on one branch, so that they reach master in one merge after the branch has passed all six gates and review."
     }
   },
