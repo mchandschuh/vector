@@ -1,0 +1,25 @@
+{
+  "workItemId": "WI-0001",
+  "round": 2,
+  "commit": "00429e7fa3df35f7f784d4d6aedcfa8e95957a84",
+  "verdict": "accept",
+  "findings": [],
+  "checklist": {
+    "1": "pass",
+    "2": "pass",
+    "3": "pass",
+    "4": "pass",
+    "5": "pass",
+    "6": "pass",
+    "7": "pass",
+    "8": "pass",
+    "9": "pass",
+    "10": "pass",
+    "11": "pass"
+  },
+  "unverified": [
+    "That every unit test of this tree passes in the parallel run: the test suite was not run. The new pass criterion of TC-UNIT-RUN (every assertion result `passed`) is shown meetable only by grep, which finds no skip, todo or only marker under tests/unit.",
+    "The request's timings and test counts (47 s, 24.4 s, 6.7 s, 1,030 and 899 tests).",
+    "The EACCES failure of plain `sdlc work-item validate` that the planning commit reports was not re-run in this round, and the status and coverage of sdlc WI-0337 were not checked. With SDLC_CONFIG naming a writable copy of the bundle's schemas, `work-item validate` exits 0: valid true, 4 of 4 objects valid, 0 unresolved and 5 pending references."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "workItemId": "WI-0001",
+  "round": 1,
+  "commit": "a8d1fdf002de23bc1430d8c948f56460977ae70a",
+  "verdict": "revise",
+  "findings": [
+    {
+      "id": "SR-1",
+      "severity": "required",
+      "checklistItem": 1,
+      "subject": "WI-0001_REQ_001_AC_003",
+      "problem": "A unit test can be skipped by the new configuration or script and every test case still passes. A name filter (`testNamePattern` in vitest.unit.config.ts, or `-t` in the `test:unit` script) marks the excluded test `skipped`, exits 0, leaves the report's `success` true and still lists its file, so the file-set and overlap checks of WI-0001-10000000_TC-UNIT-RUN hold. WI-0001-10000000_TC-BRANCH-DIFF only checks that no path under tests/ changed and relies on the implementation result to name failures. Both changed files are in the implementation task's ownedPaths. The request's scope limit says no test is skipped to make it pass in parallel. Probe with vitest 1.6.1 (.claude/.scratch/WI-0001/strategy-reviewer-probe/report.json): exit 0, `success` true, file status `passed`, the failing test `skipped`.",
+      "fix": "Add to the passCriteria of WI-0001-10000000_TC-UNIT-RUN: every entry of every `testResults[].assertionResults` has status `passed`, so a test skipped by configuration or by the script fails the case. Do not use `numPassedTests` for this: vitest 1.6.1 computes it as total minus failed, which counts skipped tests as passed. No new test case is needed. tests/unit holds no `skip`, `skipIf`, `runIf`, `todo` or `only` marker at this commit."
+    },
+    {
+      "id": "SR-2",
+      "severity": "advisory",
+      "checklistItem": 5,
+      "subject": "WI-0001-10000000_TC-FAILING-UNIT-TEST",
+      "problem": "FIX-FAILING-COPY copies all tracked files of the branch tip, which includes the repository's own .docs/work-items data. The case does not need it.",
+      "fix": "In the step of WI-0001-10000000_TC-FAILING-UNIT-TEST and in FIX-FAILING-COPY, say the tracked files except .docs/work-items/. Keep the rest of .docs: tests/unit/contracts/publicApiBoundary.test.ts reads .docs/workflows."
+    }
+  ],
+  "checklist": {
+    "1": ["SR-1"],
+    "2": "pass",
+    "3": "pass",
+    "4": "pass",
+    "5": ["SR-2"],
+    "6": "pass",
+    "7": "pass",
+    "8": "pass",
+    "9": "pass",
+    "10": "pass",
+    "11": "pass"
+  },
+  "unverified": [
+    "The request's timings and test counts (47 s, 24.4 s, 6.7 s, 1,030 and 899 tests).",
+    "That every unit test of this tree passes in the parallel run: the test suite was not run.",
+    "The EACCES failure of `sdlc work-item validate` that the planning commit reports was not reproduced for validate or task validate; the reported `work-item start` failure was not checked. `work-item validate` was run with a writable copy of the bundle's schemas: exit 0, valid true, 0 invalid objects, 0 unresolved and 5 pending references."
+  ]
+}

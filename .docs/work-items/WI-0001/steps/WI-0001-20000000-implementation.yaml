@@ -1,0 +1,174 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0001
+taskUid: WI-0001-20000000
+orderKey: '20000000'
+parentTaskUid: null
+taskType: implementation
+processingStatus: unprocessed
+title: Add npm run test:unit with its own vitest configuration and add it to the gates
+objective: Add a vitest configuration for the unit tests (vitest.unit.config.ts) that includes only the test files under tests/unit and runs them in parallel, add the `test:unit` script of package.json that runs vitest with it and passes named test files through, and add `npm run test:unit` to the `gates` of .sdlc/config.json directly before `npm test`, on one branch. Leave `npm test`, vitest.config.ts, the audits and every test as they are, run the six gates of the branch on its final tip, and record the operational cases of the WI-0001 strategy.
+references:
+  required:
+  - .docs/work-items/WI-0001/work-item.json
+  - .docs/work-items/WI-0001/steps/WI-0001-10000000-test-strategy.yaml
+  - package.json
+  - .sdlc/config.json
+  - vitest.config.ts
+  informational:
+  - scripts/test/run_managed_vitest.mjs
+  - scripts/test/support/managed_postgres.mjs
+  - scripts/test_all.js
+  - tests/integration/relationshipPersistence.integration.test.ts
+dependsOn:
+- WI-0001-10000000
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  commitBody:
+    requiredSections:
+    - Why
+    - What
+    - How
+    - Decisions
+    - Validation
+    - Evidence
+    - Refs
+    - Next
+  ownedPaths:
+  - .docs/work-items/WI-0001/steps/WI-0001-20000000-implementation.yaml
+  - package.json
+  - .sdlc/config.json
+  - vitest.unit.config.ts
+  commitSubject: 'WI-0001: feat(test): add npm run test:unit and make it a merge gate'
+  validationProcedures:
+  - id: install
+    executable: sh
+    arguments:
+    - -c
+    - test -d node_modules || npm ci --no-audit --no-fund
+    expectedExitCode: 0
+  - id: typecheck
+    executable: npm
+    arguments:
+    - run
+    - typecheck
+    expectedExitCode: 0
+  - id: lint
+    executable: npm
+    arguments:
+    - run
+    - lint
+    expectedExitCode: 0
+  - id: build
+    executable: npm
+    arguments:
+    - run
+    - build
+    expectedExitCode: 0
+  - id: unit-tests
+    executable: npm
+    arguments:
+    - run
+    - test:unit
+    expectedExitCode: 0
+  - id: complete-tests
+    executable: npm
+    arguments:
+    - test
+    expectedExitCode: 0
+  - id: work-item-validation
+    executable: sdlc
+    arguments:
+    - work-item
+    - validate
+    - --work-item
+    - WI-0001
+    - --json
+    expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: planned
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
+  intent:
+    summary: |-
+      The change has three parts:
+      - a vitest configuration for the unit tests, vitest.unit.config.ts;
+      - the `test:unit` script of package.json;
+      - the `npm run test:unit` gate of .sdlc/config.json.
+      It adds and changes no test. Every test case of the strategy is operational and proven by recorded command runs.
+    changeTypes:
+    - configuration
+    changeIntent: feature
+    inputs:
+    - id: WI-0001-20000000_INPUT-REQ-001
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_001
+      purpose: '`npm run test:unit` runs every unit test file and no integration test file, in parallel, without services or `.env`, and no test changes.'
+      required: true
+    - id: WI-0001-20000000_INPUT-REQ-002
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_002
+      purpose: '`npm run test:unit -- <path>` runs only the named files.'
+      required: true
+    - id: WI-0001-20000000_INPUT-REQ-003
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_003
+      purpose: '`npm test` and the audits stay unchanged.'
+      required: true
+    - id: WI-0001-20000000_INPUT-REQ-004
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_004
+      purpose: The gate stands directly before `npm test`, and nothing else in .sdlc/config.json changes.
+      required: true
+    - id: WI-0001-20000000_INPUT-REQ-005
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_005
+      purpose: The script and the gate are on one branch, and the six gates pass on its tip before the merge.
+      required: true
+    objectives:
+    - id: WI-0001-20000000_OBJ-001
+      statement: '`npm run test:unit` runs exactly the test files under tests/unit, in parallel, with no `.env`, database variables or Docker daemon, runs only the files named after `--`, and exits non-zero when a unit test fails.'
+      inputRefs:
+      - WI-0001-20000000_INPUT-REQ-001
+      - WI-0001-20000000_INPUT-REQ-002
+      testCaseRefs:
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-UNIT-RUN
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-NAMED-FILES
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-FAILING-UNIT-TEST
+    - id: WI-0001-20000000_OBJ-002
+      statement: '`npm test` still runs every unit and integration test file one at a time, and package.json, vitest.config.ts, the audits and the tests are otherwise unchanged.'
+      inputRefs:
+      - WI-0001-20000000_INPUT-REQ-001
+      - WI-0001-20000000_INPUT-REQ-003
+      testCaseRefs:
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-BRANCH-DIFF
+    - id: WI-0001-20000000_OBJ-003
+      statement: The gates of .sdlc/config.json are the five of master with `npm run test:unit` directly before `npm test`, the script and the gate are on this branch only, and the six gates pass on its final tip.
+      inputRefs:
+      - WI-0001-20000000_INPUT-REQ-004
+      - WI-0001-20000000_INPUT-REQ-005
+      testCaseRefs:
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-GATE-LIST
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-BRANCH-DIFF
+      - WI-0001-10000000#test-case/WI-0001-10000000_TC-GATES-ON-BRANCH
+    ownedPaths:
+    - package.json
+    - .sdlc/config.json
+    - vitest.unit.config.ts
+    nonGoals:
+    - 'Do not remove, skip, add or change any test or test file to make the unit tests pass in parallel; nothing under tests/ changes.'
+    - 'Do not change the `test` script, vitest.config.ts or scripts/test/run_managed_vitest.mjs: `npm test` stays as it is.'
+    - Do not change `test:all`, any `audit:*` script, scripts/test_all.js or any file under scripts/test/.
+    - Do not change any other gate or any other key or value of .sdlc/config.json.
+    - Do not create, read or depend on `.env`, and do not push, tag or publish.
+    steps:
+    - 'Precondition: work in the worktree of the context branch WI-0001-unit-test-gate; rebase it onto master first if master has moved, never merge master into it. Ordering: no other sdlc work item of this repository exists, so no ownedPaths overlap; the branches modules-split, test-vocabulary and work-queue-generic are not sdlc work items. If an sdlc work item that changes package.json, .sdlc/config.json or the vitest configuration lands on master first, rebase and keep both changes; if it moved the code this task changes into another file, request the new paths with `STATE scope-request`, and the wording of each criterion and test case that names the old place with `STATE amend-request`.'
+    - 'Unit configuration (WI-0001_REQ_001, WI-0001_REQ_002). Add vitest.unit.config.ts at the repository root. Its resolved configuration must include only `tests/unit/**/*.test.ts`, run test files in parallel, and keep the `globals`, `environment` and `@` alias of vitest.config.ts. If it derives from vitest.config.ts with `mergeConfig` (vitest/config re-exports vite''s, and vite 5.4.21 concatenates arrays), the derived `include` would also hold vitest.config.ts''s `tests/**/*.test.ts` and `src/**/*.test.ts`, and `fileParallelism: false` would be inherited unless overridden; so set `include` and `fileParallelism` so that they resolve as stated, or write the file without deriving. Leave vitest.config.ts unchanged.'
+    - 'Script (WI-0001_REQ_001, WI-0001_REQ_002, WI-0001_REQ_004_AC_002). Add `"test:unit": "vitest run --config vitest.unit.config.ts"` (or an equivalent that passes every argument after `--` to vitest and exits with vitest''s status) to the `scripts` of package.json, and change no other member. Do not pass `tests/unit` as a path filter on the command line: vitest 1.6.1 runs every file that matches any one of its filters, so `npm run test:unit -- <path>` would still run every unit test file. Do not run it through scripts/test/run_managed_vitest.mjs, which starts the container and the server. Do not add a `.js` file directly in scripts/test/: scripts/test_all.js treats every one as an audit that scripts/test/audit-manifest.json must list.'
+    - 'Gate (WI-0001_REQ_004). In .sdlc/config.json insert `"npm run test:unit",` as its own line directly before `"npm test"` in `gates`, and change nothing else: the result is exactly `["test -d node_modules || npm ci --no-audit --no-fund", "npm run typecheck", "npm run lint", "npm run build", "npm run test:unit", "npm test"]`. Commit the script, its configuration and the gate on this branch, so that they reach master in one merge.'
+    - 'Failures in parallel (WI-0001_REQ_001_AC_003). Run `npm run test:unit` before recording anything. If a unit test fails in the parallel run (and passes in `npm test`), do not edit, skip or remove it and do not work around it in the configuration: commit what is sound with the task `active`, name each failing test and its error in the implementation result, and flag the work item for the user with `STATE flag`, because WI-0001_REQ_001 cannot then be met within the scope limits.'
+    - 'Evidence. Run each operational case of the strategy on the final tip and record it in the implementation result: WI-0001-10000000_TC-UNIT-RUN (with the conditions it names and the CPU count), WI-0001-10000000_TC-NAMED-FILES, WI-0001-10000000_TC-FAILING-UNIT-TEST (in a disposable copy under `.claude/.scratch/WI-0001/`, never in the worktree''s tracked tree), WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL, WI-0001-10000000_TC-GATE-LIST and WI-0001-10000000_TC-BRANCH-DIFF, citing the report files by path. No case is executable, so no test gets an `SDLC-TEST-CASE` marker and no test file is added. Record fail-before evidence for WI-0001-10000000_TC-UNIT-RUN: on master, before the change, `npm run test:unit` does not exist (npm exits non-zero with a missing-script error).'
+    - 'Gates. After the final edit, run the six commands of the branch''s `gates` in order on the tip in the context worktree and record the commit, each command and its exit status for WI-0001-10000000_TC-GATES-ON-BRANCH. The orchestrator''s gate runs read master''s .sdlc/config.json, which lacks the new gate until the merge, so this recorded run is the one that proves it on the branch. Also run `sdlc work-item validate --work-item WI-0001 --json`.'
+  result: null

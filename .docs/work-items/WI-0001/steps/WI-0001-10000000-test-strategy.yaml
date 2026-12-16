@@ -1,0 +1,503 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0001
+taskUid: WI-0001-10000000
+orderKey: '10000000'
+parentTaskUid: null
+taskType: test-strategy
+processingStatus: processing_completed
+title: Define the test strategy for npm run test:unit and its merge gate
+objective: Define the cases that prove the following. `npm run test:unit` runs exactly the test files under tests/unit, in parallel, without `.env`, database variables or a reachable Docker daemon, and runs only the files named after `--`; a failing unit test makes it exit non-zero. `npm test` still runs the unit and the integration test files, one at a time, and package.json, the vitest configuration of `npm test`, the audits and the tests are otherwise unchanged. The `gates` of .sdlc/config.json gain exactly `npm run test:unit` directly before `npm test`, both changes are on the one context branch, and the six gates of the branch pass on its tip before the merge.
+references:
+  required:
+  - .docs/work-items/WI-0001/work-item.json
+  - .docs/work-items/WI-0001/steps/WI-0001-10000000-test-strategy.yaml
+  - package.json
+  - .sdlc/config.json
+  - vitest.config.ts
+  - scripts/test/run_managed_vitest.mjs
+  informational:
+  - scripts/test_all.js
+  - scripts/test/support/managed_postgres.mjs
+  - tests/integration/relationshipPersistence.integration.test.ts
+dependsOn: []
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  ownedPaths:
+  - .docs/work-items/WI-0001/steps/WI-0001-10000000-test-strategy.yaml
+  commitSubject: 'WI-0001: docs(planning): add npm run test:unit and make it a merge gate'
+  commitBody:
+    requiredSections:
+    - Why
+    - What
+    - How
+    - Decisions
+    - Validation
+    - Evidence
+    - Refs
+    - Next
+  validationProcedures:
+  - id: work-item-validation
+    executable: sdlc
+    arguments:
+    - work-item
+    - validate
+    - --work-item
+    - WI-0001
+    - --json
+    expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: defined
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/result
+  intent:
+    summary: Seven operational cases, each proven by command runs on the final tip of the context branch that the implementation result records, and none by a marked test. A marked vitest test under tests/unit that ran `npm run test:unit` would be collected by the run it starts, and the scope limits forbid changing tests/, so the npm scripts are run as commands and their vitest JSON reports, exit statuses and the branch diff are checked.
+    inputs:
+    - id: WI-0001-10000000_INPUT-REQ-001
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_001
+      purpose: Trace WI-0001_REQ_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-001-1
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_001_AC_001
+      purpose: Trace WI-0001_REQ_001_AC_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-001-2
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_001_AC_002
+      purpose: Trace WI-0001_REQ_001_AC_002.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-001-3
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_001_AC_003
+      purpose: Trace WI-0001_REQ_001_AC_003.
+      required: true
+    - id: WI-0001-10000000_INPUT-REQ-002
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_002
+      purpose: Trace WI-0001_REQ_002.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-002-1
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_002_AC_001
+      purpose: Trace WI-0001_REQ_002_AC_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-REQ-003
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_003
+      purpose: Trace WI-0001_REQ_003.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-003-1
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_003_AC_001
+      purpose: Trace WI-0001_REQ_003_AC_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-003-2
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_003_AC_002
+      purpose: Trace WI-0001_REQ_003_AC_002.
+      required: true
+    - id: WI-0001-10000000_INPUT-REQ-004
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_004
+      purpose: Trace WI-0001_REQ_004.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-004-1
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_004_AC_001
+      purpose: Trace WI-0001_REQ_004_AC_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-004-2
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_004_AC_002
+      purpose: Trace WI-0001_REQ_004_AC_002.
+      required: true
+    - id: WI-0001-10000000_INPUT-REQ-005
+      kind: requirement
+      ref: WI-0001#work-item.json#requirement/WI-0001_REQ_005
+      purpose: Trace WI-0001_REQ_005.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-005-1
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_005_AC_001
+      purpose: Trace WI-0001_REQ_005_AC_001.
+      required: true
+    - id: WI-0001-10000000_INPUT-AC-005-2
+      kind: acceptanceCriterion
+      ref: WI-0001#work-item.json#acceptance-criterion/WI-0001_REQ_005_AC_002
+      purpose: Trace WI-0001_REQ_005_AC_002.
+      required: true
+    requirements:
+    - id: REQ-001
+      kind: requirement
+      statement: '`npm run test:unit` runs every test file under tests/unit and none under tests/integration, in parallel, with no database, container, server or `.env`, and no test is changed to make it pass.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-001
+      required: true
+    - id: REQ-001-AC-001
+      kind: acceptanceCriterion
+      statement: Without `.env`, `VDB_`/`VECTOR_` variables and a reachable Docker daemon, the run exits 0 and runs exactly the tracked `.test.ts` files under tests/unit.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-001-1
+      required: true
+    - id: REQ-001-AC-002
+      kind: acceptanceCriterion
+      statement: That run runs more than one test file at the same time.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-001-2
+      required: true
+    - id: REQ-001-AC-003
+      kind: acceptanceCriterion
+      statement: The branch changes and deletes no file under tests/; a unit test failing in parallel is named in the result and flagged, not changed.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-001-3
+      required: true
+    - id: REQ-002
+      kind: requirement
+      statement: '`npm run test:unit -- <path>` runs only the named test files.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-002
+      required: true
+    - id: REQ-002-AC-001
+      kind: acceptanceCriterion
+      statement: Two named unit test files in different directories are exactly the files run, and the run exits 0.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-002-1
+      required: true
+    - id: REQ-003
+      kind: requirement
+      statement: '`npm test` is unchanged, running the unit and the integration tests one file at a time, and the audits are not changed.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-003
+      required: true
+    - id: REQ-003-AC-001
+      kind: acceptanceCriterion
+      statement: '`npm test` exits 0, runs exactly the tracked `.test.ts` files under tests/unit and tests/integration, and runs them one file at a time.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-003-1
+      required: true
+    - id: REQ-003-AC-002
+      kind: acceptanceCriterion
+      statement: package.json differs from master only by the added `test:unit` script; vitest.config.ts, scripts/test_all.js and scripts/test/ are unchanged.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-003-2
+      required: true
+    - id: REQ-004
+      kind: requirement
+      statement: The gates list `npm run test:unit` directly before `npm test`, everything else in .sdlc/config.json unchanged, and a failing unit test fails that gate.
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-004
+      required: true
+    - id: REQ-004-AC-001
+      kind: acceptanceCriterion
+      statement: The gates are exactly the six commands in the stated order, the file has only `schema` (master's value) and `gates`, and its diff adds one line and removes none.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-004-1
+      required: true
+    - id: REQ-004-AC-002
+      kind: acceptanceCriterion
+      statement: A failing unit test makes `npm run test:unit` exit non-zero.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-004-2
+      required: true
+    - id: REQ-005
+      kind: requirement
+      statement: The script and the gate reach master in one merge, and the new gate runs and passes on the branch before it.
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-005
+      required: true
+    - id: REQ-005-AC-001
+      kind: acceptanceCriterion
+      statement: The branch changes both package.json and .sdlc/config.json, and master holds neither change before the merge.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-005-1
+      required: true
+    - id: REQ-005-AC-002
+      kind: acceptanceCriterion
+      statement: The six gate commands, in order, exit 0 on the final branch tip, recorded with the commit.
+      inputRefs:
+      - WI-0001-10000000_INPUT-AC-005-2
+      required: true
+    invariants:
+    - id: WI-0001-10000000_INV-001
+      statement: Every run happens in the context worktree of WI-0001-unit-test-gate (or, for the failing-test case, in a disposable copy of its tip), never in the main checkout, whose untracked `.env` the runs must not see. Report files and copies go under the worktree's `.claude/.scratch/WI-0001/`, and the worktree's tracked files are left as committed.
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-001
+      - WI-0001-10000000_INPUT-REQ-002
+      - WI-0001-10000000_INPUT-REQ-003
+      - WI-0001-10000000_INPUT-REQ-004
+      - WI-0001-10000000_INPUT-REQ-005
+      required: true
+    objectives:
+    - id: WI-0001-10000000_OBJ-001
+      statement: '`npm run test:unit` runs exactly the unit test files, in parallel and without services or `.env`, runs only the files named after `--`, and fails when a unit test fails.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-001
+      - WI-0001-10000000_INPUT-AC-001-1
+      - WI-0001-10000000_INPUT-AC-001-2
+      - WI-0001-10000000_INPUT-AC-001-3
+      - WI-0001-10000000_INPUT-REQ-002
+      - WI-0001-10000000_INPUT-AC-002-1
+      - WI-0001-10000000_INPUT-AC-004-2
+      requirementRefs:
+      - REQ-001
+      - REQ-001-AC-001
+      - REQ-001-AC-002
+      - REQ-001-AC-003
+      - REQ-002
+      - REQ-002-AC-001
+      - REQ-004-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+    - id: WI-0001-10000000_OBJ-002
+      statement: '`npm test`, the audits and the tests stay as they are.'
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-003
+      - WI-0001-10000000_INPUT-AC-003-1
+      - WI-0001-10000000_INPUT-AC-003-2
+      requirementRefs:
+      - REQ-003
+      - REQ-003-AC-001
+      - REQ-003-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+    - id: WI-0001-10000000_OBJ-003
+      statement: The gate is added directly before `npm test` and nothing else in .sdlc/config.json changes; the script and the gate are on one branch and the six gates pass on its tip before the merge.
+      inputRefs:
+      - WI-0001-10000000_INPUT-REQ-004
+      - WI-0001-10000000_INPUT-AC-004-1
+      - WI-0001-10000000_INPUT-REQ-005
+      - WI-0001-10000000_INPUT-AC-005-1
+      - WI-0001-10000000_INPUT-AC-005-2
+      requirementRefs:
+      - REQ-004
+      - REQ-004-AC-001
+      - REQ-005
+      - REQ-005-AC-001
+      - REQ-005-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+    nonGoals:
+    - Do not measure or assert run times. The request's timings (47 s, 24.4 s and 6.7 s) and test counts (1,030 and 899 tests) are the requester's measurements on 2026-12-16 and are not reproduced or pinned here; the file sets are compared with the tracked files instead.
+    - Do not test the sdlc gate runner. That a failing gate stops the later gates is the orchestrator's behavior; this work item proves the order of the gates and the non-zero exit of `npm run test:unit`.
+  result:
+    status: defined
+    testCases:
+    - id: WI-0001-10000000_TC-UNIT-RUN
+      title: npm run test:unit runs exactly the unit test files, in parallel, without .env, database variables or Docker
+      type: operational
+      requirementLevel: required
+      purpose: Positive case for WI-0001_REQ_001_AC_001 and WI-0001_REQ_001_AC_002, and for the part of WI-0001_REQ_001_AC_003 that no unit test is skipped.
+      procedure:
+        executionMode: operational
+        target: '`npm run test:unit` on the final tip of the context branch WI-0001-unit-test-gate'
+        steps:
+        - In the context worktree, which holds no `.env`, with every environment variable whose name starts with `VDB_` or `VECTOR_` removed and the Docker daemon unreachable (for example `DOCKER_HOST` naming a socket that does not exist), run `npm run test:unit -- --reporter=json --outputFile=<report under .claude/.scratch/WI-0001/>` and record its exit status, the number of CPUs of the machine, and the report.
+        - List the tracked files under tests/unit whose names end in `.test.ts` (for example `git ls-files -- 'tests/unit/*.test.ts'`, which counts files in nested directories, unlike `'tests/unit/**/*.test.ts'`, which misses files directly in tests/unit).
+      expectedOutcome: The run passes, lists exactly the unit test files, and shows test files running at the same time.
+      passCriteria: 'The exit status is 0 and the report''s `success` is true. The set of file paths in the report''s `testResults[].name` (absolute paths), taken relative to the worktree, equals the listed set: no listed file is missing and no other file, in particular none under tests/integration, appears. Every entry of every `testResults[].assertionResults` has status `passed`, so a test that the configuration or the script skips (for example by a name filter) fails the case. At least two entries of `testResults` that each have at least one assertion result with status `passed` have overlapping intervals, that is A.startTime < B.endTime and B.startTime < A.endTime. A script that keeps `fileParallelism: false` fails the overlap check; a script that goes through scripts/test/run_managed_vitest.mjs fails without a Docker daemon; a script that runs vitest.config.ts''s include lists the integration files.'
+      evidenceTier: cli-audit
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations:
+      - In vitest 1.6.1 a file's `startTime` and `endTime` in the json reporter are the earliest start and the latest end (start plus duration) of its tests, taken from `Date.now` in each worker, so the intervals of different workers are comparable. Overlap needs at least two workers. Unless the configuration sets `maxWorkers`, vitest 1.6.1 uses `os.availableParallelism() - 1` workers (at least 1) in a run, so a machine with fewer than three CPUs runs one file at a time; the result records the CPU count of the machine the run used.
+    - id: WI-0001-10000000_TC-NAMED-FILES
+      title: npm run test:unit -- <a> <b> runs only the two named files
+      type: operational
+      requirementLevel: required
+      purpose: Positive case for WI-0001_REQ_002_AC_001.
+      procedure:
+        executionMode: operational
+        target: '`npm run test:unit -- <a> <b>` on the final tip of the context branch'
+        steps:
+        - Choose two tracked test files under tests/unit in different directories, and run `npm run test:unit -- <a> <b> --reporter=json --outputFile=<report under .claude/.scratch/WI-0001/>` in the context worktree under the conditions of TC-UNIT-RUN.
+      expectedOutcome: The run passes and runs only the two files.
+      passCriteria: The exit status is 0, and the set of file paths in the report's `testResults[].name`, relative to the worktree, is exactly the two named files. A script that passes `tests/unit` to vitest as a path filter beside the named paths runs every unit test file and fails this case, because vitest 1.6.1 runs a file that matches any one of its path filters.
+      evidenceTier: cli-audit
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations: []
+    - id: WI-0001-10000000_TC-FAILING-UNIT-TEST
+      title: a failing unit test makes npm run test:unit exit non-zero
+      type: operational
+      requirementLevel: required
+      purpose: Negative case for WI-0001_REQ_004_AC_002, also exercising WI-0001_REQ_002_AC_001 with a failing file.
+      procedure:
+        executionMode: operational
+        target: '`npm run test:unit` in a disposable copy of the final tip of the context branch'
+        steps:
+        - Make a disposable copy of the branch tip's tracked files, except those under .docs/work-items/, under the worktree's `.claude/.scratch/WI-0001/`, with dependencies installed or linked as the implementer chooses, and add to its tests/unit one test file whose single test fails. The context worktree itself gets no such file.
+        - In the copy, run `npm run test:unit -- <the added file> <one existing unit test file> --reporter=json --outputFile=<report>` and record the exit status and the report.
+      expectedOutcome: The run fails because of the added test, and the existing file still passes.
+      passCriteria: The exit status is not 0. The report lists exactly the two files, the added file with status `failed` and the existing file with status `passed`, and its `success` is false. `git status --porcelain` of the context worktree prints nothing after the case. A script that ignores vitest's exit status (for example `|| true`) exits 0 and fails this case.
+      evidenceTier: cli-audit
+      fixtureRefs:
+      - FIX-FAILING-COPY
+      limitations: []
+    - id: WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL
+      title: npm test still runs the unit and the integration test files, one at a time
+      type: operational
+      requirementLevel: required
+      purpose: Positive case for WI-0001_REQ_003_AC_001.
+      procedure:
+        executionMode: operational
+        target: '`npm test` on the final tip of the context branch'
+        steps:
+        - In the context worktree, with Docker available as `npm test` needs, run `npm test -- --reporter=json --outputFile=<report under .claude/.scratch/WI-0001/>` (scripts/test/run_managed_vitest.mjs passes its arguments to `vitest run`) and record the exit status and the report.
+        - List the tracked files under tests/unit and tests/integration whose names end in `.test.ts`.
+      expectedOutcome: The run passes, lists every unit and integration test file, and runs them one after another.
+      passCriteria: The exit status is 0. The set of file paths in the report's `testResults[].name`, relative to the worktree, equals the listed set. No two entries of `testResults` that each have at least one assertion result with status `passed` have overlapping intervals (A.startTime < B.endTime and B.startTime < A.endTime). A change that turns on file parallelism for `npm test` fails the overlap check, and a change of its include lists fails the set comparison.
+      evidenceTier: integration
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations:
+      - The case needs a Docker daemon and the image of scripts/test/support/managed_postgres.mjs, as the existing `npm test` gate does.
+    - id: WI-0001-10000000_TC-GATE-LIST
+      title: the gates gain exactly npm run test:unit directly before npm test
+      type: operational
+      requirementLevel: required
+      purpose: Positive case for WI-0001_REQ_004_AC_001.
+      procedure:
+        executionMode: operational
+        target: .sdlc/config.json on the final tip of the context branch
+        steps:
+        - Parse .sdlc/config.json of the branch tip and of master, and run `git diff master...HEAD -- .sdlc/config.json`.
+      expectedOutcome: The gates are the six commands in order and nothing else in the file changed.
+      passCriteria: 'The tip''s `gates` equal `["test -d node_modules || npm ci --no-audit --no-fund", "npm run typecheck", "npm run lint", "npm run build", "npm run test:unit", "npm test"]` element by element; the file''s keys are exactly `schema` and `gates`, and `schema` equals master''s value. The diff has exactly one added line, `"npm run test:unit",`, directly before the `"npm test"` line, and no removed line. A gate added after `npm test`, a replaced `npm test`, or any other edit of the file fails it.'
+      evidenceTier: static
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations: []
+    - id: WI-0001-10000000_TC-BRANCH-DIFF
+      title: the branch carries the script and the gate, and leaves tests, audits and npm test as they are
+      type: operational
+      requirementLevel: required
+      purpose: Boundary case for WI-0001_REQ_001_AC_003, WI-0001_REQ_003_AC_002 and WI-0001_REQ_005_AC_001.
+      procedure:
+        executionMode: operational
+        target: The diff of the context branch against master at its final tip
+        steps:
+        - Run `git diff --name-status master...HEAD`, and parse package.json of the branch tip and of master.
+        - Read the `test:unit` entry of master's package.json and the `gates` of master's .sdlc/config.json.
+      expectedOutcome: Both changes are on the branch and only there, and nothing the scope limits protect changed.
+      passCriteria: 'The diff changes package.json and .sdlc/config.json; every other path it lists is a path of the implementation task''s ownedPaths (including an approved scope request) or under .docs/work-items/WI-0001/. It lists no path under tests/ or scripts/test/, and neither vitest.config.ts nor scripts/test_all.js. The two parsed package.json documents are equal except that the tip''s `scripts` has one more key, `test:unit`; in particular `test`, `test:all` and every `audit:*` entry are equal. Master has no `test:unit` script and no `npm run test:unit` gate. The implementation result names every unit test that failed in a parallel run, or states that none did.'
+      evidenceTier: static
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations: []
+    - id: WI-0001-10000000_TC-GATES-ON-BRANCH
+      title: the six gates of the branch pass on its final tip before the merge
+      type: operational
+      requirementLevel: required
+      purpose: Positive case for WI-0001_REQ_005_AC_002.
+      procedure:
+        executionMode: operational
+        target: The gates of the branch's .sdlc/config.json on the final tip of the context branch
+        steps:
+        - After the final edit, run each command of the branch's `gates` in the listed order in the context worktree, and record the commit, each command and its exit status in a verification entry of the implementation result.
+      expectedOutcome: Every gate passes on the tip, `npm run test:unit` among them.
+      passCriteria: 'All six commands ran, in the order of WI-0001_REQ_004_AC_001, on the same commit, which is the branch tip the implementation result names, and each exited 0. The orchestrator''s own gate runs read the gates of master''s .sdlc/config.json, which do not yet hold `npm run test:unit`, so only this recorded run proves the new gate on the branch.'
+      evidenceTier: cli-audit
+      fixtureRefs:
+      - FIX-CONTEXT-WORKTREE
+      limitations: []
+    fixtures:
+    - id: FIX-CONTEXT-WORKTREE
+      name: context-worktree
+      purpose: The clean worktree of WI-0001-unit-test-gate at its final tip, with its dependencies installed by the first gate and no `.env`; report files go under its `.claude/.scratch/WI-0001/`.
+      setup: Clean working tree on the context branch.
+      teardown: Remove temporary output only.
+      sourceRefs:
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_001
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_002
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_003
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_004
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_005
+    - id: FIX-FAILING-COPY
+      name: failing-unit-test-copy
+      purpose: A disposable copy of the branch tip's tracked files, except those under .docs/work-items/, under the worktree's `.claude/.scratch/WI-0001/`, with one added unit test file whose single test fails.
+      setup: Created for the case.
+      teardown: Removed after the case.
+      sourceRefs:
+      - WI-0001#work-item.json#requirement/WI-0001_REQ_004
+    coverage:
+    - id: COV-001
+      requirementRefs:
+      - REQ-001
+      - REQ-001-AC-001
+      - REQ-001-AC-002
+      - REQ-001-AC-003
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+      objectiveRefs:
+      - WI-0001-10000000_OBJ-001
+      testCaseRefs:
+      - WI-0001-10000000_TC-UNIT-RUN
+      - WI-0001-10000000_TC-BRANCH-DIFF
+      rationale: The run without `.env`, database variables and Docker proves the file set, the overlap and that every unit test passed and none was skipped; the diff proves that no test changed and the result names any test that failed in parallel.
+    - id: COV-002
+      requirementRefs:
+      - REQ-002
+      - REQ-002-AC-001
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+      objectiveRefs:
+      - WI-0001-10000000_OBJ-001
+      testCaseRefs:
+      - WI-0001-10000000_TC-NAMED-FILES
+      - WI-0001-10000000_TC-FAILING-UNIT-TEST
+      rationale: Two named files from different directories are exactly the files run, on the tip and in the failing copy.
+    - id: COV-003
+      requirementRefs:
+      - REQ-003
+      - REQ-003-AC-001
+      - REQ-003-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+      objectiveRefs:
+      - WI-0001-10000000_OBJ-002
+      testCaseRefs:
+      - WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL
+      - WI-0001-10000000_TC-BRANCH-DIFF
+      rationale: '`npm test` is run and its report shows every unit and integration file, none overlapping; the diff shows package.json, vitest.config.ts and the audits unchanged apart from the new script.'
+    - id: COV-004
+      requirementRefs:
+      - REQ-004
+      - REQ-004-AC-001
+      - REQ-004-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+      objectiveRefs:
+      - WI-0001-10000000_OBJ-001
+      - WI-0001-10000000_OBJ-003
+      testCaseRefs:
+      - WI-0001-10000000_TC-GATE-LIST
+      - WI-0001-10000000_TC-FAILING-UNIT-TEST
+      rationale: The exact gate list and one-line diff, and the non-zero exit that makes the gate stop the run before `npm test`.
+    - id: COV-005
+      requirementRefs:
+      - REQ-005
+      - REQ-005-AC-001
+      - REQ-005-AC-002
+      invariantRefs:
+      - WI-0001-10000000_INV-001
+      objectiveRefs:
+      - WI-0001-10000000_OBJ-003
+      testCaseRefs:
+      - WI-0001-10000000_TC-BRANCH-DIFF
+      - WI-0001-10000000_TC-GATES-ON-BRANCH
+      rationale: Both changes are on the one branch and not on master, and the six gates pass on its tip.
+    minimumRequiredTestCaseRefs:
+    - WI-0001-10000000_TC-UNIT-RUN
+    - WI-0001-10000000_TC-NAMED-FILES
+    - WI-0001-10000000_TC-FAILING-UNIT-TEST
+    - WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL
+    - WI-0001-10000000_TC-GATE-LIST
+    - WI-0001-10000000_TC-BRANCH-DIFF
+    - WI-0001-10000000_TC-GATES-ON-BRANCH
+    recommendedTestCaseRefs: []
+    evidenceLimitations:
+    - The strategy defines procedures and expected outcomes. It does not claim that any command has run or passed.
+    - All cases are command runs on one machine. They do not prove the run times the request measured or the behavior on a machine with a single CPU.

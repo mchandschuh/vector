@@ -1,0 +1,187 @@
+{
+  "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
+  "workItemId": "WI-0001",
+  "status": "planned",
+  "title": "Add npm run test:unit, with test files in parallel, and make it a merge gate",
+  "type": "feature",
+  "priority": "medium",
+  "authoredBy": "claude-main-session",
+  "fromRepository": "vector",
+  "complexity": {
+    "planning": "high",
+    "implementation": "routine",
+    "testing": "moderate"
+  },
+  "objective": "Give Vector a command that runs only the unit tests, fast, and make it a merge gate. `npm run test:unit` runs every test file under tests/unit and none under tests/integration, runs the test files in parallel, and needs no database, container, server or `.env`; `npm run test:unit -- <path>` runs only the named test files. `npm test` keeps running the unit and the integration tests one file at a time. The `gates` of .sdlc/config.json list `npm run test:unit` directly before `npm test`, the other gates and the rest of the file unchanged. The script and the gate land on master in the same merge, and the six gates of the branch, the new one included, are run on the branch and pass before that merge. No test is removed, skipped or changed, and the audits (`npm run test:all` and the `audit:*` scripts) are not changed.",
+  "repository": {
+    "root": "/home/michael/src/personal/vector",
+    "authority": "local"
+  },
+  "context": {
+    "mergeTarget": {
+      "branch": "master"
+    },
+    "branch": {
+      "name": "WI-0001-unit-test-gate",
+      "created": false,
+      "rationale": "Keeps the `test:unit` script, its vitest configuration and the new gate together on one branch, so that they reach master in one merge after the branch has passed all six gates and review."
+    }
+  },
+  "request": {
+    "source": "conversation",
+    "text": "\n\n## Observed need\n\nThere is no command that runs only the unit tests. `npm test` runs the 175 files of `tests/unit` and the 37\nfiles of `tests/integration` together, behind a disposable PostgreSQL container and a managed server.\n`vitest.config.ts` sets `fileParallelism: false` because the integration tests share one database, and that\nalso serializes the unit tests, which use no database.\n\nMeasured on 2026-12-16 on the owner's machine:\n\n- `npm test`: 47 s (1,030 tests passed, 4 skipped)\n- `npx vitest run tests/unit src`: 24.4 s (899 tests passed)\n- the same with `--fileParallelism`: 6.7 s (899 tests passed)\n\n## Required behavior\n\n- `npm run test:unit` runs every test file under `tests/unit` and no file under `tests/integration`, runs test\n  files in parallel, and needs no database, container, server or `.env`.\n- `npm run test:unit -- <path>` runs only the named test files.\n- `npm test` is unchanged: it still runs the unit and the integration tests, one file at a time.\n- `npm run test:unit` is a merge gate: the `gates` of `.sdlc/config.json` list it directly before `npm test`, so\n  a failing unit test stops the gates before the slower run starts. The other gates keep their commands and\n  order, and `npm test` stays a gate because it is the only one that runs the integration tests.\n- The script and the gate reach `master` in the same merge, because the gate fails on a `master` without the\n  script. The new gate is run on the work item's branch, and passes, before the merge.\n\n## Scope limits\n\n- No test is removed, skipped or changed to make it pass in parallel. A unit test that fails in parallel is\n  reported.\n- The audits (`npm run test:all` and the `audit:*` scripts) are not changed.\n- In `.sdlc/config.json` only the one gate is added; nothing else in the file is changed.\n",
+    "sha256": "bf274c5d414a3df48953b9761b6ffb5b1c4e6bf97bc6d1b4f1029264fb59900f"
+  },
+  "dependsOn": [],
+  "scope": [
+    {
+      "name": "unit-test-script",
+      "description": "A `test:unit` entry in the `scripts` of package.json, and the new vitest configuration file it uses (vitest.unit.config.ts at the repository root), that run the test files under tests/unit in parallel without the managed PostgreSQL container, the managed server or `.env`, and pass named test files through to vitest.",
+      "reason": "Request, \"Required behavior\": \"`npm run test:unit` runs every test file under `tests/unit` and no file under `tests/integration`, runs test files in parallel, and needs no database, container, server or `.env`.\" and \"`npm run test:unit -- <path>` runs only the named test files.\""
+    },
+    {
+      "name": "merge-gate",
+      "description": "One added entry, `npm run test:unit`, in the `gates` of .sdlc/config.json, directly before `npm test`.",
+      "reason": "Request, \"Required behavior\": \"`npm run test:unit` is a merge gate: the `gates` of `.sdlc/config.json` list it directly before `npm test`\" and \"The script and the gate reach `master` in the same merge\"."
+    }
+  ],
+  "nonGoals": [
+    {
+      "name": "tests-unchanged",
+      "description": "Do not remove, skip, add or change any test file, test or assertion, under tests/ or elsewhere, to make the unit tests pass in parallel. A unit test that fails in the parallel run is reported, not fixed in this work item.",
+      "reason": "Request, \"Scope limits\": \"No test is removed, skipped or changed to make it pass in parallel. A unit test that fails in parallel is reported.\"",
+      "forbiddenFileWrites": [
+        "tests/"
+      ],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "npm-test-unchanged",
+      "description": "Do not change the `test` script of package.json, vitest.config.ts or scripts/test/run_managed_vitest.mjs: `npm test` keeps running the unit and the integration tests, one file at a time, behind the managed container and server.",
+      "reason": "Request, \"Required behavior\": \"`npm test` is unchanged: it still runs the unit and the integration tests, one file at a time.\"",
+      "forbiddenFileWrites": [
+        "vitest.config.ts",
+        "scripts/test/run_managed_vitest.mjs"
+      ],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "audits-unchanged",
+      "description": "Do not change `npm run test:all`, any `audit:*` script entry of package.json, scripts/test_all.js, or any file under scripts/test/ (the audit scripts and scripts/test/audit-manifest.json live there, and scripts/test_all.js treats every `.js` file directly in scripts/test/ as an audit that the manifest must list).",
+      "reason": "Request, \"Scope limits\": \"The audits (`npm run test:all` and the `audit:*` scripts) are not changed.\"",
+      "forbiddenFileWrites": [
+        "scripts/test_all.js",
+        "scripts/test/"
+      ],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "other-gates-and-config-unchanged",
+      "description": "Do not add, remove, reorder or reword any other gate, and do not change any other key or value of .sdlc/config.json. `npm test` stays a gate.",
+      "reason": "Request, \"Required behavior\": \"The other gates keep their commands and order, and `npm test` stays a gate because it is the only one that runs the integration tests.\"; \"Scope limits\": \"In `.sdlc/config.json` only the one gate is added; nothing else in the file is changed.\"",
+      "forbiddenFileWrites": [],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "no-env-or-publication",
+      "description": "Do not create, read or depend on `.env`, and do not push, tag, publish or change remote repositories or provider state.",
+      "reason": "Request, \"Required behavior\": `npm run test:unit` \"needs no database, container, server or `.env`\". Delivery is a local branch merge into master.",
+      "forbiddenFileWrites": [
+        ".env"
+      ],
+      "forbiddenFileReads": [
+        ".env"
+      ]
+    }
+  ],
+  "requirements": {
+    "items": [
+      {
+        "id": "WI-0001_REQ_001",
+        "name": "unit-test-script",
+        "description": "`npm run test:unit` must run every test file under tests/unit and no file under tests/integration, must run the test files in parallel, and must need no database, container, server or `.env`. No test may be removed, skipped or changed to make it pass in parallel; a unit test that fails in parallel is reported.",
+        "reason": "Request, \"Required behavior\", bullet 1: \"`npm run test:unit` runs every test file under `tests/unit` and no file under `tests/integration`, runs test files in parallel, and needs no database, container, server or `.env`.\" \"Scope limits\", bullet 1: \"No test is removed, skipped or changed to make it pass in parallel. A unit test that fails in parallel is reported.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0001_REQ_001_AC_001",
+            "description": "Run on the final tip of the context branch in its worktree, which holds no `.env`, with no environment variable whose name starts with `VDB_` or `VECTOR_` set and no Docker daemon reachable, `npm run test:unit` exits 0, and the test files it runs are exactly the tracked files under tests/unit whose names end in `.test.ts`: none of them is left out, and no file under tests/integration is run."
+          },
+          {
+            "id": "WI-0001_REQ_001_AC_002",
+            "description": "That run runs the test files in parallel: more than one test file is running at the same time."
+          },
+          {
+            "id": "WI-0001_REQ_001_AC_003",
+            "description": "No test is removed, skipped or changed to make it pass in parallel: the context branch changes and deletes no file under tests/. A unit test that fails in the parallel run is not edited, skipped or removed: the implementation result names it, and the work item is flagged for the user."
+          }
+        ]
+      },
+      {
+        "id": "WI-0001_REQ_002",
+        "name": "named-test-files",
+        "description": "`npm run test:unit -- <path>` must run only the named test files.",
+        "reason": "Request, \"Required behavior\", bullet 2: \"`npm run test:unit -- <path>` runs only the named test files.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0001_REQ_002_AC_001",
+            "description": "`npm run test:unit -- <a> <b>`, with `<a>` and `<b>` two test files under tests/unit in different directories, exits 0 on the final tip of the context branch and runs exactly `<a>` and `<b>`."
+          }
+        ]
+      },
+      {
+        "id": "WI-0001_REQ_003",
+        "name": "npm-test-unchanged",
+        "description": "`npm test` must stay unchanged: it still runs the unit and the integration tests, one file at a time. The audits (`npm run test:all` and the `audit:*` scripts) must not change.",
+        "reason": "Request, \"Required behavior\", bullet 3: \"`npm test` is unchanged: it still runs the unit and the integration tests, one file at a time.\" \"Scope limits\", bullet 2: \"The audits (`npm run test:all` and the `audit:*` scripts) are not changed.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0001_REQ_003_AC_001",
+            "description": "Run on the final tip of the context branch, `npm test` exits 0, the test files it runs are exactly the tracked files under tests/unit and tests/integration whose names end in `.test.ts`, and it runs them one file at a time: no two test files are running at the same time."
+          },
+          {
+            "id": "WI-0001_REQ_003_AC_002",
+            "description": "Against master, package.json differs only by the added `test:unit` entry of `scripts`: the `test` and `test:all` entries, every `audit:*` entry and every other member keep their values. vitest.config.ts, scripts/test_all.js and every file under scripts/test/ are unchanged."
+          }
+        ]
+      },
+      {
+        "id": "WI-0001_REQ_004",
+        "name": "merge-gate",
+        "description": "`npm run test:unit` must be a merge gate: the `gates` of .sdlc/config.json list it directly before `npm test`, so that a failing unit test stops the gates before the slower run starts. The other gates keep their commands and order, `npm test` stays a gate, and nothing else in the file changes.",
+        "reason": "Request, \"Required behavior\", bullet 4: \"`npm run test:unit` is a merge gate: the `gates` of `.sdlc/config.json` list it directly before `npm test`, so a failing unit test stops the gates before the slower run starts. The other gates keep their commands and order, and `npm test` stays a gate because it is the only one that runs the integration tests.\" \"Scope limits\", bullet 3: \"In `.sdlc/config.json` only the one gate is added; nothing else in the file is changed.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0001_REQ_004_AC_001",
+            "description": "On the context branch, the `gates` of .sdlc/config.json are exactly `[\"test -d node_modules || npm ci --no-audit --no-fund\", \"npm run typecheck\", \"npm run lint\", \"npm run build\", \"npm run test:unit\", \"npm test\"]`, in that order, the file holds no key besides `schema` and `gates`, and its `schema` value is master's. Its diff against master adds exactly one line, the `\"npm run test:unit\",` entry directly before the `\"npm test\"` entry, and removes no line."
+          },
+          {
+            "id": "WI-0001_REQ_004_AC_002",
+            "description": "When a unit test fails, `npm run test:unit` exits with a non-zero status, so the gate fails before `npm test`, listed after it, runs."
+          }
+        ]
+      },
+      {
+        "id": "WI-0001_REQ_005",
+        "name": "one-merge-gate-run-before",
+        "description": "The `test:unit` script and the gate must reach master in the same merge, and the new gate must be run on the work item's branch, and pass, before the merge.",
+        "reason": "Request, \"Required behavior\", bullet 5: \"The script and the gate reach `master` in the same merge, because the gate fails on a `master` without the script. The new gate is run on the work item's branch, and passes, before the merge.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0001_REQ_005_AC_001",
+            "description": "The `test:unit` script and the gate are both added on the context branch WI-0001-unit-test-gate, which reaches master in one merge: the branch's diff against master changes both package.json and .sdlc/config.json, and master holds neither the `test:unit` script nor the gate before that merge."
+          },
+          {
+            "id": "WI-0001_REQ_005_AC_002",
+            "description": "After the final edit on the context branch, each command of `[\"test -d node_modules || npm ci --no-audit --no-fund\", \"npm run typecheck\", \"npm run lint\", \"npm run build\", \"npm run test:unit\", \"npm test\"]`, run in that order on the branch tip in the context worktree, exits 0, and the implementation result records each run with the commit it ran on."
+          }
+        ]
+      }
+    ]
+  },
+  "stepsPath": ".docs/work-items/WI-0001/steps/",
+  "versionSuggestion": {
+    "impact": "revision",
+    "rationale": "Adds a developer npm script, a vitest configuration file for it, and a merge gate. No command, API, schema or runtime behavior of Vector changes, and `npm test` is unchanged.",
+    "disclaimer": "This is an inferred recommendation; increase the impact if the final change alters a consumer-visible command, schema, workflow, or compatibility contract."
+  }
+}
