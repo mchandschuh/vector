@@ -1,5 +1,6 @@
 import { createServer } from 'node:net';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,17 +10,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const INITDB = join(ROOT, 'docker', 'postgres', 'initdb');
 const IMAGE = 'vector-postgres:pg17-age-1.6.0-pgvector-0.8.2';
 
-function readDotEnv() {
-  const values = {};
-  for (const line of readFileSync(join(ROOT, '.env'), 'utf8').split(/\r?\n/)) {
-    const match = /^(VDB_POSTGRES_USER|VDB_POSTGRES_PASSWORD|VDB_POSTGRES_DATABASE|VDB_TEST_DATABASE)=(.*)$/.exec(line.trim());
-    if (!match) continue;
-    values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-  for (const key of ['VDB_POSTGRES_USER', 'VDB_POSTGRES_PASSWORD', 'VDB_POSTGRES_DATABASE', 'VDB_TEST_DATABASE']) {
-    if (!values[key]) throw new Error(`.env must define ${key} for managed PostgreSQL tests.`);
-  }
-  return values;
+/**
+ * Settings of the disposable test container. They are not read from .env: the container exists for one
+ * run, listens on loopback only, and must also start in a clean checkout or a linked worktree.
+ */
+function testBootstrap() {
+  return {
+    VDB_POSTGRES_USER: 'vdb',
+    VDB_POSTGRES_PASSWORD: randomUUID(),
+    VDB_POSTGRES_DATABASE: 'vdb',
+    VDB_TEST_DATABASE: 'vdb_test',
+  };
 }
 
 function availablePort() {
@@ -48,7 +49,7 @@ function waitForPostgres(container, user, database) {
 
 /** Start a fresh PostgreSQL fixture for one test process. */
 export async function startManagedPostgres() {
-  const bootstrap = readDotEnv();
+  const bootstrap = testBootstrap();
   const port = await availablePort();
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const container = `vector-test-postgres-${suffix}`;
