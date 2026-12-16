@@ -4,7 +4,7 @@ taskUid: WI-0001-30000000
 orderKey: '30000000'
 parentTaskUid: WI-0001-20000000
 taskType: review
-processingStatus: unprocessed
+processingStatus: processing_completed
 title: Review npm run test:unit, its vitest configuration and its merge gate
 objective: Independently review the WI-0001 implementation before merge against its requirements, non-goals and test strategy, and run the new gate on the reviewed tip, because the orchestrator's gate runs read master's gates, which lack it until the merge.
 references:
@@ -58,7 +58,7 @@ governance:
     expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: complete
   taskSchema: https://schemas.handschuh.dev/sdlc/task-review/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/result
@@ -123,4 +123,82 @@ task:
       ref: .docs/work-items/WI-0001/steps/WI-0001-10000000-test-strategy.yaml
       purpose: Check each test case against its recorded evidence.
       required: true
-  result: null
+  result:
+    status: complete
+    decision: accepted
+    summary: Reviewed branch tip 3bb5f5298a9933a7de7f9d4182d77da8f2f137f5 against master 69301c6. The change is three small
+      edits (vitest.unit.config.ts, one test:unit script, one gate line). Every requirement and acceptance criterion
+      holds, and the six gates, run by the reviewer in order through STATE gate-run on that tip, exit 0. No high finding.
+    actor:
+      id: sdlc-reviewer
+      role: reviewer
+      authorityRef: repository-local-review-policy
+    criteriaEvaluations:
+      - criterionRef: '#criterion/CRIT-001'
+        status: satisfied
+        summary: 'vitest.unit.config.ts includes only tests/unit/**/*.test.ts with fileParallelism true, and the script is
+          vitest run --config vitest.unit.config.ts with no path filter and no || true. Reviewer run in the worktree
+          (no .env, no VDB_/VECTOR_ variable in the environment): exit 0, report success true, 175 files equal to the 175
+          tracked tests/unit .test.ts files (git ls-files), none under tests/integration, 899 passed, 0 non-passed,
+          358 overlapping file pairs on 18 CPUs. Named files tests/unit/cli/main.test.ts and
+          tests/unit/contracts/publicApiBoundary.test.ts: exit 0, exactly those two files. Disposable copy of the tip
+          with an added failing test: exit 1. Spot-check mutation (copy of the config with fileParallelism false):
+          the same run has 0 overlapping pairs, so the TC-UNIT-RUN overlap criterion fails on it. The diff touches
+          no path under tests/.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-002'
+        status: satisfied
+        summary: 'The diff of package.json against master is the single added line "test:unit": "vitest run --config
+          vitest.unit.config.ts"; vitest.config.ts, scripts/test_all.js and scripts/test/ are not in the diff. Reviewer
+          run of npm test through STATE gate-run: exit 0, 212 files equal to the 212 tracked .test.ts files under
+          tests/unit and tests/integration, 1034 passed, 4 non-passed (skipped), 0 overlapping file pairs.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-003'
+        status: satisfied
+        summary: '.sdlc/config.json gates are the six commands in order; the diff is one added line, "npm run test:unit",
+          directly before "npm test", no removed line (numstat 1 0). The branch changes package.json and
+          .sdlc/config.json and master has neither. Every changed path is in the implementation task ownedPaths, or is
+          the strategy record status change that the implementer lifecycle prescribes, or the implementation record;
+          nothing is in a forbiddenFileWrites entry. No .env exists in the worktree. The implementation record
+          EXEC-007 records the six gates on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155 (the tip 3bb5f52 differs only
+          under .docs/work-items/WI-0001/), and the reviewer reran all six on the tip 3bb5f52 itself, each exit 0.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+    findings: []
+    evidence:
+      - id: EVID-001
+        kind: diff
+        ref: WI-0001-20000000#result/implementation
+        claim: The diff of master...HEAD and the implementation result match the requirements, scope and non-goals.
+        tier: inspection
+        source: agent
+      - id: EVID-002
+        kind: validation
+        ref: .claude/.scratch/WI-0001/reviewer-gate-6.log
+        claim: 'The six gates passed on 3bb5f52 through STATE gate-run (logs reviewer-gate-1..6.log; reports reviewer-unit.json,
+          reviewer-npmtest.json, reviewer-named.json, reviewer-mut.json in the same directory; analysis script
+          reviewer-analyze.mjs). sdlc work-item validate (valid true), STATE validate and sdlc work-item trace (20 rows,
+          0 gaps, 0 unresolved references) pass.'
+        tier: integration
+        source: agent
+    limitations:
+      - The scratch reports are removed with the worktree; the figures that matter are in this record and in the implementation result.
+      - The overlap check needs at least three workers; the machine has 18 CPUs and a machine with fewer than three would run the unit files one at a time. Not verified on such a machine.
+      - Docker was only made unreachable by the implementer through DOCKER_HOST; the reviewer ran without that variable, because the script does not start Docker (vitest.unit.config.ts is used directly, not scripts/test/run_managed_vitest.mjs).
+      - Run times were not measured or compared with the request's figures (non-goal).
+      - sdlc work-item merge-check is not registered in this sdlc build, so no merge-check result exists.
+      - No guidelines file exists on master, so no escalation area applies.
+    nonClaims:
+      - This decision does not approve deployment, remote publication or production readiness.
+      - This decision does not mutate the lifecycle of the implementation task beyond the statuses set in the same commit.
+    executionReceipt:
+      executionId: WI-0001-30000000_EXEC-REVIEW-001
+      status: succeeded
