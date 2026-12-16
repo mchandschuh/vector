@@ -86,7 +86,7 @@ governance:
     expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: active
   taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
@@ -171,4 +171,41 @@ task:
     - 'Failures in parallel (WI-0001_REQ_001_AC_003). Run `npm run test:unit` before recording anything. If a unit test fails in the parallel run (and passes in `npm test`), do not edit, skip or remove it and do not work around it in the configuration: commit what is sound with the task `active`, name each failing test and its error in the implementation result, and flag the work item for the user with `STATE flag`, because WI-0001_REQ_001 cannot then be met within the scope limits.'
     - 'Evidence. Run each operational case of the strategy on the final tip and record it in the implementation result: WI-0001-10000000_TC-UNIT-RUN (with the conditions it names and the CPU count), WI-0001-10000000_TC-NAMED-FILES, WI-0001-10000000_TC-FAILING-UNIT-TEST (in a disposable copy under `.claude/.scratch/WI-0001/`, never in the worktree''s tracked tree), WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL, WI-0001-10000000_TC-GATE-LIST and WI-0001-10000000_TC-BRANCH-DIFF, citing the report files by path. No case is executable, so no test gets an `SDLC-TEST-CASE` marker and no test file is added. Record fail-before evidence for WI-0001-10000000_TC-UNIT-RUN: on master, before the change, `npm run test:unit` does not exist (npm exits non-zero with a missing-script error).'
     - 'Gates. After the final edit, run the six commands of the branch''s `gates` in order on the tip in the context worktree and record the commit, each command and its exit status for WI-0001-10000000_TC-GATES-ON-BRANCH. The orchestrator''s gate runs read master''s .sdlc/config.json, which lacks the new gate until the merge, so this recorded run is the one that proves it on the branch. Also run `sdlc work-item validate --work-item WI-0001 --json`.'
-  result: null
+  result:
+    status: implemented
+    implementation:
+      summary: Added vitest.unit.config.ts, the test:unit script and the npm run test:unit gate. The strategy
+        cases and the gates are not yet run on the committed tip.
+      changes:
+        - id: WI-0001-20000000_CHANGE-001
+          type: configuration
+          summary: 'New vitest configuration for the unit tests, written without deriving from vitest.config.ts:
+            include is only tests/unit/**/*.test.ts, fileParallelism is true, and globals, environment and
+            the @ alias equal vitest.config.ts''s.'
+          objectiveRefs:
+            - WI-0001-20000000_OBJ-001
+          paths:
+            - vitest.unit.config.ts
+        - id: WI-0001-20000000_CHANGE-002
+          type: configuration
+          summary: Added the test:unit script, "vitest run --config vitest.unit.config.ts", with no path
+            filter, so that arguments after -- reach vitest and its exit status is the script's.
+          objectiveRefs:
+            - WI-0001-20000000_OBJ-001
+            - WI-0001-20000000_OBJ-002
+          paths:
+            - package.json
+        - id: WI-0001-20000000_CHANGE-003
+          type: configuration
+          summary: Added the gate "npm run test:unit" directly before "npm test".
+          objectiveRefs:
+            - WI-0001-20000000_OBJ-003
+          paths:
+            - .sdlc/config.json
+      testImplementations: []
+    verification:
+      status: not-run
+      objectiveRefs: []
+      tests: []
+    limitations:
+      - The recorded verification runs on the commit that holds this change and is added after it.
