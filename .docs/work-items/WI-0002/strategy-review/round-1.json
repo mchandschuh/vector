@@ -1,0 +1,58 @@
+{
+  "workItemId": "WI-0002",
+  "round": 1,
+  "commit": "3eef1dded9dbab1e4c6ade90c2b7a278a4e55d51",
+  "verdict": "accept",
+  "findings": [
+    {
+      "id": "SR-1",
+      "severity": "advisory",
+      "checklistItem": 8,
+      "subject": "WI-0002-10000000_INV-001",
+      "problem": "WorkflowReconciliationService.reconcileBatch takes the first maxTargets rows of PostgresWorkflowTargetRegistrationRepository.list(), which selects every registration of the database ordered by provider_id first, with no namespace filter. The invariant says the target names fix the sort order, but a registration left by another integration file sorts into the same global order and could change which target the bounded pre-claim reconciliation reaches. The reproductions of defect 2 depend on exactly that.",
+      "fix": "In the FIX-QUEUE setup or teardown, say that the case removes all rows of workflow_target_registrations before it registers its targets, as tests/integration/p9_33_targeted_readiness_dirtying.integration.test.ts does in beforeEach, or that it uses a providerId that sorts before every other one. Test files run sequentially (fileParallelism false), so this is safe."
+    },
+    {
+      "id": "SR-2",
+      "severity": "advisory",
+      "checklistItem": 1,
+      "subject": "WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED",
+      "problem": "The pass criteria say that a fix that only stops reconciliation from requeueing fails this case. reconcileInTransaction deletes the queue rows of the target it reconciles before it decides to re-insert. If the pre-claim reconcile of claimOne reaches a finished target, it removes the re-activated row itself, and the case passes without the claim guard that REQ_003_AC_003 asks for. The case holds only if the ready target sorts first in registration order, and the steps do not say so.",
+      "fix": "Add to the steps: register the ready target so that it sorts before both finished targets (or pass its exact targetRefs to claimOne), so that the pre-claim reconcile never touches a finished target's queue row."
+    },
+    {
+      "id": "SR-3",
+      "severity": "advisory",
+      "checklistItem": 3,
+      "subject": "WI-0002-20000000 implementation step 2 (the bound on examined entries)",
+      "problem": "The step says that the bound is the implementer's choice and that no test depends on its value. TC-STALE-HEAD-SKIPPED needs the claim to examine at least two entries (the stale head and the next one) in a single call, so a bound of 1 would fail the case and the request sentence 'goes on to the next entry'.",
+      "fix": "In the implementation step say that the bound must be at least 2; keep the rest as it is."
+    },
+    {
+      "id": "SR-4",
+      "severity": "advisory",
+      "checklistItem": 3,
+      "subject": "WI-0002-20000000 implementation step 4 (the existing test in workflowAttemptLeaseStorage.integration.test.ts)",
+      "problem": "Removing the `async () => false` statement from an existing test that has no marker is more than a re-pin. The repository's process rule says that any change to a test beyond expected values needs a marker of a test case of the changing work item, while the plan says that the test gets none. The hook does not block this (it checks only added markers and transitions), so the plan can be carried out. The plan should state the deviation.",
+      "fix": "Record in the implementation step or the Decisions of the planning commit that the removal is a deliberate exception: the behavior it pinned is gone, and TC-ALL-STALE-NULL proves its replacement. No extra marker or test case is needed."
+    }
+  ],
+  "checklist": {
+    "1": ["SR-2"],
+    "2": "pass",
+    "3": ["SR-3", "SR-4"],
+    "4": "pass",
+    "5": "pass",
+    "6": "pass",
+    "7": "pass",
+    "8": ["SR-1"],
+    "9": "pass",
+    "10": "pass",
+    "11": "pass"
+  },
+  "unverified": [
+    "Whether the Docker image used by scripts/test/support/managed_postgres.mjs is available here; no test was run, only planning files and source were read.",
+    "The behavior of the fix itself: the plan's claim that defect 2 needs the bounded pre-claim reconcile to miss the completed target rests on the planner's scratch runs, which were lost with the scratch directory; I checked it only by reading reconcileBatch, reconcileInTransaction, finish and reapExpired.",
+    "WI-0001 is merged on master (merge 79008dc) although the plan calls it active; the planning branch was cut before. The plan's conditional step covers it, and no ownedPaths overlap, but I did not diff the merged files."
+  ]
+}
