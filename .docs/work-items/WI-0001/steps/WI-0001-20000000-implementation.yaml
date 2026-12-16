@@ -86,7 +86,7 @@ governance:
     expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: active
+  status: implemented
   taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
@@ -174,14 +174,16 @@ task:
   result:
     status: implemented
     implementation:
-      summary: Added vitest.unit.config.ts, the test:unit script and the npm run test:unit gate. The strategy
-        cases and the gates are not yet run on the committed tip.
+      summary: Added vitest.unit.config.ts, the test:unit script of package.json and the npm run test:unit
+        gate of .sdlc/config.json, in commit 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155. No test file, vitest.config.ts,
+        scripts/test/ file or other package.json member changed. The cases and the six gates ran on that
+        commit; the tip after this record differs from it only under .docs/work-items/WI-0001/.
       changes:
         - id: WI-0001-20000000_CHANGE-001
           type: configuration
-          summary: 'New vitest configuration for the unit tests, written without deriving from vitest.config.ts:
-            include is only tests/unit/**/*.test.ts, fileParallelism is true, and globals, environment and
-            the @ alias equal vitest.config.ts''s.'
+          summary: 'New vitest configuration for the unit tests, written without deriving from vitest.config.ts
+            so that it inherits neither its include lists nor fileParallelism false: include is only tests/unit/**/*.test.ts,
+            fileParallelism is true, and globals, environment and the @ alias equal vitest.config.ts''s.'
           objectiveRefs:
             - WI-0001-20000000_OBJ-001
           paths:
@@ -189,7 +191,8 @@ task:
         - id: WI-0001-20000000_CHANGE-002
           type: configuration
           summary: Added the test:unit script, "vitest run --config vitest.unit.config.ts", with no path
-            filter, so that arguments after -- reach vitest and its exit status is the script's.
+            filter, so that paths after -- are vitest filters that select only those files, and vitest's
+            exit status is the script's.
           objectiveRefs:
             - WI-0001-20000000_OBJ-001
             - WI-0001-20000000_OBJ-002
@@ -197,15 +200,124 @@ task:
             - package.json
         - id: WI-0001-20000000_CHANGE-003
           type: configuration
-          summary: Added the gate "npm run test:unit" directly before "npm test".
+          summary: Added the gate "npm run test:unit" directly before "npm test"; the diff is one added
+            line.
           objectiveRefs:
             - WI-0001-20000000_OBJ-003
           paths:
             - .sdlc/config.json
       testImplementations: []
     verification:
-      status: not-run
-      objectiveRefs: []
-      tests: []
+      status: passed
+      objectiveRefs:
+        - WI-0001-20000000_OBJ-001
+        - WI-0001-20000000_OBJ-002
+        - WI-0001-20000000_OBJ-003
+      tests:
+        - id: WI-0001-20000000_EXEC-001
+          type: cli-audit
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-UNIT-RUN
+          target: npm run test:unit on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: npm run test:unit -- --reporter=json --outputFile=<report>
+          status: passed
+          result: 'Run in the context worktree (no .env), with every VDB_ and VECTOR_ variable unset and
+            DOCKER_HOST=unix:///nonexistent/docker.sock. Exit 0, report success true. The report lists 175
+            files, equal to the 175 tracked tests/unit/*.test.ts files (git ls-files), none under tests/integration;
+            899 assertion results, all passed, none skipped; all 175 files have a passed test. 326 pairs
+            of files have overlapping start/end intervals, for example tests/unit/cli/main.test.ts [1797460579295,
+            1797460580951] and tests/unit/schemas/DefinitionArtifactAuditor.test.ts [1797460578509, 1797460582569]
+            (1656 ms overlap). The machine has 18 CPUs. Fail before: on 42a122e (master at the start, before
+            the change), npm run test:unit exited 1 with npm error Missing script "test:unit". Three earlier
+            runs on the uncommitted edit under the same conditions also exited 0 with 175 files and 899
+            passed tests. Reports: .claude/.scratch/WI-0001/implementer-tc-unit-run.json, implementer-fail-before.txt,
+            implementer-pre-unit-run-{1,2,3}.json (worktree scratch, removed with the worktree).'
+        - id: WI-0001-20000000_EXEC-002
+          type: cli-audit
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-NAMED-FILES
+          target: npm run test:unit -- <a> <b> on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: npm run test:unit -- tests/unit/cli/main.test.ts tests/unit/contracts/publicApiBoundary.test.ts
+            --reporter=json --outputFile=<report>
+          status: passed
+          result: 'Under the conditions of EXEC-001: exit 0; the report lists exactly the two named files
+            (tests/unit/cli/ and tests/unit/contracts/), 19 assertion results, all passed. Report: .claude/.scratch/WI-0001/implementer-tc-named-files.json.'
+        - id: WI-0001-20000000_EXEC-003
+          type: cli-audit
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-FAILING-UNIT-TEST
+          target: npm run test:unit in a disposable copy of 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: npm run test:unit -- tests/unit/zzAddedFailing.test.ts tests/unit/contracts/publicApiBoundary.test.ts
+            --reporter=json --outputFile=<report>
+          status: passed
+          result: 'The copy held the tracked files of the commit except .docs/work-items/, node_modules
+            linked from the worktree, and one added file tests/unit/zzAddedFailing.test.ts whose single
+            test is expect(1).toBe(2). Under the conditions of EXEC-001: exit 1; the report has success
+            false and lists exactly the two files: zzAddedFailing.test.ts failed, publicApiBoundary.test.ts
+            passed (2 assertions passed). The copy was deleted and git status --porcelain of the worktree
+            printed nothing. Report: .claude/.scratch/WI-0001/implementer-tc-failing.json.'
+        - id: WI-0001-20000000_EXEC-004
+          type: integration
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-NPM-TEST-SEQUENTIAL
+          target: npm test on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: npm test -- --reporter=json --outputFile=<report>
+          status: passed
+          result: 'Docker available. Exit 0, report success true. The report lists 212 files, equal to the
+            212 tracked .test.ts files under tests/unit (175) and tests/integration (37); 1030 assertion
+            results passed and 4 skipped (all in tests/integration, as in the request); 211 files have a
+            passed test and 0 pairs of them have overlapping start/end intervals, so the files ran one at
+            a time. Report: .claude/.scratch/WI-0001/implementer-tc-npm-test.json.'
+        - id: WI-0001-20000000_EXEC-005
+          type: static
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-GATE-LIST
+          target: .sdlc/config.json on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: git diff master...HEAD -- .sdlc/config.json
+          status: passed
+          result: 'gates equal ["test -d node_modules || npm ci --no-audit --no-fund", "npm run typecheck",
+            "npm run lint", "npm run build", "npm run test:unit", "npm test"] element by element; the keys
+            are exactly schema and gates, and schema equals master''s. The diff is one added line, "npm
+            run test:unit",, directly before "npm test" (git diff --numstat: 1 added, 0 removed).'
+        - id: WI-0001-20000000_EXEC-006
+          type: static
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-BRANCH-DIFF
+          target: git diff master...HEAD on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: git diff --name-status master...HEAD
+          status: passed
+          result: 'The diff of 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155 against master (69301c6, which only
+            added the WI-0002 request) lists .sdlc/config.json (M), package.json (M), vitest.unit.config.ts
+            (A) and the implementation task record (M): no path under tests/ or scripts/test/, and neither
+            vitest.config.ts nor scripts/test_all.js. Master''s package.json has no test:unit script and
+            its gates have no npm run test:unit. The parsed package.json of the commit equals master''s
+            once the test:unit script is removed, so test, test:all and every audit:* entry are equal. No
+            unit test failed in a parallel run: none.'
+        - id: WI-0001-20000000_EXEC-007
+          type: cli-audit
+          testCaseRefs:
+            - WI-0001-10000000#test-case/WI-0001-10000000_TC-GATES-ON-BRANCH
+          target: the six gates of the branch's .sdlc/config.json on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+          command: test -d node_modules || npm ci --no-audit --no-fund; npm run typecheck; npm run lint;
+            npm run build; npm run test:unit; npm test
+          status: passed
+          result: 'All six, in this order, through STATE gate-run in the context worktree on commit 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155
+            (git status clean before and after), each exit 0: (1) test -d node_modules || npm ci --no-audit
+            --no-fund; (2) npm run typecheck; (3) npm run lint; (4) npm run build; (5) npm run test:unit
+            (175 files passed, 899 tests passed); (6) npm test (211 files passed and 1 skipped of 212, 1030
+            tests passed and 4 skipped). Logs: .claude/.scratch/WI-0001/implementer-gate-{1..6}.log. sdlc
+            work-item validate --work-item WI-0001 and sdlc hook precommit testCase also passed.'
     limitations:
-      - The recorded verification runs on the commit that holds this change and is added after it.
+      - The gates and the cases ran on 7b7d0fafe040b65b3acca8382d7a6b9dabc0a155. A commit cannot name itself,
+        so this record is committed after that commit; the tip differs from it only in the records under
+        .docs/work-items/WI-0001/.
+      - The orchestrator gate runs read the gates of master's .sdlc/config.json, which lack npm run test:unit
+        until the merge; only the run recorded in EXEC-007 proves the new gate on the branch.
+      - 'TC-UNIT-RUN made the Docker daemon unreachable only through DOCKER_HOST naming a missing socket;
+        the daemon itself kept running. The overlap check needs at least three workers: the machine has
+        18 CPUs, and a machine with fewer than three would run one file at a time.'
+      - The reports and logs cited are in .claude/.scratch/WI-0001/ of the worktree and are removed with
+        it; the figures that matter are in this record. File counts and test counts are those of this run
+        (175 and 212 files, 899 and 1030 tests); no run time is recorded or pinned.
+      - The runs happened after npm run build, so dist/ existed; whether npm run test:unit needs it was
+        not checked.
