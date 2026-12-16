@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0002",
-  "status": "planned",
+  "status": "active",
   "title": "BUG: work queue: a stale entry blocks every claim, and completed work can run again",
   "type": "bugfix",
   "priority": "high",
@@ -23,7 +23,7 @@
     },
     "branch": {
       "name": "WI-0002-work-queue-claim-fixes",
-      "created": false,
+      "created": true,
       "rationale": "Keeps the claim, reconciliation and test changes of both defects together on one branch, so that they reach master in one merge after the six gates pass."
     }
   },
