@@ -1,0 +1,10 @@
+{
+  "schema": "https://schemas.handschuh.dev/sdlc/config/v2",
+  "gates": [
+    "test -d node_modules || npm ci --no-audit --no-fund",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run build",
+    "npm test"
+  ]
+}
