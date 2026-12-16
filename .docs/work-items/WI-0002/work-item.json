@@ -1,0 +1,149 @@
+{
+  "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
+  "workItemId": "WI-0002",
+  "status": "planned",
+  "title": "BUG: work queue: a stale entry blocks every claim, and completed work can run again",
+  "type": "bugfix",
+  "priority": "high",
+  "authoredBy": "claude-main-session",
+  "fromRepository": "vector",
+  "complexity": {
+    "planning": "moderate",
+    "implementation": "moderate",
+    "testing": "moderate"
+  },
+  "objective": "Fix two defects in claiming work from the workflow queue. A claim that finds a queued entry no longer ready takes that entry out of the queue, records the current readiness decision and goes on to the next entry (it may examine a bounded number of entries per claim), so one stale entry no longer blocks every claim. Reconciliation no longer puts a target with a leased attempt back in the queue, a lease that expires or is released still requeues its target, and a target version with a completed or failed attempt is never claimed again. Integration tests reproduce both defects and fail without the fix. The declarative dispatch format, the shell executor and the handling of an attempt marked executed-not-recorded are not touched.",
+  "repository": {
+    "root": "/home/michael/src/personal/vector",
+    "authority": "local"
+  },
+  "context": {
+    "mergeTarget": {
+      "branch": "master"
+    },
+    "branch": {
+      "name": "WI-0002-work-queue-claim-fixes",
+      "created": false,
+      "rationale": "Keeps the claim, reconciliation and test changes of both defects together on one branch, so that they reach master in one merge after the six gates pass."
+    }
+  },
+  "request": {
+    "source": "conversation",
+    "text": "\n\nTwo defects in claiming work, both reproduced on 2026-12-16 at commit `0316ae1` against a disposable PostgreSQL database, with the real repositories and `WorkflowRunnerControlService`, a stub readiness provider, and the claim that omits the worker-capability filter (`claimNextLegacy`).\n\n**1. One stale entry blocks the queue.** With three queued targets, the one at the head of the queue was made not ready. Five consecutive claims all failed with `WORKFLOW_CLAIM_REVALIDATION_REJECTED`, and neither healthy target was ever claimed. `WorkflowLeaseService.revalidate` throws, the transaction rolls back, and the entry stays active at the head. `claimOne` reconciles only `maxReconcileTargets ?? 1` registrations, and `reconcileBatch` always takes the first ones in sort order, so the stale entry is not corrected.\n\n**2. Completed work can run again.** While a target was leased, a second claim reconciled it and `reconcileInTransaction` put it back in the queue, because it only checks for `completed` and `failed` attempts. After the first attempt completed, the entry was still active. After another target that sorts first was added, the completed target was claimed a second time.\n\nRequired behaviour:\n\n- A claim that finds an entry no longer ready takes that entry out of the queue, records the current readiness decision, and goes on to the next entry. A bounded number of entries may be examined per claim.\n- A target with a leased attempt is not put back in the queue by reconciliation. A lease that expires or is released still requeues its target, as today.\n- A target version with a `completed` or `failed` attempt is never claimed again.\n- Integration tests reproduce both defects and fail without the fix.\n\nOut of scope: the declarative dispatch format, the shell executor, and what happens to an attempt marked `executed-not-recorded`.\n",
+    "sha256": "72a73b819bf717f0ee40babc937adcb1af141414a220e571b87c75f4c34acc03"
+  },
+  "dependsOn": [],
+  "scope": [
+    {
+      "name": "claim-skips-stale-entry",
+      "description": "The claim path (PostgresWorkflowAttemptRepository, WorkflowLeaseService and the revalidation callback of the WorkflowAttemptRepository contract): a claim that finds an entry no longer ready removes it from the active queue, records the current readiness decision, and continues with the next entry; it may examine a bounded number of entries.",
+      "reason": "Request, \"Required behaviour\", bullet 1: \"A claim that finds an entry no longer ready takes that entry out of the queue, records the current readiness decision, and goes on to the next entry. A bounded number of entries may be examined per claim.\""
+    },
+    {
+      "name": "reconcile-leased-and-finished",
+      "description": "Reconciliation (PostgresWorkflowProjectionRepository.reconcileInTransaction) leaves a target with a leased attempt out of the queue, and the claim never selects a target version that has a completed or failed attempt.",
+      "reason": "Request, \"Required behaviour\", bullets 2 and 3: \"A target with a leased attempt is not put back in the queue by reconciliation. A lease that expires or is released still requeues its target, as today.\" and \"A target version with a `completed` or `failed` attempt is never claimed again.\""
+    },
+    {
+      "name": "integration-tests",
+      "description": "A new integration test file that reproduces both defects with the real repositories, WorkflowRunnerControlService and a stub readiness provider, plus the changes to the two existing tests that pin the rejection of a stale entry.",
+      "reason": "Request, \"Required behaviour\", bullet 4: \"Integration tests reproduce both defects and fail without the fix.\""
+    }
+  ],
+  "nonGoals": [
+    {
+      "name": "dispatch-format-and-shell-executor",
+      "description": "Do not change the declarative dispatch format or the shell executor, and do not change the work-queue dispatch refactor design document.",
+      "reason": "Request, \"Out of scope\": \"the declarative dispatch format, the shell executor\".",
+      "forbiddenFileWrites": [
+        ".docs/work-queues/"
+      ],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "executed-not-recorded-unchanged",
+      "description": "Do not change what happens to an attempt marked `executed-not-recorded`: markExecutedNotRecorded, its state and its effect on the queue stay as they are, and the claim does not treat that state as finished.",
+      "reason": "Request, \"Out of scope\": \"what happens to an attempt marked `executed-not-recorded`\".",
+      "forbiddenFileWrites": [],
+      "forbiddenFileReads": []
+    }
+  ],
+  "requirements": {
+    "items": [
+      {
+        "id": "WI-0002_REQ_001",
+        "name": "stale-entry-leaves-queue",
+        "description": "A claim that finds a queued entry no longer ready must take that entry out of the queue, record the current readiness decision, and go on to the next entry. A claim may examine a bounded number of entries.",
+        "reason": "Request, \"Required behaviour\", bullet 1: \"A claim that finds an entry no longer ready takes that entry out of the queue, records the current readiness decision, and goes on to the next entry. A bounded number of entries may be examined per claim.\" Defect 1: \"One stale entry blocks the queue.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0002_REQ_001_AC_001",
+            "description": "With a ready target queued behind a stale head entry, whose current readiness decision is not `auto-dispatch`, one claim returns the ready target and does not fail with WORKFLOW_CLAIM_REVALIDATION_REJECTED. Afterwards the stale entry is not in the active queue, and the stored readiness projection of its target is the current decision (its outcome and input digest)."
+          },
+          {
+            "id": "WI-0002_REQ_001_AC_002",
+            "description": "A claim over a queue in which every entry it examines is stale ends without error, returns null, creates no attempt, and leaves none of the examined entries in the active queue."
+          }
+        ]
+      },
+      {
+        "id": "WI-0002_REQ_002",
+        "name": "leased-target-not-requeued",
+        "description": "Reconciliation must not put a target that has a leased attempt back in the queue. A lease that expires or is released must still requeue its target.",
+        "reason": "Request, \"Required behaviour\", bullet 2: \"A target with a leased attempt is not put back in the queue by reconciliation. A lease that expires or is released still requeues its target, as today.\" Defect 2: \"a second claim reconciled it and `reconcileInTransaction` put it back in the queue\".",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0002_REQ_002_AC_001",
+            "description": "While a target has a leased attempt, reconciling that target leaves it out of the active queue, so no other claim can lease it, and the lease keeps working: heartbeat and complete with its capability succeed."
+          },
+          {
+            "id": "WI-0002_REQ_002_AC_002",
+            "description": "After such a reconciliation, a lease that is released and a lease that expires and is reaped each put their target back in the active queue, and a claim then returns it."
+          }
+        ]
+      },
+      {
+        "id": "WI-0002_REQ_003",
+        "name": "finished-target-never-claimed-again",
+        "description": "A target version that has a `completed` or `failed` attempt must never be claimed again.",
+        "reason": "Request, \"Required behaviour\", bullet 3: \"A target version with a `completed` or `failed` attempt is never claimed again.\" Defect 2: \"the completed target was claimed a second time\".",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0002_REQ_003_AC_001",
+            "description": "After a claimed target T is completed, a later claim never returns T, also when a target whose registration sorts before T's is added and queued ahead of T. T has exactly one attempt afterwards."
+          },
+          {
+            "id": "WI-0002_REQ_003_AC_002",
+            "description": "The same holds when the attempt of T is failed instead of completed."
+          },
+          {
+            "id": "WI-0002_REQ_003_AC_003",
+            "description": "A claim skips an active queue entry whose target version has a completed or failed attempt, whatever put the entry there, and returns another ready entry, or null when there is none."
+          }
+        ]
+      },
+      {
+        "id": "WI-0002_REQ_004",
+        "name": "integration-tests-reproduce-defects",
+        "description": "Integration tests must reproduce both defects and fail without the fix.",
+        "reason": "Request, \"Required behaviour\", bullet 4: \"Integration tests reproduce both defects and fail without the fix.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0002_REQ_004_AC_001",
+            "description": "A new integration test file builds the real PostgreSQL repositories, WorkflowReconciliationService, WorkflowLeaseService and WorkflowRunnerControlService on a disposable database with a stub readiness provider, and holds a marked test that reproduces defect 1 (a stale entry at the head of three queued targets) and a marked test that reproduces defect 2 (a completed target claimed a second time)."
+          },
+          {
+            "id": "WI-0002_REQ_004_AC_002",
+            "description": "With the production changes of this work item undone, the reproduction of defect 1 fails with WORKFLOW_CLAIM_REVALIDATION_REJECTED and the reproduction of defect 2 fails because the completed target is claimed a second time; with them present, both pass."
+          }
+        ]
+      }
+    ]
+  },
+  "stepsPath": ".docs/work-items/WI-0002/steps/",
+  "versionSuggestion": {
+    "impact": "revision",
+    "rationale": "Fixes two defects in claiming queued work. No command, option, schema or storage layout changes; a claim that finds a stale entry no longer throws, it skips the entry.",
+    "disclaimer": "This is an inferred recommendation; increase the impact if the final change alters a consumer-visible command, schema, workflow, or compatibility contract."
+  }
+}

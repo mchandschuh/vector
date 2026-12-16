@@ -1,0 +1,167 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0002
+taskUid: WI-0002-20000000
+orderKey: "20000000"
+parentTaskUid: null
+taskType: implementation
+processingStatus: unprocessed
+title: Fix the claim of stale and finished work queue entries
+objective: Change the claim and the reconciliation of the workflow queue so that a stale entry is taken out of the queue and skipped, a leased target is not requeued by reconciliation, and a completed or failed target version is never claimed again; add the integration test file that reproduces both defects, and bring the two existing tests that pin the rejection of a stale entry in line.
+references:
+  required:
+    - .docs/work-items/WI-0002/work-item.json
+    - .docs/work-items/WI-0002/steps/WI-0002-10000000-test-strategy.yaml
+    - src/core/workflow/PostgresWorkflowAttemptRepository.ts
+    - src/core/workflow/PostgresWorkflowProjectionRepository.ts
+    - src/core/workflow/WorkflowLeaseService.ts
+    - src/core/workflow/contracts.ts
+  informational:
+    - src/core/workflow/WorkflowRunnerControlService.ts
+    - src/core/workflow/WorkflowReconciliationService.ts
+    - src/core/agentWork/batchCoordinator.ts
+    - tests/integration/workflowAttemptLeaseStorage.integration.test.ts
+    - tests/integration/p9_33_targeted_readiness_dirtying.integration.test.ts
+dependsOn:
+  - WI-0002-10000000
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  commitBody:
+    requiredSections:
+      - Why
+      - What
+      - How
+      - Decisions
+      - Validation
+      - Evidence
+      - Refs
+      - Next
+  ownedPaths:
+    - .docs/work-items/WI-0002/steps/WI-0002-20000000-implementation.yaml
+    - src/core/workflow/PostgresWorkflowAttemptRepository.ts
+    - src/core/workflow/PostgresWorkflowProjectionRepository.ts
+    - src/core/workflow/WorkflowLeaseService.ts
+    - src/core/workflow/contracts.ts
+    - tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+    - tests/integration/workflowAttemptLeaseStorage.integration.test.ts
+    - tests/unit/workflow/WorkflowLeaseService.test.ts
+  commitSubject: "WI-0002: fix(workflow): skip stale queue entries, never rerun finished work"
+  validationProcedures:
+    - id: install
+      executable: sh
+      arguments:
+        - -c
+        - test -d node_modules || npm ci --no-audit --no-fund
+      expectedExitCode: 0
+    - id: typecheck
+      executable: npm
+      arguments:
+        - run
+        - typecheck
+      expectedExitCode: 0
+    - id: lint
+      executable: npm
+      arguments:
+        - run
+        - lint
+      expectedExitCode: 0
+    - id: build
+      executable: npm
+      arguments:
+        - run
+        - build
+      expectedExitCode: 0
+    - id: complete-tests
+      executable: npm
+      arguments:
+        - test
+      expectedExitCode: 0
+    - id: work-item-validation
+      executable: sdlc
+      arguments:
+        - work-item
+        - validate
+        - --work-item
+        - WI-0002
+        - --json
+      expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: planned
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
+  intent:
+    summary: "The change has three parts: the claim (skip and remove stale entries, never select a target version with a completed or failed attempt), the reconciliation (do not requeue a target with a leased attempt, and keep what release and expiry need to requeue it), and the tests (one new integration test file, and the two existing tests that pin the rejection of a stale entry)."
+    changeTypes:
+      - production-code
+      - test-code
+    changeIntent: bugfix
+    inputs:
+      - id: WI-0002-20000000_INPUT-REQ-001
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_001
+        purpose: A claim takes a no-longer-ready entry out of the queue, records the current readiness decision and goes on to the next entry; it may examine a bounded number of entries.
+        required: true
+      - id: WI-0002-20000000_INPUT-REQ-002
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_002
+        purpose: Reconciliation does not put a target with a leased attempt back in the queue; a released or expired lease still requeues its target.
+        required: true
+      - id: WI-0002-20000000_INPUT-REQ-003
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_003
+        purpose: A target version with a completed or failed attempt is never claimed again.
+        required: true
+      - id: WI-0002-20000000_INPUT-REQ-004
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_004
+        purpose: Integration tests reproduce both defects and fail without the fix.
+        required: true
+    objectives:
+      - id: WI-0002-20000000_OBJ-001
+        statement: A claim takes a stale entry out of the queue, records the current readiness decision and goes on to the next entry.
+        inputRefs:
+          - WI-0002-20000000_INPUT-REQ-001
+        testCaseRefs:
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-ALL-STALE-NULL
+      - id: WI-0002-20000000_OBJ-002
+        statement: Reconciliation leaves a leased target out of the queue; release and expiry still requeue it.
+        inputRefs:
+          - WI-0002-20000000_INPUT-REQ-002
+        testCaseRefs:
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+      - id: WI-0002-20000000_OBJ-003
+        statement: A target version with a completed or failed attempt is never claimed again.
+        inputRefs:
+          - WI-0002-20000000_INPUT-REQ-003
+        testCaseRefs:
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+      - id: WI-0002-20000000_OBJ-004
+        statement: The integration tests reproduce both defects and fail without the fix.
+        inputRefs:
+          - WI-0002-20000000_INPUT-REQ-004
+        testCaseRefs:
+          - WI-0002-10000000#test-case/WI-0002-10000000_TC-FAIL-WITHOUT-FIX
+    ownedPaths:
+      - src/core/workflow/PostgresWorkflowAttemptRepository.ts
+      - src/core/workflow/PostgresWorkflowProjectionRepository.ts
+      - src/core/workflow/WorkflowLeaseService.ts
+      - src/core/workflow/contracts.ts
+      - tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+      - tests/integration/workflowAttemptLeaseStorage.integration.test.ts
+      - tests/unit/workflow/WorkflowLeaseService.test.ts
+    nonGoals:
+      - Do not change the declarative dispatch format, the shell executor or .docs/work-queues/.
+      - "Do not change what happens to an attempt marked `executed-not-recorded`: the claim excludes only targets with a `completed` or `failed` attempt."
+      - Do not add a migration or change a table.
+    steps:
+      - "Precondition: work in the worktree of the context branch; rebase it onto master first if master has moved, never merge master into it. Ordering: the only other open work item, WI-0001, owns package.json, .sdlc/config.json and vitest.unit.config.ts, so no ownedPaths overlap. If WI-0001 landed first, `npm run test:unit` is a gate: the re-pinned tests/unit/workflow/WorkflowLeaseService.test.ts must pass in parallel and run no database. If another work item moved or replaced the code this task changes, rebase, request the paths where it now lives with `STATE scope-request`, and request the wording of each criterion and test case that names the old place with `STATE amend-request`."
+      - "Claim (WI-0002_REQ_001, WI-0002_REQ_003_AC_003). A claim must go on past an entry that is no longer ready instead of throwing WORKFLOW_CLAIM_REVALIDATION_REJECTED and rolling back: the entry ends removed from the active queue with the current readiness decision stored, and the claim examines the next entry, or returns null when there is none. The request lets a claim examine a bounded number of entries; choose a bound and keep the loop finite, no test depends on its value. A claim never selects an entry whose target version has an attempt in state `completed` or `failed`. Today PostgresWorkflowAttemptRepository receives only the storage and WorkflowLeaseService.revalidate throws; the callback type is in contracts.ts, and src/server/main.ts constructs both. If the change needs a different construction there, request src/server/main.ts with `STATE scope-request`."
+      - "Reconciliation (WI-0002_REQ_002, WI-0002_REQ_003). In PostgresWorkflowProjectionRepository.reconcileInTransaction do not put a target with a leased attempt back in the queue. Note that reconcileInTransaction deletes every queue row of the target before it re-inserts, while the attempt queries of PostgresWorkflowAttemptRepository (`attemptSelect`) join the attempt to its queue row and release and reapExpired set that row active again: a change that only skips the insert breaks heartbeat, complete and requeue after release or expiry. TC-LEASED-NOT-REQUEUED and TC-REQUEUE-ON-RELEASE-EXPIRY catch it. AgentWorkBatchCoordinator also calls reconcileInTransaction and needs no change."
+      - 'Tests (WI-0002_REQ_004). Add tests/integration/workflowClaimQueueIntegrity.integration.test.ts with one `// SDLC-TEST-CASE: <id>` marker per executable case of the strategy, following the structure and cleanup of tests/integration/workflowAttemptLeaseStorage.integration.test.ts and the registration and reconciliation setup of tests/integration/p9_33_targeted_readiness_dirtying.integration.test.ts. The existing test "revalidates before claim without persisting an attempt and reclaims a crash-expired lease..." in tests/integration/workflowAttemptLeaseStorage.integration.test.ts pins that a callback returning false rejects the claim: remove that whole statement, the `claimNextLegacy` call with `async () => false` and its `rejects` assertion (if the call stayed, the stale entry would leave the queue and the later claim of that test would find nothing), and keep the rest of the test passing; it has no marker and gets none. In tests/unit/workflow/WorkflowLeaseService.test.ts, "fails closed before persistence when current readiness is stale or digest-mismatched" pins the rejection too: change its expected value to the new not-ready result of WorkflowLeaseService (a re-pin; no marker, no rename). The new behavior is proven by the cases of the new file, not by these two tests.'
+      - Evidence. Record the operational case WI-0002-10000000_TC-FAIL-WITHOUT-FIX in the implementation result, citing report files under `.claude/.scratch/WI-0002/` by path. The executable cases are proven by their marked tests, which `npm test` runs as a gate; run the six gates of the branch after the final edit.
+  result: null
