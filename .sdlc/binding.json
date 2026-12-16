@@ -3,13 +3,13 @@
   "repositoryId": "cdf309b2ef81bccf039342a14370d759",
   "sdlc": {
     "version": "0.16.0",
-    "hash": "2ce15003cb4f6aea66bd8d6eb105bb313784d5d67fec7862b6556907db6ce6a1",
-    "id": "0.16.0-2ce15003cb4f",
+    "hash": "f16d85f2ad3034cc355aeac508100eba04ec2e7d60a09545bc7fad13db80e4f7",
+    "id": "0.16.0-f16d85f2ad30",
     "source": {
       "name": "sdlc",
       "url": "git@github.com:mchandschuh/sdlc.git",
-      "commit": "94c6532dfdee57393c24526043bd36e3223e2dbe",
-      "tree": "a1d64ea1c35c5c2529c43d98f3ac154a94c71b72",
+      "commit": "b1006ee2db57d2f8135834dff54675b2da542fc9",
+      "tree": "30de00d9770ac07cae217ffb7a52f0a9a304e8e2",
       "tag": null
     },
     "archives": [],
