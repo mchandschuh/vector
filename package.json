@@ -17,6 +17,7 @@
     "start:worker": "node ./bin/vector-agent-worker.js",
     "test": "node scripts/test/run_managed_vitest.mjs",
     "test:raw": "vitest run",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:schema": "node scripts/test/schema_test.js --strict",
     "test:schema:report": "node scripts/test/schema_test.js --report",
     "test:schema:help": "node scripts/test/schema_test.js --help-only --strict",

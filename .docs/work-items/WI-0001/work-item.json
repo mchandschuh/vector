@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0001",
-  "status": "active",
+  "status": "complete",
   "title": "Add npm run test:unit, with test files in parallel, and make it a merge gate",
   "type": "feature",
   "priority": "medium",
