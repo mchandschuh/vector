@@ -1,0 +1,486 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0002
+taskUid: WI-0002-10000000
+orderKey: "10000000"
+parentTaskUid: null
+taskType: test-strategy
+processingStatus: processing_completed
+title: Define the test strategy for the work queue claim fixes
+objective: Define the cases that prove that a claim takes a stale entry out of the queue and goes on, that reconciliation does not requeue a leased target while release and expiry still do, that a completed or failed target version is never claimed again, and that integration tests reproduce both defects and fail without the fix.
+references:
+  required:
+    - .docs/work-items/WI-0002/work-item.json
+    - .docs/work-items/WI-0002/steps/WI-0002-10000000-test-strategy.yaml
+    - src/core/workflow/PostgresWorkflowAttemptRepository.ts
+    - src/core/workflow/PostgresWorkflowProjectionRepository.ts
+    - src/core/workflow/WorkflowLeaseService.ts
+    - src/core/workflow/WorkflowRunnerControlService.ts
+  informational:
+    - tests/integration/workflowAttemptLeaseStorage.integration.test.ts
+    - tests/integration/p9_33_targeted_readiness_dirtying.integration.test.ts
+dependsOn: []
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  ownedPaths:
+    - .docs/work-items/WI-0002/steps/WI-0002-10000000-test-strategy.yaml
+  commitSubject: "WI-0002: docs(planning): fix work queue claims of stale and finished entries"
+  commitBody:
+    requiredSections:
+      - Why
+      - What
+      - How
+      - Decisions
+      - Validation
+      - Evidence
+      - Refs
+      - Next
+  validationProcedures:
+    - id: work-item-validation
+      executable: sdlc
+      arguments:
+        - work-item
+        - validate
+        - --work-item
+        - WI-0002
+        - --json
+      expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: defined
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/result
+  intent:
+    summary: Seven executable integration cases in one new test file, tests/integration/workflowClaimQueueIntegrity.integration.test.ts, and one operational case. The executable cases are marked tests on a disposable PostgreSQL database with real repositories and a stub readiness provider; the operational one is a recorded command run.
+    inputs:
+      - id: WI-0002-10000000_INPUT-REQ-001
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_001
+        purpose: Trace WI-0002_REQ_001.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-001-1
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_001_AC_001
+        purpose: Trace WI-0002_REQ_001_AC_001.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-001-2
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_001_AC_002
+        purpose: Trace WI-0002_REQ_001_AC_002.
+        required: true
+      - id: WI-0002-10000000_INPUT-REQ-002
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_002
+        purpose: Trace WI-0002_REQ_002.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-002-1
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_002_AC_001
+        purpose: Trace WI-0002_REQ_002_AC_001.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-002-2
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_002_AC_002
+        purpose: Trace WI-0002_REQ_002_AC_002.
+        required: true
+      - id: WI-0002-10000000_INPUT-REQ-003
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_003
+        purpose: Trace WI-0002_REQ_003.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-003-1
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_003_AC_001
+        purpose: Trace WI-0002_REQ_003_AC_001.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-003-2
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_003_AC_002
+        purpose: Trace WI-0002_REQ_003_AC_002.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-003-3
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_003_AC_003
+        purpose: Trace WI-0002_REQ_003_AC_003.
+        required: true
+      - id: WI-0002-10000000_INPUT-REQ-004
+        kind: requirement
+        ref: WI-0002#work-item.json#requirement/WI-0002_REQ_004
+        purpose: Trace WI-0002_REQ_004.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-004-1
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_004_AC_001
+        purpose: Trace WI-0002_REQ_004_AC_001.
+        required: true
+      - id: WI-0002-10000000_INPUT-AC-004-2
+        kind: acceptanceCriterion
+        ref: WI-0002#work-item.json#acceptance-criterion/WI-0002_REQ_004_AC_002
+        purpose: Trace WI-0002_REQ_004_AC_002.
+        required: true
+    requirements:
+      - id: REQ-001
+        kind: requirement
+        statement: A claim takes a no-longer-ready entry out of the queue, records the current readiness decision and goes on to the next entry; it may examine a bounded number of entries.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-001
+        required: true
+      - id: REQ-001-AC-001
+        kind: acceptanceCriterion
+        statement: One claim returns the ready target behind a stale head entry; the stale entry leaves the active queue and its stored projection is the current decision.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-001-1
+        required: true
+      - id: REQ-001-AC-002
+        kind: acceptanceCriterion
+        statement: A claim over only stale entries returns null without error, creates no attempt and leaves the examined entries out of the queue.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-001-2
+        required: true
+      - id: REQ-002
+        kind: requirement
+        statement: Reconciliation does not put a target with a leased attempt back in the queue; a released or expired lease still requeues its target.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-002
+        required: true
+      - id: REQ-002-AC-001
+        kind: acceptanceCriterion
+        statement: Reconciling a leased target leaves it out of the active queue and the lease keeps working.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-002-1
+        required: true
+      - id: REQ-002-AC-002
+        kind: acceptanceCriterion
+        statement: A released lease and an expired, reaped lease each put their target back in the active queue and a claim returns it.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-002-2
+        required: true
+      - id: REQ-003
+        kind: requirement
+        statement: A target version with a completed or failed attempt is never claimed again.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-003
+        required: true
+      - id: REQ-003-AC-001
+        kind: acceptanceCriterion
+        statement: A completed target is never claimed again, also after a target sorting before it is added; it has one attempt.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-003-1
+        required: true
+      - id: REQ-003-AC-002
+        kind: acceptanceCriterion
+        statement: The same for a failed attempt.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-003-2
+        required: true
+      - id: REQ-003-AC-003
+        kind: acceptanceCriterion
+        statement: A claim skips an active entry whose target version has a completed or failed attempt.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-003-3
+        required: true
+      - id: REQ-004
+        kind: requirement
+        statement: Integration tests reproduce both defects and fail without the fix.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-004
+        required: true
+      - id: REQ-004-AC-001
+        kind: acceptanceCriterion
+        statement: The new integration test file reproduces defect 1 and defect 2 with the real repositories and WorkflowRunnerControlService.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-004-1
+        required: true
+      - id: REQ-004-AC-002
+        kind: acceptanceCriterion
+        statement: Without the production changes the two reproductions fail for the defects' reasons; with them they pass.
+        inputRefs:
+          - WI-0002-10000000_INPUT-AC-004-2
+        required: true
+    invariants:
+      - id: WI-0002-10000000_INV-001
+        statement: Executable cases use a disposable PostgreSQL database (the managed one of `npm test`) and a unique namespace, a stub readiness provider and no network, provider, `.env` or user configuration. Every target name is chosen so that the registration sort order, which decides what the bounded pre-claim reconciliation of `claimOne` reaches, is the one the case states.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-001
+          - WI-0002-10000000_INPUT-REQ-002
+          - WI-0002-10000000_INPUT-REQ-003
+          - WI-0002-10000000_INPUT-REQ-004
+        required: true
+    objectives:
+      - id: WI-0002-10000000_OBJ-001
+        statement: A claim takes a no-longer-ready entry out of the queue, records the current readiness decision and goes on to the next entry; it may examine a bounded number of entries.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-001
+          - WI-0002-10000000_INPUT-AC-001-1
+          - WI-0002-10000000_INPUT-AC-001-2
+        requirementRefs:
+          - REQ-001
+          - REQ-001-AC-001
+          - REQ-001-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+      - id: WI-0002-10000000_OBJ-002
+        statement: Reconciliation does not put a target with a leased attempt back in the queue; a released or expired lease still requeues its target.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-002
+          - WI-0002-10000000_INPUT-AC-002-1
+          - WI-0002-10000000_INPUT-AC-002-2
+        requirementRefs:
+          - REQ-002
+          - REQ-002-AC-001
+          - REQ-002-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+      - id: WI-0002-10000000_OBJ-003
+        statement: A target version with a completed or failed attempt is never claimed again.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-003
+          - WI-0002-10000000_INPUT-AC-003-1
+          - WI-0002-10000000_INPUT-AC-003-2
+          - WI-0002-10000000_INPUT-AC-003-3
+        requirementRefs:
+          - REQ-003
+          - REQ-003-AC-001
+          - REQ-003-AC-002
+          - REQ-003-AC-003
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+      - id: WI-0002-10000000_OBJ-004
+        statement: Integration tests reproduce both defects and fail without the fix.
+        inputRefs:
+          - WI-0002-10000000_INPUT-REQ-004
+          - WI-0002-10000000_INPUT-AC-004-1
+          - WI-0002-10000000_INPUT-AC-004-2
+        requirementRefs:
+          - REQ-004
+          - REQ-004-AC-001
+          - REQ-004-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+    nonGoals:
+      - Do not test the declarative dispatch format, the shell executor or the `executed-not-recorded` attempt state; the request leaves them out.
+      - Do not measure run times or the number of claims per second.
+  result:
+    status: defined
+    testCases:
+      - id: WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+        title: a stale entry at the head of the queue no longer blocks the claim
+        type: integration
+        requirementLevel: required
+        purpose: "Positive case for WI-0002_REQ_001_AC_001: defect 1."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: claimOne through WorkflowRunnerControlService with a stub readiness provider"
+          steps:
+            - "Register and reconcile three targets, so that the registration that sorts first is healthy and the target at the head of the queue (lowest queue priority) is the one that sorts last. Change the stub so that the head target is no longer ready: its decision has another outcome than `auto-dispatch` and a new input digest."
+            - Call claimOne with the default reconciliation limit, then again, then a third time.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: The first claim returns a healthy target, the second the other healthy target, the third returns null, and none fails.
+        passCriteria: The first call resolves (it does not reject with WORKFLOW_CLAIM_REVALIDATION_REJECTED) with the healthy target of the lowest queue priority, and the second call with the other healthy target. After the first call, listQueue does not hold the stale target, and workflow_readiness_projections holds a row for it with the new outcome and the new input digest. A fix that catches the error and returns null fails the first claim; one that removes the entry without recording the decision fails the projection check; one that only raises maxReconcileTargets does not apply to the default call and fails.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-ALL-STALE-NULL
+        title: a queue of only stale entries gives null and an empty active queue
+        type: integration
+        requirementLevel: required
+        purpose: "Negative case for WI-0002_REQ_001_AC_002: no ready entry, no error, no attempt."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: claimOne with a queue whose entries are all stale"
+          steps:
+            - Queue two targets, make both not ready, call claimOne.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: The claim ends without error and without an attempt, and the stale entries are out of the queue.
+        passCriteria: claimOne resolves null. listQueue holds neither target. The number of rows of workflow_attempts for the namespace is 0. A claim that still rejects, or that leaves the entries queued, fails.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+        title: reconciling a leased target does not requeue it
+        type: integration
+        requirementLevel: required
+        purpose: "Positive case for WI-0002_REQ_002_AC_001: defect 2, part one."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: WorkflowReconciliationService.reconcileBatch while a target has a leased attempt"
+          steps:
+            - Queue and claim target T, whose registration sorts first. Reconcile with reconcileBatch (maxTargets 1) so that T is the target reconciled, and also through claimOne by another worker.
+            - List the queue, claim again, then heartbeat and complete with the capability of T.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: T stays out of the queue, nobody else leases it, and its lease still works.
+        passCriteria: After the reconciliation listQueue does not hold T and a second worker's claim does not return T. heartbeat and complete with T's capability resolve, and the attempt of T has state `completed`. A fix that skips the re-insert but still deletes the leased attempt's queue row makes the heartbeat or complete reject and fails.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+        title: a released or expired lease still requeues its target after reconciliation
+        type: integration
+        requirementLevel: required
+        purpose: "Positive case for WI-0002_REQ_002_AC_002: behavior that stays as today."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: release and reapExpired after a reconciliation of leased targets"
+          steps:
+            - Lease two targets, reconcile both while leased, release the first, and expire the lease of the second (set its expires_at in the past) and call reapExpired.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: Both targets are queued again and claimable.
+        passCriteria: listQueue holds both targets, and two further claims return exactly those two targets, one each. A fix that deletes the queue row of a leased target without keeping it requeueable fails.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+        title: a completed target is not claimed a second time
+        type: integration
+        requirementLevel: required
+        purpose: "Positive case for WI-0002_REQ_003_AC_001: defect 2 end to end."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: claimOne, reconcile, complete and a later claim through WorkflowRunnerControlService"
+          steps:
+            - Queue three targets, claim the first (T), reconcile T while leased as the pre-claim reconciliation does, and complete T.
+            - Register a new target that sorts before T in registration order and queues ahead of T, reconcile it, then claim until the queue gives null, completing each claimed target.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: T is claimed exactly once.
+        passCriteria: No claim after the completion returns T, the new target and the other targets are each claimed once, and workflow_attempts holds exactly one attempt for T.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+        title: a failed target is not claimed a second time
+        type: integration
+        requirementLevel: required
+        purpose: Positive case for WI-0002_REQ_003_AC_002.
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: the sequence of TC-COMPLETED-NOT-RECLAIMED with fail instead of complete"
+          steps:
+            - Repeat the sequence of the completed case, ending the first attempt with fail.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: T is claimed exactly once.
+        passCriteria: No claim after the failure returns T and workflow_attempts holds exactly one attempt for T, in state `failed`.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+        title: a claim skips an active entry of a target version that has a finished attempt
+        type: integration
+        requirementLevel: required
+        purpose: "Negative case for WI-0002_REQ_003_AC_003: the claim is safe whatever put the entry in the queue."
+        procedure:
+          executionMode: executable
+          target: "tests/integration/workflowClaimQueueIntegrity.integration.test.ts: claimOne with an active queue entry for a completed target and one for a failed target"
+          steps:
+            - Finish one target as completed and another as failed, then make the entry of each active again in the queue directly, and queue one ready target behind them.
+            - Call claimOne, then again.
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+        expectedOutcome: The finished targets are skipped.
+        passCriteria: The first claim returns the ready target, the second returns null, and neither finished target gets a second attempt. A fix that only stops reconciliation from requeueing fails this case.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations: []
+      - id: WI-0002-10000000_TC-FAIL-WITHOUT-FIX
+        title: the reproductions of both defects fail without the fix and pass with it
+        type: operational
+        requirementLevel: required
+        purpose: "Positive case for WI-0002_REQ_004_AC_002: the tests fail when the production changes are undone."
+        procedure:
+          executionMode: operational
+          target: the new integration test file run against the final tip and against a disposable copy without the production changes
+          steps:
+            - Make a disposable copy of the final tip under the worktree's `.claude/.scratch/WI-0002/` and restore the production files of the task's ownedPaths under src/ to their content on the primary branch, keeping the new test file.
+            - Run `npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts --reporter=json --outputFile=<report>` in the copy, then the same command in the context worktree, and record both exit statuses and reports.
+        expectedOutcome: The reproductions fail in the copy for the defects' reasons and pass on the tip.
+        passCriteria: In the copy the run exits non-zero, the case TC-STALE-HEAD-SKIPPED fails with WORKFLOW_CLAIM_REVALIDATION_REJECTED and the case TC-COMPLETED-NOT-RECLAIMED fails because the completed target is claimed a second time. On the tip the run exits 0 and every case of the file passes. `git status --porcelain` of the context worktree prints nothing afterwards.
+        evidenceTier: integration
+        fixtureRefs:
+          - FIX-QUEUE
+        limitations:
+          - Needs a Docker daemon and the image of scripts/test/support/managed_postgres.mjs, as the `npm test` gate does.
+    fixtures:
+      - id: FIX-QUEUE
+        name: claim-queue
+        purpose: Real PostgresWorkflowTargetRegistrationRepository, PostgresWorkflowProjectionRepository, PostgresWorkflowAttemptRepository, WorkflowReconciliationService, WorkflowLeaseService and WorkflowRunnerControlService on a disposable database, with a stub WorkflowReadinessFacade whose decision per target the case changes, a unique namespace, and a lease service wrapper that sends claimNext to claimNextLegacy, because WorkflowRunnerControlService.claimOne calls the capability-aware claimNext and the reproduction in the request omits the worker-capability filter (the control service has no legacy path).
+        setup: Migrate the database, insert the namespace, register targets by SQL as the existing integration tests do and reconcile them.
+        teardown: Delete the rows of the namespace in dependency order, as the existing lease-storage test does.
+        sourceRefs:
+          - WI-0002#work-item.json#requirement/WI-0002_REQ_001
+          - WI-0002#work-item.json#requirement/WI-0002_REQ_002
+          - WI-0002#work-item.json#requirement/WI-0002_REQ_003
+          - WI-0002#work-item.json#requirement/WI-0002_REQ_004
+    coverage:
+      - id: COV-001
+        requirementRefs:
+          - REQ-001
+          - REQ-001-AC-001
+          - REQ-001-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+        objectiveRefs:
+          - WI-0002-10000000_OBJ-001
+        testCaseRefs:
+          - WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+          - WI-0002-10000000_TC-ALL-STALE-NULL
+        rationale: The reproduced head-of-queue case and the all-stale case.
+      - id: COV-002
+        requirementRefs:
+          - REQ-002
+          - REQ-002-AC-001
+          - REQ-002-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+        objectiveRefs:
+          - WI-0002-10000000_OBJ-002
+        testCaseRefs:
+          - WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+          - WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+        rationale: A leased target stays out of the queue and keeps a working lease; release and expiry still requeue.
+      - id: COV-003
+        requirementRefs:
+          - REQ-003
+          - REQ-003-AC-001
+          - REQ-003-AC-002
+          - REQ-003-AC-003
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+        objectiveRefs:
+          - WI-0002-10000000_OBJ-003
+        testCaseRefs:
+          - WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+          - WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+          - WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+        rationale: Completed and failed are asserted separately, and the claim itself skips a finished target.
+      - id: COV-004
+        requirementRefs:
+          - REQ-004
+          - REQ-004-AC-001
+          - REQ-004-AC-002
+        invariantRefs:
+          - WI-0002-10000000_INV-001
+        objectiveRefs:
+          - WI-0002-10000000_OBJ-004
+        testCaseRefs:
+          - WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+          - WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+          - WI-0002-10000000_TC-FAIL-WITHOUT-FIX
+        rationale: The two reproductions are marked tests, and the recorded run without the fix shows that they fail for the defects' reasons.
+    minimumRequiredTestCaseRefs:
+      - WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+      - WI-0002-10000000_TC-ALL-STALE-NULL
+      - WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+      - WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+      - WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+      - WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+      - WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+      - WI-0002-10000000_TC-FAIL-WITHOUT-FIX
+    recommendedTestCaseRefs: []
+    evidenceLimitations:
+      - The strategy defines procedures and expected outcomes. It does not claim that any test has run or passed.
+      - The cases run on one disposable PostgreSQL database and one process; they do not prove behavior under concurrent claimants beyond the existing contended-claim test.
