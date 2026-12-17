@@ -1,0 +1,149 @@
+{
+  "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
+  "workItemId": "WI-0003",
+  "status": "planned",
+  "title": "[intake 00] Adopt the intake and hot-upgrade design v3 and its roadmap",
+  "type": "documentation",
+  "priority": "high",
+  "authoredBy": "sdlc-claude-entry (owner's roadmap of 2026-12-17)",
+  "fromRepository": "vector",
+  "complexity": {
+    "planning": "routine",
+    "implementation": "moderate",
+    "testing": "routine"
+  },
+  "objective": "Commit the intake and hot-upgrade design v3, its eight-milestone roadmap, its repository review and its list of 45 proposals to `.docs/workflows/intake/`, so that the other `[intake ...]` requests can cite them. Documents 10, 11 and 12 and `work-items.json` are copied from the archive unchanged except that the links to the uncommitted `evidence/` folder are changed so that none is broken. Documents 01 to 09 and the README say that v3 governs and carry the amendments of \"Amendments to earlier plans\" in document 12. Document 11 gains a section \"Changes since the review\" (the state of the cited work items read again, the owner's decision of 2026-12-17 on automated releases, the sdlc items that carry it, the llm installation condition of G01, where D01 to D03 live) and a table from each planning key to its work item ID. Documents only.",
+  "repository": {
+    "root": "/home/michael/src/personal/vector",
+    "authority": "local"
+  },
+  "context": {
+    "mergeTarget": {
+      "branch": "master"
+    },
+    "branch": {
+      "name": "WI-0003-adopt-intake-design",
+      "created": false,
+      "rationale": "Keeps the four adopted documents, the amendments to the ten earlier documents and the new section of document 11 together on one branch, so that they reach master in one merge."
+    }
+  },
+  "request": {
+    "source": "conversation",
+    "text": "\n\n## Observed need\n\nThe owner had the intake and hot-upgrade plans reviewed against Vector, sdlc, llm and langgraph-exec, and received a design (v3), an eight-milestone roadmap with 45 items, and a repository review. The other `[intake ...]` requests cite these documents, so they must be in the repository. They replace the drafts `hot-module-upgrade-design` and `hot-module-upgrade-design-v2`.\n\nSource on this machine: `/home/michael/src/roadmaps/vector-intake-2026-12-17/`, extracted from an archive with SHA-256 `1afdbca4c75c1cb9267f2409ac76263b32ae10f4721f172d9f33936a59603c89`; every file matched its `SHA256SUMS`.\n\n## Required behavior\n\n- Commit `10-intake-and-hot-upgrade.md`, `11-intake-roadmap.md` and `12-integration-review.md` to `.docs/workflows/intake/`, and `work-items.json` beside them, unchanged except for the corrections below. Change the archive-relative links to `evidence/` so that none is broken.\n- Update documents 01 to 09 and the README of that directory as \"Amendments to earlier plans\" in document 12 says, and state that v3 governs where they differ.\n- Add a section \"Changes since the review\" to document 11:\n  - the state of the cited work items, read again on the day of the commit; on 2026-12-17, 25 of them had already changed;\n  - the owner's decision of 2026-12-17 that releases are automated, and pushed to the Git remote, by default, with configurable checks that can block them. It replaces \"Human-driven initially\" (S04), the order in which S09 must come before automated publication, and R1 as the only route to a remote;\n  - S03, S04 and S06 as filed in sdlc carry that decision;\n  - G01 also needs llm to install without sibling checkouts: llm's own `package.json` has two `file:` dependencies;\n  - where D01 to D03 live, see their requests.\n- Add a table from each planning key to its work item ID as they are filed.\n\n## Scope limits\n\nDocuments only. The evidence folder is not committed; document 12 summarizes it.\n",
+    "sha256": "7332cec97f8ed82e963519bd35e55fba9fc8994fd3175bce22b356ddea862d39"
+  },
+  "dependsOn": [],
+  "scope": [
+    {
+      "name": "adopt-v3-documents",
+      "description": "Documents 10, 11 and 12 and `work-items.json` of the archive, committed to `.docs/workflows/intake/` with the links to `evidence/` changed.",
+      "reason": "Request, \"Required behavior\", bullet 1."
+    },
+    {
+      "name": "amend-documents-01-to-09-and-readme",
+      "description": "Documents 01 to 09 and the README of `.docs/workflows/intake/`: the statement that v3 governs and the amendments of document 12.",
+      "reason": "Request, \"Required behavior\", bullet 2."
+    },
+    {
+      "name": "changes-since-the-review-and-key-table",
+      "description": "The section \"Changes since the review\" and the table from each planning key to its work item ID, both in document 11.",
+      "reason": "Request, \"Required behavior\", bullets 3 and 4."
+    }
+  ],
+  "nonGoals": [
+    {
+      "name": "documents-only",
+      "description": "Change no code, test, script, schema or configuration, and do not commit the evidence folder of the archive, its `checks.py`, its `SHA256SUMS` or its `README.md`.",
+      "reason": "Request, \"Scope limits\": \"Documents only. The evidence folder is not committed; document 12 summarizes it.\"",
+      "forbiddenFileWrites": [
+        "src/",
+        "tests/",
+        "scripts/",
+        "schemas/",
+        "package.json"
+      ],
+      "forbiddenFileReads": []
+    },
+    {
+      "name": "no-other-edits-to-adopted-documents",
+      "description": "Do not edit documents 10, 11 and 12 and `work-items.json` beyond the corrections of the requirements: the passages that the owner's decision replaces stay as the archive has them, and the section \"Changes since the review\" says that it governs.",
+      "reason": "Request, \"Required behavior\", bullet 1: \"unchanged except for the corrections below\".",
+      "forbiddenFileWrites": [],
+      "forbiddenFileReads": []
+    }
+  ],
+  "requirements": {
+    "items": [
+      {
+        "id": "WI-0003_REQ_001",
+        "name": "adopt-design-documents",
+        "description": "The design v3, its roadmap, its repository review and the list of its 45 work-item proposals must be committed to `.docs/workflows/intake/` as `10-intake-and-hot-upgrade.md`, `11-intake-roadmap.md`, `12-integration-review.md` and `work-items.json`, unchanged except for the corrections of this work item, with the archive-relative links to `evidence/` changed so that none is broken. The change is to documents only, and the evidence folder is not committed.",
+        "reason": "Request, \"Required behavior\", bullet 1: \"Commit `10-intake-and-hot-upgrade.md`, `11-intake-roadmap.md` and `12-integration-review.md` to `.docs/workflows/intake/`, and `work-items.json` beside them, unchanged except for the corrections below. Change the archive-relative links to `evidence/` so that none is broken.\" and \"Scope limits\": \"Documents only. The evidence folder is not committed; document 12 summarizes it.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0003_REQ_001_AC_001",
+            "description": "`.docs/workflows/intake/` holds `10-intake-and-hot-upgrade.md`, `11-intake-roadmap.md`, `12-integration-review.md` and `work-items.json`. Each is identical to the file of the archive `/home/michael/src/roadmaps/vector-intake-2026-12-17/` (the SHA-256 of its `SHA256SUMS`), except that document 11 has the section of WI-0003_REQ_003 added and document 12 has the changed links of WI-0003_REQ_001_AC_002."
+          },
+          {
+            "id": "WI-0003_REQ_001_AC_002",
+            "description": "The three links of document 12 to `evidence/inventory.jsonl`, `evidence/reconciliation.json` and `evidence/race.json` point to no path that is missing from the repository, and every relative link in the Markdown documents of `.docs/workflows/intake/` resolves to a file of that directory."
+          },
+          {
+            "id": "WI-0003_REQ_001_AC_003",
+            "description": "The evidence folder of the archive is not committed, and the change touches only `.docs/workflows/intake/` and the records of this work item: no file of `src/`, `tests/`, `scripts/` or `schemas/` changes."
+          }
+        ]
+      },
+      {
+        "id": "WI-0003_REQ_002",
+        "name": "amend-earlier-documents",
+        "description": "Documents 01 to 09 and the README of `.docs/workflows/intake/` must be updated as \"Amendments to earlier plans\" in document 12 says, and must state that the v3 design governs where they differ.",
+        "reason": "Request, \"Required behavior\", bullet 2: \"Update documents 01 to 09 and the README of that directory as \\\"Amendments to earlier plans\\\" in document 12 says, and state that v3 governs where they differ.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0003_REQ_002_AC_001",
+            "description": "The README and each of documents 01 to 09 state that the v3 design (document 10) governs where it differs from them, and point to \"Amendments to earlier plans\" in document 12, each with a Markdown link to the document."
+          },
+          {
+            "id": "WI-0003_REQ_002_AC_002",
+            "description": "For each row of the table \"Amendments to earlier plans\" in document 12 that names material of this directory (the overview and 07 prerequisites, 01, 03 and 05, G5, G6, G11 and G12 of 02, 04 and 06, 07 and 09), each document or section it names states the replacement decision of that row, in the words of the row, and no line of an earlier document is removed."
+          }
+        ]
+      },
+      {
+        "id": "WI-0003_REQ_003",
+        "name": "changes-since-the-review",
+        "description": "Document 11 must have a section \"Changes since the review\" and a table from each planning key to its work item ID as filed. The section gives the state of the cited work items read again on the day of the commit, the owner's decision of 2026-12-17 on automated releases and what it replaces, that S03, S04 and S06 as filed in sdlc carry that decision, that G01 also needs llm to install without sibling checkouts, and where D01 to D03 live.",
+        "reason": "Request, \"Required behavior\", bullets 3 and 4: \"Add a section \\\"Changes since the review\\\" to document 11: ...\" with its five sub-bullets, and \"Add a table from each planning key to its work item ID as they are filed.\"",
+        "acceptanceCriteria": [
+          {
+            "id": "WI-0003_REQ_003_AC_001",
+            "description": "Document 11 has the section \"Changes since the review\". It gives the day on which the state of the cited work items was read again, and lists each cited work item whose state differs from the review's, with its ID, repository, state at the review and state now, and their number: 25 for the reading of 2026-12-17."
+          },
+          {
+            "id": "WI-0003_REQ_003_AC_002",
+            "description": "The section states the owner's decision of 2026-12-17: releases are automated and pushed to the Git remote by default, with configurable checks that can block them. It states that this replaces \"Human-driven initially\" (S04), the order in which S09 must come before automated publication, and R1 as the only route to a remote."
+          },
+          {
+            "id": "WI-0003_REQ_003_AC_003",
+            "description": "The section states that S03, S04 and S06 as filed in sdlc carry that decision, and names the sdlc work item of each."
+          },
+          {
+            "id": "WI-0003_REQ_003_AC_004",
+            "description": "The section states that G01 also needs llm to install without sibling checkouts, because llm's own `package.json` has two `file:` dependencies, and says where D01 to D03 live by naming their requests."
+          },
+          {
+            "id": "WI-0003_REQ_003_AC_005",
+            "description": "Document 11 has a table with one row for each of the 45 planning keys of `work-items.json`, giving the work item ID, with its repository, as filed, and \"not filed\" for a key that has no request yet."
+          }
+        ]
+      }
+    ]
+  },
+  "stepsPath": ".docs/work-items/WI-0003/steps/",
+  "versionSuggestion": {
+    "impact": "revision",
+    "rationale": "Adds and amends design documents under `.docs/workflows/intake/`. No command, option, schema, storage layout or runtime behavior of Vector changes.",
+    "disclaimer": "This is an inferred recommendation; increase the impact if the final change alters a consumer-visible command, schema, workflow, or compatibility contract."
+  }
+}
