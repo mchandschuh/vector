@@ -259,8 +259,8 @@ On 2026-12-17 the owner decided that releases are automated, and pushed to the G
 This decision replaces three passages of this document, which stay as they are above:
 
 1. "Human-driven initially" in the S04 row of the table under "sdlc".
-2. The order in which S09 must come before automated publication: the sentence "Require S09 for unattended execution of repository code and automated publication" below that table and the dependency of S06 on S09 in its row. S06 as filed does not depend on S09, and its request says that until S09 exists a release gate runs code an agent wrote under the user's own identity and credentials. This section does not change the rest of that sentence, the requirement of S09 for unattended execution of repository code.
-3. R1 as the only route to a remote. R1 remains the optional remote mirror described under "Independent increments"; the push of each release to its Git remote is no longer reachable only through it.
+2. The order in which S09 must come before automated publication: the sentence "Require S09 for unattended execution of repository code and automated publication" below that table and the dependency of S06 on S09 in its row. S06 as filed does not depend on S09, and its request says that until S09 exists a release gate runs code an agent wrote under the user's own identity and credentials. The owner's decision names only the order before automated publication; this section records nothing about the other part of that sentence, unattended execution of repository code.
+3. R1 as the only route to a remote. The decision replaces it: WI-0343 pushes each release to its Git remote by default. This section does not say what becomes of the remote mirror of R1 under "Independent increments" or of V28.
 
 ### S03, S04 and S06 as filed in sdlc
 
