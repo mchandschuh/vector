@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0003",
-  "status": "planned",
+  "status": "active",
   "title": "[intake 00] Adopt the intake and hot-upgrade design v3 and its roadmap",
   "type": "documentation",
   "priority": "high",
@@ -23,7 +23,7 @@
     },
     "branch": {
       "name": "WI-0003-adopt-intake-design",
-      "created": false,
+      "created": true,
       "rationale": "Keeps the four adopted documents, the amendments to the ten earlier documents and the new section of document 11 together on one branch, so that they reach master in one merge."
     }
   },
