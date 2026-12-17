@@ -1,0 +1,25 @@
+{
+  "workItemId": "WI-0003",
+  "round": 1,
+  "commit": "048e62e92fdb2699308727be5f77067f91ae13ab",
+  "verdict": "accept",
+  "findings": [],
+  "checklist": {
+    "1": "pass",
+    "2": "pass",
+    "3": "pass",
+    "4": "pass",
+    "5": "pass",
+    "6": "pass",
+    "7": "pass",
+    "8": "pass",
+    "9": "pass",
+    "10": "pass",
+    "11": "pass"
+  },
+  "unverified": [
+    "The count of 25 changed cited work items was not recomputed; the plan has the implementer read the primary branches again on the day of the commit.",
+    "The wording of the replacement decisions in the 'Amendments to earlier plans' table was read (5 rows name material of the directory, 1 names drafts outside it) but the amendment text itself does not exist yet.",
+    "The task-test-strategy/v1 schema enum values for type and evidenceTier were not re-read; sdlc work-item validate reports the record valid."
+  ]
+}

@@ -1,0 +1,172 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0003
+taskUid: WI-0003-20000000
+orderKey: "20000000"
+parentTaskUid: null
+taskType: implementation
+processingStatus: unprocessed
+title: "Adopt the intake design v3 documents and amend the earlier ones"
+objective: "Commit the design v3 documents and work-items.json to .docs/workflows/intake/ with the evidence links changed, add the precedence statement and the amendments to the README and documents 01 to 09, and add the section \"Changes since the review\" and the table of planning keys to document 11."
+references:
+  required:
+    - ".docs/work-items/WI-0003/work-item.json"
+    - ".docs/work-items/WI-0003/steps/WI-0003-10000000-test-strategy.yaml"
+    - ".docs/workflows/intake/README.md"
+    - ".docs/workflows/intake/07-roadmap.md"
+    - ".docs/workflows/intake/02-work-queue-definitions.md"
+  informational:
+    - ".docs/workflows/intake/09-module-release-loop.md"
+    - ".docs/workflows/intake/01-pipeline-and-states.md"
+dependsOn:
+  - "WI-0003-10000000"
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  ownedPaths:
+    - ".docs/work-items/WI-0003/steps/WI-0003-20000000-implementation.yaml"
+    - ".docs/workflows/intake/README.md"
+    - ".docs/workflows/intake/01-pipeline-and-states.md"
+    - ".docs/workflows/intake/02-work-queue-definitions.md"
+    - ".docs/workflows/intake/03-classification-and-fit.md"
+    - ".docs/workflows/intake/04-vocabulary-gap.md"
+    - ".docs/workflows/intake/05-linking.md"
+    - ".docs/workflows/intake/06-human-questions.md"
+    - ".docs/workflows/intake/07-roadmap.md"
+    - ".docs/workflows/intake/08-evidence.md"
+    - ".docs/workflows/intake/09-module-release-loop.md"
+    - ".docs/workflows/intake/10-intake-and-hot-upgrade.md"
+    - ".docs/workflows/intake/11-intake-roadmap.md"
+    - ".docs/workflows/intake/12-integration-review.md"
+    - ".docs/workflows/intake/work-items.json"
+  commitSubject: "WI-0003: docs(intake): adopt the intake design v3 and its roadmap"
+  commitBody:
+    requiredSections:
+      - Why
+      - What
+      - How
+      - Decisions
+      - Validation
+      - Evidence
+      - Refs
+      - Next
+  validationProcedures:
+    - id: install
+      executable: sh
+      arguments:
+        - "-c"
+        - "test -d node_modules || npm ci --no-audit --no-fund"
+      expectedExitCode: 0
+    - id: typecheck
+      executable: npm
+      arguments:
+        - "run"
+        - "typecheck"
+      expectedExitCode: 0
+    - id: lint
+      executable: npm
+      arguments:
+        - "run"
+        - "lint"
+      expectedExitCode: 0
+    - id: build
+      executable: npm
+      arguments:
+        - "run"
+        - "build"
+      expectedExitCode: 0
+    - id: unit-tests
+      executable: npm
+      arguments:
+        - "run"
+        - "test:unit"
+      expectedExitCode: 0
+    - id: complete-tests
+      executable: npm
+      arguments:
+        - "test"
+      expectedExitCode: 0
+    - id: work-item-validation
+      executable: sdlc
+      arguments:
+        - "work-item"
+        - "validate"
+        - "--work-item"
+        - "WI-0003"
+        - "--json"
+      expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: planned
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
+  intent:
+    summary: "The change has three parts: adopt documents 10, 11 and 12 and work-items.json with the evidence links changed; add the precedence statement and the amendments of document 12 to the README and documents 01 to 09; add the section Changes since the review and the table of planning keys to document 11. Documents only."
+    changeTypes:
+      - documentation
+    changeIntent: maintenance
+    inputs:
+      - id: WI-0003-20000000_INPUT-REQ-001
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_001
+        purpose: "The design v3 documents and work-items.json are committed to .docs/workflows/intake/ unchanged except for the corrections, with no broken evidence link, as documents only."
+        required: true
+      - id: WI-0003-20000000_INPUT-REQ-002
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_002
+        purpose: "Documents 01 to 09 and the README state that v3 governs and carry the amendments of document 12."
+        required: true
+      - id: WI-0003-20000000_INPUT-REQ-003
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_003
+        purpose: "Document 11 has the section Changes since the review and the table from each planning key to its work item ID."
+        required: true
+    objectives:
+      - id: WI-0003-20000000_OBJ-001
+        statement: "The four design documents are committed unchanged except for the link corrections and the section of document 11, with no broken link, and nothing else is committed."
+        inputRefs:
+          - WI-0003-20000000_INPUT-REQ-001
+        testCaseRefs:
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-ADOPTED-FILES"
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-LINKS-RESOLVE"
+      - id: WI-0003-20000000_OBJ-002
+        statement: "The README and documents 01 to 09 state that v3 governs and carry the amendments of document 12, with no earlier line removed."
+        inputRefs:
+          - WI-0003-20000000_INPUT-REQ-002
+        testCaseRefs:
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-GOVERNS-STATEMENT"
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-AMENDMENT-NOTES"
+      - id: WI-0003-20000000_OBJ-003
+        statement: "Document 11 has the section \"Changes since the review\" and the table of planning keys, each fact checked against its source."
+        inputRefs:
+          - WI-0003-20000000_INPUT-REQ-003
+        testCaseRefs:
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-STATE-REREAD"
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-RELEASE-DECISION"
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-FILED-ITEMS"
+          - "WI-0003-10000000#test-case/WI-0003-10000000_TC-KEY-TABLE"
+    ownedPaths:
+      - ".docs/workflows/intake/README.md"
+      - ".docs/workflows/intake/01-pipeline-and-states.md"
+      - ".docs/workflows/intake/02-work-queue-definitions.md"
+      - ".docs/workflows/intake/03-classification-and-fit.md"
+      - ".docs/workflows/intake/04-vocabulary-gap.md"
+      - ".docs/workflows/intake/05-linking.md"
+      - ".docs/workflows/intake/06-human-questions.md"
+      - ".docs/workflows/intake/07-roadmap.md"
+      - ".docs/workflows/intake/08-evidence.md"
+      - ".docs/workflows/intake/09-module-release-loop.md"
+      - ".docs/workflows/intake/10-intake-and-hot-upgrade.md"
+      - ".docs/workflows/intake/11-intake-roadmap.md"
+      - ".docs/workflows/intake/12-integration-review.md"
+      - ".docs/workflows/intake/work-items.json"
+    nonGoals:
+      - "Change no code, test, script, schema or configuration, and do not commit the evidence folder, checks.py, SHA256SUMS or the archive's README.md."
+      - "Do not edit documents 10, 11 and 12 and work-items.json beyond the links to evidence/ in document 12 and the section of document 11; the passages the owner's decision replaces stay as the archive has them."
+      - "Do not remove or rewrite a line of the README or documents 01 to 09."
+    steps:
+      - "Precondition: work in the worktree of the context branch; rebase it onto master first if master has moved, never merge master into it. Ordering: the other open work items WI-0004 to WI-0034 are request-only and own no paths, so no ownedPaths overlap. If a work item that lands first changed a file of `.docs/workflows/intake/`, rebase, and request the paths where the content now lives with `STATE scope-request` and the wording of each criterion and test case that names the old place with `STATE amend-request`. Run `sha256sum -c SHA256SUMS` in /home/michael/src/roadmaps/vector-intake-2026-12-17 first; the request says every file matched, and a mismatch is reported, not worked around."
+      - "Adopt (WI-0003_REQ_001). Copy `10-intake-and-hot-upgrade.md`, `11-intake-roadmap.md`, `12-integration-review.md` and `work-items.json` from the archive into `.docs/workflows/intake/`. Change only the three links of document 12 to `evidence/inventory.jsonl`, `evidence/reconciliation.json` and `evidence/race.json` (line 71 and line 85 of the archive's copy) so that they no longer point to a path that is not committed, keeping the surrounding sentences; document 12 still summarizes the evidence. Do not copy the evidence folder, `checks.py`, `SHA256SUMS` or the archive's `README.md`. The instruction `node evidence/race.mjs` in the text of document 12 is not a link and stays as it is."
+      - "Amend (WI-0003_REQ_002). Add, without removing or changing a line, a short note to the README and to each of documents 01 to 09 that the v3 design (document 10) governs where it differs, with links to `10-intake-and-hot-upgrade.md` and to \"Amendments to earlier plans\" in `12-integration-review.md`. Add the replacement decision of each row of that table, in the row's words, to the documents the row names: the README (the overview) and `07-roadmap.md` (section P, prerequisites); 01, 03 and 05; `02-work-queue-definitions.md` under each of G5, G6, G11 and G12; 04 and 06; 07 and 09. The row \"Hot upgrade v2 §§8–13\" names the drafts that document 10 replaces, which are not in this repository: no note is needed. Preserve the earlier rationale: notes are additions."
+      - "Section (WI-0003_REQ_003). Append the level-two section \"Changes since the review\" to document 11 and put in it, in this order: (a) the cited work items whose state changed. Take the cited work items as the `related` entries of the archive's `evidence/reconciliation.json`, their state at the review from `evidence/inventory.jsonl` and their state now from the committed tree of the primary branch of each repository (`master`; `main` for langgraph-exec), without fetching; give the day read and, for each changed item, its repository, ID, old and new state, and the number (25 on 2026-12-17). (b) The owner's decision of 2026-12-17 and the three things it replaces; do not edit the replaced passages, the section says that it governs. (c) The sdlc work items of S03, S04 and S06 as filed: find them by the request text `Roadmap item S0n`, read what each says about releases and the push, and state that they carry the decision in the words each request supports; if a filed request only says that the push belongs to another item, say that. (d) G01 also needs llm to install without sibling checkouts: verify with `git show master:package.json` in llm that it has two `file:` dependencies, and name them. (e) D01 to D03 live in the Vector requests titled `[intake D01]` to `[intake D03]`: name their IDs. (f) The table of the 45 planning keys: key, repository, work item ID as filed or \"not filed\". Take each Vector key from the title prefix `[intake <key>]` of its request and each sdlc or llm key from the request text `Roadmap item <key>`; write no ID that you have not read. Do not use a first cell of the form `| <key> |` or `| **<key>** |`, which the archive's checks read as the roadmap's own rows."
+      - "Evidence. Record the eight cases of the test strategy in the implementation result: the five operational ones by the scratch scripts and their output under `.claude/.scratch/WI-0003/` cited by path, the three inspection ones by the sentences read. No test is marked: this work item adds no test file, and its steps require no `SDLC-TEST-CASE` marker. Run the gates of the repository after the final edit (they do not read these documents)."
+  result: null

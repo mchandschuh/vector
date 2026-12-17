@@ -1,0 +1,489 @@
+schema: https://schemas.handschuh.dev/sdlc/task-envelope/v1
+workItemId: WI-0003
+taskUid: WI-0003-10000000
+orderKey: "10000000"
+parentTaskUid: null
+taskType: test-strategy
+processingStatus: unprocessed
+title: "Define the test strategy for adopting the intake design v3 documents"
+objective: "Define the cases that prove that the design documents are adopted faithfully with no broken link, that the earlier documents carry the amendments and the precedence statement, and that document 11 holds the section \"Changes since the review\" and the table of planning keys, each checked against its source."
+references:
+  required:
+    - ".docs/work-items/WI-0003/work-item.json"
+    - ".docs/work-items/WI-0003/steps/WI-0003-10000000-test-strategy.yaml"
+    - ".docs/workflows/intake/README.md"
+    - ".docs/workflows/intake/07-roadmap.md"
+  informational:
+    - ".docs/workflows/intake/09-module-release-loop.md"
+dependsOn: []
+governance:
+  schema: https://schemas.handschuh.dev/sdlc/task-governance/v1
+  ownedPaths:
+    - ".docs/work-items/WI-0003/steps/WI-0003-10000000-test-strategy.yaml"
+  commitSubject: "WI-0003: docs(planning): adopt the intake design v3 and its roadmap"
+  commitBody:
+    requiredSections:
+      - Why
+      - What
+      - How
+      - Decisions
+      - Validation
+      - Evidence
+      - Refs
+      - Next
+  validationProcedures:
+    - id: work-item-validation
+      executable: sdlc
+      arguments:
+        - "work-item"
+        - "validate"
+        - "--work-item"
+        - "WI-0003"
+        - "--json"
+      expectedExitCode: 0
+  requiredForExecution: true
+task:
+  status: defined
+  taskSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1
+  intentSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/intent
+  resultSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/result
+  intent:
+    summary: "Eight cases for a documents-only change: five operational cases (a recorded command or scratch script run) and three inspection cases. No executable case and no marked test, because the change adds no test and no code. Each case compares the committed documents with its source: the archive, the repositories or the other documents."
+    inputs:
+      - id: WI-0003-10000000_INPUT-REQ-001
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_001
+        purpose: "Trace WI-0003_REQ_001."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-001-001
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_001_AC_001
+        purpose: "Trace WI-0003_REQ_001_AC_001."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-001-002
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_001_AC_002
+        purpose: "Trace WI-0003_REQ_001_AC_002."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-001-003
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_001_AC_003
+        purpose: "Trace WI-0003_REQ_001_AC_003."
+        required: true
+      - id: WI-0003-10000000_INPUT-REQ-002
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_002
+        purpose: "Trace WI-0003_REQ_002."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-002-001
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_002_AC_001
+        purpose: "Trace WI-0003_REQ_002_AC_001."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-002-002
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_002_AC_002
+        purpose: "Trace WI-0003_REQ_002_AC_002."
+        required: true
+      - id: WI-0003-10000000_INPUT-REQ-003
+        kind: requirement
+        ref: WI-0003#work-item.json#requirement/WI-0003_REQ_003
+        purpose: "Trace WI-0003_REQ_003."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-003-001
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_003_AC_001
+        purpose: "Trace WI-0003_REQ_003_AC_001."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-003-002
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_003_AC_002
+        purpose: "Trace WI-0003_REQ_003_AC_002."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-003-003
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_003_AC_003
+        purpose: "Trace WI-0003_REQ_003_AC_003."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-003-004
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_003_AC_004
+        purpose: "Trace WI-0003_REQ_003_AC_004."
+        required: true
+      - id: WI-0003-10000000_INPUT-AC-003-005
+        kind: acceptanceCriterion
+        ref: WI-0003#work-item.json#acceptance-criterion/WI-0003_REQ_003_AC_005
+        purpose: "Trace WI-0003_REQ_003_AC_005."
+        required: true
+    requirements:
+      - id: REQ-001
+        kind: requirement
+        statement: "The design v3 documents and work-items.json are committed to .docs/workflows/intake/ unchanged except for the corrections, with no broken evidence link, as documents only."
+        inputRefs:
+          - WI-0003-10000000_INPUT-REQ-001
+        required: true
+      - id: REQ-001-AC-001
+        kind: acceptanceCriterion
+        statement: "The four files are identical to the archive's except for the added section in 11 and the changed links in 12."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-001-001
+        required: true
+      - id: REQ-001-AC-002
+        kind: acceptanceCriterion
+        statement: "No link of document 12 points to the uncommitted evidence folder, and every relative link of the directory resolves."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-001-002
+        required: true
+      - id: REQ-001-AC-003
+        kind: acceptanceCriterion
+        statement: "The evidence folder is not committed and only .docs/workflows/intake/ and the records of this work item change."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-001-003
+        required: true
+      - id: REQ-002
+        kind: requirement
+        statement: "Documents 01 to 09 and the README state that v3 governs and carry the amendments of document 12."
+        inputRefs:
+          - WI-0003-10000000_INPUT-REQ-002
+        required: true
+      - id: REQ-002-AC-001
+        kind: acceptanceCriterion
+        statement: "The README and documents 01 to 09 state that v3 governs and link to document 10 and to the amendments of document 12."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-002-001
+        required: true
+      - id: REQ-002-AC-002
+        kind: acceptanceCriterion
+        statement: "Each document named by a row of the amendments table states that row's replacement decision, and no earlier line is removed."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-002-002
+        required: true
+      - id: REQ-003
+        kind: requirement
+        statement: "Document 11 has the section Changes since the review and the table from each planning key to its work item ID."
+        inputRefs:
+          - WI-0003-10000000_INPUT-REQ-003
+        required: true
+      - id: REQ-003-AC-001
+        kind: acceptanceCriterion
+        statement: "The section gives the reading day and the cited work items whose state changed, with their number (25 on 2026-12-17)."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-003-001
+        required: true
+      - id: REQ-003-AC-002
+        kind: acceptanceCriterion
+        statement: "The section states the owner's decision on automated releases and the three passages it replaces."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-003-002
+        required: true
+      - id: REQ-003-AC-003
+        kind: acceptanceCriterion
+        statement: "The section names the sdlc work items of S03, S04 and S06 and says they carry the decision."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-003-003
+        required: true
+      - id: REQ-003-AC-004
+        kind: acceptanceCriterion
+        statement: "The section states the llm installation condition of G01 and names the requests of D01 to D03."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-003-004
+        required: true
+      - id: REQ-003-AC-005
+        kind: acceptanceCriterion
+        statement: "Document 11 has one row per planning key with the work item ID as filed, or not filed."
+        inputRefs:
+          - WI-0003-10000000_INPUT-AC-003-005
+        required: true
+    invariants:
+      - id: WI-0003-10000000_INV-001
+        statement: "The cases run on local files and local Git repositories only: no network, no provider, no HOME or user configuration, and the repository's own `.docs` data is read only as the thing under inspection. A check script lives under `.claude/.scratch/WI-0003/` and is never committed. Cases that compare with the archive read it at /home/michael/src/roadmaps/vector-intake-2026-12-17 and never write there."
+        inputRefs:
+          - "WI-0003-10000000_INPUT-REQ-001"
+          - "WI-0003-10000000_INPUT-REQ-002"
+          - "WI-0003-10000000_INPUT-REQ-003"
+        required: true
+    objectives:
+      - id: WI-0003-10000000_OBJ-001
+        statement: "The design v3 documents and work-items.json are committed to .docs/workflows/intake/ unchanged except for the corrections, with no broken evidence link, as documents only."
+        inputRefs:
+          - "WI-0003-10000000_INPUT-REQ-001"
+          - "WI-0003-10000000_INPUT-AC-001-001"
+          - "WI-0003-10000000_INPUT-AC-001-002"
+          - "WI-0003-10000000_INPUT-AC-001-003"
+        requirementRefs:
+          - "REQ-001"
+          - "REQ-001-AC-001"
+          - "REQ-001-AC-002"
+          - "REQ-001-AC-003"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+      - id: WI-0003-10000000_OBJ-002
+        statement: "Documents 01 to 09 and the README state that v3 governs and carry the amendments of document 12."
+        inputRefs:
+          - "WI-0003-10000000_INPUT-REQ-002"
+          - "WI-0003-10000000_INPUT-AC-002-001"
+          - "WI-0003-10000000_INPUT-AC-002-002"
+        requirementRefs:
+          - "REQ-002"
+          - "REQ-002-AC-001"
+          - "REQ-002-AC-002"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+      - id: WI-0003-10000000_OBJ-003
+        statement: "Document 11 has the section Changes since the review and the table from each planning key to its work item ID."
+        inputRefs:
+          - "WI-0003-10000000_INPUT-REQ-003"
+          - "WI-0003-10000000_INPUT-AC-003-001"
+          - "WI-0003-10000000_INPUT-AC-003-002"
+          - "WI-0003-10000000_INPUT-AC-003-003"
+          - "WI-0003-10000000_INPUT-AC-003-004"
+          - "WI-0003-10000000_INPUT-AC-003-005"
+        requirementRefs:
+          - "REQ-003"
+          - "REQ-003-AC-001"
+          - "REQ-003-AC-002"
+          - "REQ-003-AC-003"
+          - "REQ-003-AC-004"
+          - "REQ-003-AC-005"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+    nonGoals:
+      - "Do not plan an executable test or a marked test: the work item adds no code and no test file."
+      - "Do not judge the design's content, only that it is adopted, amended and reported as the request says."
+  result:
+    status: defined
+    testCases:
+      - id: WI-0003-10000000_TC-ADOPTED-FILES
+        title: "the four adopted files equal the archive except for the permitted corrections, and nothing else changes"
+        type: operational
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_001_AC_001 and WI-0003_REQ_001_AC_003: the adoption is faithful and stays within documents."
+        procedure:
+          executionMode: operational
+          target: "the committed tree of the context branch against the archive and against master"
+          steps:
+            - "Run `sha256sum -c SHA256SUMS` in /home/michael/src/roadmaps/vector-intake-2026-12-17 and record that it passes, so that the source is the one the request names."
+            - "Compare `.docs/workflows/intake/10-intake-and-hot-upgrade.md` and `.docs/workflows/intake/work-items.json` with the archive's files byte for byte (`cmp`), and `diff` `.docs/workflows/intake/11-intake-roadmap.md` and `.docs/workflows/intake/12-integration-review.md` against the archive's files."
+            - "Run `git diff --name-status master...HEAD` in the context worktree."
+          command: "cmp, diff and git diff --name-status, recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "Documents 10 and work-items.json are identical, 11 differs only by added lines, and 12 differs only in the links to evidence/."
+        passCriteria: "`sha256sum -c` exits 0. `cmp` of 10 and of work-items.json exits 0. The diff of 11 holds no removed or changed line, and every added line lies in the section \"Changes since the review\". The diff of 12 holds only changed lines that contain `evidence/inventory.jsonl`, `evidence/reconciliation.json` or `evidence/race.json`, and no other line. `git diff --name-status master...HEAD` lists the four adopted files as A, the README and documents 01 to 09 as M, and otherwise only paths under `.docs/work-items/WI-0003/`; it lists no path under an `evidence/` directory and none under `src/`, `tests/`, `scripts/` or `schemas/`. An adoption that also rewrote passages of 10, 11 or 12, or that committed the evidence folder, fails."
+        evidenceTier: operational
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+        limitations:
+          - "Needs the archive at its path on this machine; the case compares with it and does not prove that the archive itself is complete."
+      - id: WI-0003-10000000_TC-LINKS-RESOLVE
+        title: "every relative link of the intake documents resolves, and a copy with the old evidence links is rejected"
+        type: operational
+        requirementLevel: required
+        purpose: "Negative case for WI-0003_REQ_001_AC_002: no link is broken, and the check can fail."
+        procedure:
+          executionMode: operational
+          target: "every relative Markdown link of the `.md` files of .docs/workflows/intake/"
+          steps:
+            - "Write a script under .claude/.scratch/WI-0003/ that reads every `.md` file of `.docs/workflows/intake/`, takes each inline link target that is not `http://`, `https://`, `mailto:` or a bare `#fragment`, removes a `#fragment`, and reports each target that is not a file of the directory relative to the linking file. Run it on the context worktree."
+            - "Run the same script on a scratch copy of the directory in which document 12 is replaced by the archive's original."
+          command: "the scratch link-check script, run twice, output recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "The script exits 0 on the committed directory and non-zero on the copy."
+        passCriteria: "On the committed directory the script exits 0 and reports no unresolved link. On the copy with the archive's document 12 it exits non-zero and names `evidence/inventory.jsonl`, `evidence/reconciliation.json` and `evidence/race.json`. An adoption that kept one of the three links to evidence/ fails the first run; a script that does not check existence fails the second."
+        evidenceTier: operational
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+        limitations:
+          - "Checks files, not anchors, and not external https links."
+      - id: WI-0003-10000000_TC-GOVERNS-STATEMENT
+        title: "the README and documents 01 to 09 each state that v3 governs and link to it"
+        type: inspection
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_002_AC_001: the precedence is stated in every earlier document."
+        procedure:
+          executionMode: inspection
+          target: ".docs/workflows/intake/README.md and .docs/workflows/intake/01 to 09"
+          steps:
+            - "For each of the ten files, read the statement the implementation added and record its text."
+            - "Check that each statement contains a Markdown link to `10-intake-and-hot-upgrade.md` and one to `12-integration-review.md` whose text or surrounding sentence names \"Amendments to earlier plans\"."
+          command: "inspection recorded in the implementation result, with a grep over the ten files under .claude/.scratch/WI-0003/"
+        expectedOutcome: "Ten files state that v3 governs where they differ and point to document 12."
+        passCriteria: "All ten files, 08 included, contain a sentence that says the v3 design governs where the document differs from it, a link to document 10 and a link to document 12 that names \"Amendments to earlier plans\". A statement missing from any one file (for example only the README, or only the documents that a table row names) fails."
+        evidenceTier: inspection
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+        limitations:
+          - "Whether the statement is clear to a reader is a judgment of the reviewer."
+      - id: WI-0003-10000000_TC-AMENDMENT-NOTES
+        title: "each document named by an amendments row carries that row's decision, and no earlier line is removed"
+        type: inspection
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_002_AC_002: every amendment of document 12 reaches the documents it names, and the earlier rationale is kept."
+        procedure:
+          executionMode: inspection
+          target: "the rows of the table \"Amendments to earlier plans\" in document 12 against the README and documents 01 to 09"
+          steps:
+            - "For each row of the table, take the replacement decision text of the row and search for it in each document the row names: the README and 07 (overview and prerequisites), 01, 03 and 05, 02 (under each heading G5, G6, G11 and G12), 04 and 06, 07 and 09."
+            - "Run `git diff --numstat master...HEAD -- <the README and documents 01 to 09>` and record the number of removed lines of each file."
+          command: "grep for each row's text and git diff --numstat, output recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "Each named document and section holds its row's text, and no earlier file has a removed line."
+        passCriteria: "Each of the five rows that names material of the directory has its replacement-decision text in every document it names, and in 02 under each of the four headings G5, G6, G11 and G12 (so four hits, not one). `git diff --numstat` shows 0 removed lines for the README and each of 01 to 09. A note added to only some of the documents of a row, to only one of the four headings of 02, or one that replaces the earlier text instead of adding to it, fails. The sixth row, \"Hot upgrade v2 §§8–13\", names material outside this directory and needs no note."
+        evidenceTier: inspection
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+        limitations:
+          - "The case checks that the decision is stated where the row says; it does not judge whether the earlier text is still consistent with it."
+      - id: WI-0003-10000000_TC-STATE-REREAD
+        title: "the cited work items whose state changed are listed, and their number is the one a fresh reading gives"
+        type: operational
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_003_AC_001: the section reports the real current state, not a copied number."
+        procedure:
+          executionMode: operational
+          target: "the section \"Changes since the review\" against the archive's reconciliation and inventory and the primary branches of the four repositories"
+          steps:
+            - "Write a script under .claude/.scratch/WI-0003/ that takes every work item named in `related` of /home/michael/src/roadmaps/vector-intake-2026-12-17/evidence/reconciliation.json, reads its state at the review from /home/michael/src/roadmaps/vector-intake-2026-12-17/evidence/inventory.jsonl, and reads its state now from the committed tree of the primary branch of its repository (vector (/home/michael/src/personal/vector, master), sdlc (/home/michael/src/github/sdlc, master), llm (/home/michael/src/github/llm, master), langgraph-exec (/home/michael/src/github/langgraph-exec, main)): `status` of its work-item.json, or `request` or `withdrawn` for a request-only item. It prints each item whose state differs and their number."
+            - "Compare the script's list and number with the section."
+          command: "the scratch script, output recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "The section lists the same items and the same number as the script."
+        passCriteria: "The set of IDs (with repository), old state and new state in the section equals the script's set exactly, and the stated number equals the script's number: 25 when the script runs on 2026-12-17. The section states the day it was read. A section that lists a subset, an item whose state did not change, or a number without the list fails. If the script is run on a later day and prints another number, the section states the number of the reading it records and the result cites the script output of that reading."
+        evidenceTier: operational
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+          - "FIX-REPOS"
+        limitations:
+          - "Reads local checkouts of the repositories without fetching, so remote commits not yet pulled are not seen."
+      - id: WI-0003-10000000_TC-RELEASE-DECISION
+        title: "the section states the owner's release decision and the three passages it replaces"
+        type: inspection
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_003_AC_002: the decision and what it replaces are explicit, while the replaced text stays in place."
+        procedure:
+          executionMode: inspection
+          target: "the section \"Changes since the review\" of document 11 and the passages it names"
+          steps:
+            - "Read the section and list the sentences that state the decision and each replaced passage."
+            - "Find each named passage in document 11 (the S04 row's \"Human-driven initially\", the sentence that requires S09 for automated publication, and R1) and confirm that it is still there unchanged (no removed line in `diff` of document 11 against the archive)."
+          command: "inspection recorded in the implementation result, with the quoted sentences"
+        expectedOutcome: "The decision and all three replacements are stated, and the replaced text is unchanged."
+        passCriteria: "The section states that releases are automated and pushed to the Git remote by default, dated 2026-12-17, with configurable checks that can block them, and states for each of the three (\"Human-driven initially\" in S04; the order in which S09 must come before automated publication; R1 as the only route to a remote) that the decision replaces it. A section that states the decision but names only one or two replacements fails. The diff of document 11 against the archive holds no removed line."
+        evidenceTier: inspection
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+        limitations:
+          - "The wording of the decision is the owner's; the case checks that it is present and complete, not that it is wise."
+      - id: WI-0003-10000000_TC-FILED-ITEMS
+        title: "the sdlc items of S03, S04 and S06, the G01 condition and the D01 to D03 requests are stated and correct"
+        type: inspection
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_003_AC_003 and WI-0003_REQ_003_AC_004: each fact of the section matches its source."
+        procedure:
+          executionMode: inspection
+          target: "the section \"Changes since the review\" against the primary branches of sdlc, llm and Vector"
+          steps:
+            - "In sdlc, find the requests whose text names `Roadmap item S03`, `S04` and `S06` of Vector's intake roadmap (WI-0340, WI-0341 and WI-0343 on 2026-12-17) and read what each says about releases, the push and the owner's decision."
+            - "In llm, run `git show master:package.json` and count the `file:` dependencies. In Vector, find the requests titled `[intake D01]`, `[intake D02]` and `[intake D03]` (WI-0004, WI-0005 and WI-0006 on 2026-12-17)."
+          command: "git show and grep on the primary branches, output recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "The section names the right sdlc items, the two file: dependencies of llm and the three Vector requests."
+        passCriteria: "The section names for each of S03, S04 and S06 an sdlc work item whose request names that planning key, and what it says about the decision is what that request says (where a filed request only says that the push is another item's, the section says so rather than claiming more). It states that llm's `package.json` has two `file:` dependencies and that G01 needs llm to install without sibling checkouts, and it names the Vector requests of D01, D02 and D03 by ID. A wrong ID, a key named by no request, or a dependency count other than the one `git show` gives fails."
+        evidenceTier: inspection
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+          - "FIX-REPOS"
+        limitations:
+          - "IDs are those of 2026-12-17; the case reads the primary branches on the day of the commit."
+      - id: WI-0003-10000000_TC-KEY-TABLE
+        title: "the table has one row per planning key, and each ID names a request that carries that key"
+        type: operational
+        requirementLevel: required
+        purpose: "Positive case for WI-0003_REQ_003_AC_005, with a negative check on the IDs: no key is missing and no ID is invented."
+        procedure:
+          executionMode: operational
+          target: "the table of document 11 against `work-items.json` and the requests of the four repositories"
+          steps:
+            - "Write a script under .claude/.scratch/WI-0003/ that parses the table of document 11 and takes the 45 keys of `work-items.json`."
+            - "For each row with an ID, read the request of that ID on the primary branch of its repository (vector (/home/michael/src/personal/vector, master), sdlc (/home/michael/src/github/sdlc, master), llm (/home/michael/src/github/llm, master), langgraph-exec (/home/michael/src/github/langgraph-exec, main)) and check that its title carries `[intake <key>]` or its text names `Roadmap item <key>`."
+          command: "the scratch script, output recorded under .claude/.scratch/WI-0003/"
+        expectedOutcome: "45 rows, one per key, each ID backed by a request that carries its key."
+        passCriteria: "The set of keys in the table equals the 45 keys of `work-items.json` and no key occurs twice. Every row either has an ID whose request on that repository's primary branch carries the row's key, or says \"not filed\"; the 31 Vector keys D01 to D03 and V01 to V28 map to WI-0004 to WI-0034 as their titles say. A missing key, an ID whose request does not exist or carries another key, or an empty cell fails. The script exits 0."
+        evidenceTier: operational
+        fixtureRefs:
+          - "FIX-ARCHIVE"
+          - "FIX-REPOS"
+        limitations:
+          - "Only requests that are filed on the day of the commit are in the table; later filings are not."
+    fixtures:
+      - id: FIX-ARCHIVE
+        name: archive
+        purpose: "The archive the request names, read only: documents 10 to 12, work-items.json, SHA256SUMS, evidence/reconciliation.json and evidence/inventory.jsonl."
+        setup: "None: the archive is at /home/michael/src/roadmaps/vector-intake-2026-12-17 on this machine."
+        teardown: Nothing to remove; scratch scripts and output stay under .claude/.scratch/WI-0003/.
+        sourceRefs:
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_001"
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_002"
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_003"
+      - id: FIX-REPOS
+        name: repository-primary-branches
+        purpose: "The committed trees of the primary branches of the four repositories, read with local Git commands and no fetch."
+        setup: "None: the repositories are the checkouts registered on this machine: vector (/home/michael/src/personal/vector, master), sdlc (/home/michael/src/github/sdlc, master), llm (/home/michael/src/github/llm, master), langgraph-exec (/home/michael/src/github/langgraph-exec, main)."
+        teardown: Nothing to remove; scratch scripts and output stay under .claude/.scratch/WI-0003/.
+        sourceRefs:
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_001"
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_002"
+          - "WI-0003#work-item.json#requirement/WI-0003_REQ_003"
+    coverage:
+      - id: COV-001
+        requirementRefs:
+          - "REQ-001"
+          - "REQ-001-AC-001"
+          - "REQ-001-AC-002"
+          - "REQ-001-AC-003"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+        objectiveRefs:
+          - WI-0003-10000000_OBJ-001
+        testCaseRefs:
+          - "WI-0003-10000000_TC-ADOPTED-FILES"
+          - "WI-0003-10000000_TC-LINKS-RESOLVE"
+        rationale: "The files equal the archive apart from the corrections, nothing else changes, and no link is broken."
+      - id: COV-002
+        requirementRefs:
+          - "REQ-002"
+          - "REQ-002-AC-001"
+          - "REQ-002-AC-002"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+        objectiveRefs:
+          - WI-0003-10000000_OBJ-002
+        testCaseRefs:
+          - "WI-0003-10000000_TC-GOVERNS-STATEMENT"
+          - "WI-0003-10000000_TC-AMENDMENT-NOTES"
+        rationale: "The precedence statement is in all ten files, and each amendment row reaches its documents."
+      - id: COV-003
+        requirementRefs:
+          - "REQ-003"
+          - "REQ-003-AC-001"
+          - "REQ-003-AC-002"
+          - "REQ-003-AC-003"
+          - "REQ-003-AC-004"
+          - "REQ-003-AC-005"
+        invariantRefs:
+          - WI-0003-10000000_INV-001
+        objectiveRefs:
+          - WI-0003-10000000_OBJ-003
+        testCaseRefs:
+          - "WI-0003-10000000_TC-STATE-REREAD"
+          - "WI-0003-10000000_TC-RELEASE-DECISION"
+          - "WI-0003-10000000_TC-FILED-ITEMS"
+          - "WI-0003-10000000_TC-KEY-TABLE"
+        rationale: "Each part of the section and the table is checked against its source."
+    minimumRequiredTestCaseRefs:
+      - "WI-0003-10000000_TC-ADOPTED-FILES"
+      - "WI-0003-10000000_TC-LINKS-RESOLVE"
+      - "WI-0003-10000000_TC-GOVERNS-STATEMENT"
+      - "WI-0003-10000000_TC-AMENDMENT-NOTES"
+      - "WI-0003-10000000_TC-STATE-REREAD"
+      - "WI-0003-10000000_TC-RELEASE-DECISION"
+      - "WI-0003-10000000_TC-FILED-ITEMS"
+      - "WI-0003-10000000_TC-KEY-TABLE"
+    recommendedTestCaseRefs: []
+    evidenceLimitations:
+      - "The strategy defines procedures and expected outcomes. It does not claim that any check has run or passed."
+      - "The operational cases read local checkouts and the archive on this machine; they do not prove the state of any remote."
