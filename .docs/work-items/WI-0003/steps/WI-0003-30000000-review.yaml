@@ -4,7 +4,7 @@ taskUid: WI-0003-30000000
 orderKey: "30000000"
 parentTaskUid: WI-0003-20000000
 taskType: review
-processingStatus: unprocessed
+processingStatus: processing_completed
 title: "Review the adoption of the intake design v3 documents"
 objective: "Independently review the WI-0003 implementation before merge against its requirements, non-goals and test strategy."
 references:
@@ -44,7 +44,7 @@ governance:
       expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: complete
   taskSchema: https://schemas.handschuh.dev/sdlc/task-review/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/result
@@ -96,4 +96,126 @@ task:
         ref: .docs/work-items/WI-0003/steps/WI-0003-10000000-test-strategy.yaml
         purpose: Check each test case against its recorded evidence.
         required: true
-  result: null
+  result:
+    status: complete
+    decision: accepted
+    summary: >-
+      Reviewed branch tip 8391d2dc5d2a3d4a9d32e80a4134703c113f3296 against master e3bf545. The change adopts documents 10, 11, 12 and
+      work-items.json of the archive, adds a v3-governs note and the amendment rows of document 12 to the README and documents 01 to 09, and
+      appends the section "Changes since the review" and the key table to document 11. Every requirement and acceptance criterion holds,
+      the reviewer recomputed the 26 changed work items and the 45-row key table independently and they equal the document, the six gates
+      run by the reviewer through STATE gate-run exit 0, and the trace has 30 rows, 0 gaps. No high finding.
+    actor:
+      id: sdlc-reviewer
+      role: reviewer
+      authorityRef: repository-local-review-policy
+    criteriaEvaluations:
+      - criterionRef: '#criterion/CRIT-001'
+        status: satisfied
+        summary: >-
+          sha256sum -c SHA256SUMS in the archive passes. cmp of 10-intake-and-hot-upgrade.md and work-items.json with the archive exits 0.
+          diff of 11 against the archive has no removed or changed line (120 added lines, all in the section that starts at line 214). diff of 12
+          has exactly two changed lines (71 and 85) and each only turns a link to evidence/inventory.jsonl, evidence/reconciliation.json or
+          evidence/race.json into plain text that says the file is in the archive and not committed. A reviewer script found 107 relative
+          Markdown links in the .md files of .docs/workflows/intake/ and 0 unresolved. git diff --name-status master...HEAD lists the four
+          adopted files as A, the README and 01 to 09 as M, and otherwise only the records of WI-0003; no evidence folder, checks.py,
+          SHA256SUMS or archive README, and no path under src/, tests/, scripts/ or schemas/.
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-002'
+        status: satisfied
+        summary: >-
+          The README and each of 01 to 09, 08 included, hold the sentence "The v3 design governs. Where this document differs from the v3 design,
+          [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs", with a link to 12-integration-review.md that names
+          "Amendments to earlier plans". The replacement-decision text of each of the five rows of that table that names material of the directory
+          is the cell of document 12 word for word plus a closing period, and stands in the documents the row names (README and 07 "P. Prerequisites"; 01, 03, 05; 04, 06;
+          07, 09) and under each of G5, G6, G11 and G12 of 02. git diff --numstat master...HEAD shows 0 removed lines for the README and each of 01
+          to 09. The sixth row names drafts outside this repository and has no note, as the strategy says.
+        evidenceRefs:
+          - EVID-001
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-003'
+        status: satisfied
+        summary: >-
+          Second execution (reviewer-reread.py, my own script written after reading the implementer's, so the method is the same and only the execution is separate): 131 cited work items (98 sdlc, 26 llm, 5 langgraph-exec,
+          2 vector, the reconciliation status equal to the inventory status for every one), 26 whose state now differs from the inventory, and
+          the 26 rows of the section equal that set exactly. sdlc master 3f1419d6 was merged at 13:57:55 -0500 and the planning commit 048e62e is
+          13:49:29 -0500, which supports the section's statement that the reading of the planning commit gives the 25 of the request and that sdlc
+          WI-0270 is the 26th. Literal gap, judged: WI-0003_REQ_003_AC_001 says the number is 25 for the reading of 2026-12-17 and TC-STATE-REREAD says 25 when the script runs on 2026-12-17; a later reading of the same day gives 26, so the literal number is not met, and the section states 26 for the reading and 25 for the planning commit with the reason (FIND-002). Literal gap, judged: WI-0003_REQ_003_AC_003 says S03, S04 and S06 as filed in sdlc carry the decision; the section says that only WI-0343 (S06) carries it and that WI-0340 and WI-0341 leave the push to S04 and S06, which is what their requests say and what TC-FILED-ITEMS requires ("says so rather than claiming more"); it names the sdlc item of each, so I accept it as met in substance and treat the criterion's wording as stale. Key table (reviewer-keys.py): 45 rows, the key set equals the 45 keys of work-items.json with no repeat, each ID
+          names a request or work item that carries [intake <key>] or "Roadmap item <key>", no request in the four repositories carries G01 to
+          G03, and no key is filed twice. The WI-0343 quotation, WI-0343's dependency on S03, S04, WI-0172 and WI-0218 and its statement that
+          S09 is not a prerequisite, WI-0341's "The command itself never pushes. Automatic release and push are S06.", and the D01 to D03 placement
+          sentences of WI-0004, WI-0005 and WI-0006 are as the requests have them. llm master package.json has the two file: dependencies named
+          and langgraph-exec main has "llm": "file:../llm". The three replaced passages of document 11 exist at lines 111 and 118 and under R1 (line 65)
+          and are unchanged. One sentence about WI-0340 is imprecise (FIND-001).
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs:
+          - '#finding/WI-0003-30000000_FIND-001'
+          - '#finding/WI-0003-30000000_FIND-002'
+    findings:
+      - id: WI-0003-30000000_FIND-001
+        severity: advisory
+        status: waived
+        message: >-
+          Lesser. Document 11, section "S03, S04 and S06 as filed in sdlc", row S03, says WI-0340 "does not mention automation or the push" in the same
+          cell that quotes its scope limit "No commit, tag or push (S04, S06)", which does mention the push (as excluded). The facts are right; the
+          sentence should say that the request mentions the push only to exclude it. Not pursued: one sentence in a design document, no reader can be
+          misled about what WI-0340 does, and a later edit of document 11 can correct it.
+        requestedChange: Say that WI-0340 mentions the push only in its scope limit, to exclude it.
+        criterionRefs:
+          - '#criterion/CRIT-003'
+        affectedRefs:
+          - .docs/workflows/intake/11-intake-roadmap.md
+        evidenceRefs:
+          - EVID-001
+      - id: WI-0003-30000000_FIND-002
+        severity: advisory
+        status: waived
+        message: >-
+          Lesser. WI-0003_REQ_003_AC_001 states the number 25 for the reading of 2026-12-17, but a reading later that day gives 26 (sdlc WI-0270 merged
+          at 13:57:55 -0500, after the planning commit). The implementer stated both numbers and the reason in the section instead of an untrue number,
+          and TC-STATE-REREAD allows the section to state the number of the reading it records only for a run on a later day, while its pass criterion literally says 25 for a run on 2026-12-17; the run here was on the same day, so both the criterion and the case have this literal gap. I judge it met in substance because the section is truthful and says why. The criterion could
+          have been amended with STATE amend-request. Not pursued: the document is truthful; amending a satisfied criterion
+          afterwards adds no value.
+        criterionRefs:
+          - '#criterion/CRIT-003'
+        affectedRefs:
+          - .docs/work-items/WI-0003/work-item.json
+        evidenceRefs:
+          - EVID-001
+    evidence:
+      - id: EVID-001
+        kind: diff
+        ref: WI-0003-20000000#result/implementation
+        claim: The diff of master...HEAD and the implementation result match the requirements, scope and non-goals; archive comparisons were redone by the reviewer (cmp, diff, sha256sum -c).
+        tier: inspection
+        source: agent
+      - id: EVID-002
+        kind: validation
+        ref: .claude/.scratch/WI-0003/reviewer-gates-summary.txt
+        claim: >-
+          The six gates passed on 8391d2d through STATE gate-run (reviewer-gate-1..6.txt): typecheck, lint, build, test:unit (175 files, 899 passed),
+          npm test (212 files passed and 1 skipped; 1037 tests passed and 4 skipped). sdlc work-item validate (valid true), STATE validate (valid true)
+          and sdlc task validate pass. sdlc work-item trace: 30 rows, 0 gaps, 0 unresolved references. The recounts are in reviewer-reread-output.txt and reviewer-keys.py.
+        tier: integration
+        source: agent
+    limitations:
+      - The scratch outputs are removed with the worktree; the figures that matter are in this record.
+      - The state now is read from local checkouts without a fetch (vector e3bf545, sdlc 3f1419d6, llm 79df789, langgraph-exec d4844b3); it does not prove the state of any remote, and the count can change on a later day.
+      - langgraph-exec WI-0007 (planned, work-item/v2, "Define schema-first YAML configuration and propose the llm.chat node") is on main and is not in the inventory of the archive, as the implementer observed (the reviewer checked it); document 12 is left as the archive has it.
+      - The case procedures are operational or inspection; no marked test exists or is required, and no test would fail if a sentence of the documents changed. The reviewer ran the content checks instead (cmp, diff, link and key-table scripts) and did not mutate a copy to prove that they can fail beyond the implementer's recorded negative run (the archive's document 12 gives exit 1 naming the three evidence links).
+      - The implementer set the test strategy status to awaiting-review in its commit although that file is not in the task ownedPaths; the lifecycle prescribes it and the reviewer completes it here.
+      - sdlc work-item merge-check is not registered in this sdlc build (Unknown arguments), so no merge-check result exists.
+      - .docs/repository-guidelines.md does not exist on master, so no escalation area applies.
+      - The review does not judge the content of the design, only its faithful adoption and the facts of the new section that the repositories can confirm.
+    nonClaims:
+      - This decision does not approve deployment, remote publication or production readiness.
+      - This decision does not approve the content of the intake design.
+      - This decision does not mutate the lifecycle of the implementation task beyond the statuses set in the same commit.
+    executionReceipt:
+      executionId: WI-0003-30000000_EXEC-REVIEW-001
+      status: succeeded

@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0003",
-  "status": "active",
+  "status": "complete",
   "title": "[intake 00] Adopt the intake and hot-upgrade design v3 and its roadmap",
   "type": "documentation",
   "priority": "high",
