@@ -1,5 +1,7 @@
 # Evidence
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+
 What this plan rests on, and what it does not know. Read on 2026-12-12 at the commits named in
 [README.md](README.md). Citation prefixes: none for this repository, `sdlc:` for the sdlc repository,
 `habits:` for `vector-module-habits`.

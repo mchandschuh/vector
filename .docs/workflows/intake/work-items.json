@@ -1,0 +1,1835 @@
+[
+  {
+    "key": "V01",
+    "decision": "extend",
+    "evidence": "Retain stale-entry and terminal-target regressions. Extract the pure claim decision. In PostgreSQL race claim, reconcile and expiry with a barrier, then reverse the contenders. Require zero lock cycles, duplicate live claims or skipped valid followers. Capture queue wait and lock-wait samples.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M1",
+    "repository": "vector",
+    "scope": "Review queue ownership, admit the smallest deterministic core invocation and run a harmless domain follow-up through the actual queue. Confirm repository-independent targeting and per-definition failure codes",
+    "dependencies": "Existing queue"
+  },
+  {
+    "key": "V02",
+    "decision": "extend",
+    "evidence": "On concurrent identical submits require one item, original and receipt, a stable response and zero partial writes. Change the payload with the same key and require conflict. Record accepted latency, bytes and operation ID. Use the existing mutation receipt lock.",
+    "related": [],
+    "gate": "M1",
+    "repository": "vector",
+    "scope": "Implement submit, input fingerprint, durable original, intake-item schema, receipt and status. Parallel same-key writes converge. Different bytes conflict",
+    "dependencies": "None"
+  },
+  {
+    "key": "V03",
+    "decision": "extend",
+    "evidence": "Predeclare sorted locks and recheck the full read set. Inject failure after every planned write and before commit. Require all or none of output, provenance, required edges, transition and receipt. Replay after a lost acknowledgement must return the same effect.",
+    "related": [],
+    "gate": "M1",
+    "repository": "vector",
+    "scope": "Use explicit type, current schema and exact references. Persist record, provenance, required links and final item transition through the mutation service. Fail injection leaves no partial success",
+    "dependencies": "V01, V02"
+  },
+  {
+    "key": "V04",
+    "decision": "extend",
+    "evidence": "Start the shared benchmark and acceptance fixture here. Verify zero premature claims, one completed downstream effect per eligible output and no lost late subscriber. Expire a worker between validation and commit. Its result must write nothing. Keep serial and contested raw results.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0001",
+        "status": "complete"
+      },
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M1",
+    "repository": "vector",
+    "scope": "Guard raw events, rediscover through linked item, resolve exact output version, record downstream disposition and consumer effect key. Demonstrate crash recovery and a late subscriber",
+    "dependencies": "V03"
+  },
+  {
+    "key": "V05",
+    "decision": "extend",
+    "evidence": "Keep Vector questions independent of the sdlc inbox. Race two equivalent gaps, a late answer and a capability change. Assert one open membership per requirement, zero leases on waits and exactly one valid transition.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0205",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0206",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0311",
+        "status": "planned"
+      }
+    ],
+    "gate": "M2",
+    "repository": "vector",
+    "scope": "Implement normalize, rule match, questions, holds, gap joining and scoped resume. Rejected and malformed input remain visible. No lease stays open on a wait",
+    "dependencies": "V04"
+  },
+  {
+    "key": "V06",
+    "decision": "extend",
+    "evidence": "Use a scripted provider and deterministic decision tests. Capture fit precision, abstention, wrong automatic decisions, token counts, latency and observed cost from the same labeled corpus. A cancelled or over-budget run has zero writes. Live evaluation is separate.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0007",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0031",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0033",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0035",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0036",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0037",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0040",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0042",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0052",
+        "status": "complete"
+      }
+    ],
+    "gate": "M2",
+    "repository": "vector",
+    "scope": "Integrate one structured classification, schema validation, runner policy, evidence and direct-run telemetry. Shadow against labeled cases. Keep deterministic fallback",
+    "dependencies": "V05, L01 only for updated llm"
+  },
+  {
+    "key": "V07",
+    "decision": "extend",
+    "evidence": "Test endpoint deletion and cardinality changes between proposal and apply. Reject unauthorized edges, show accepted versus reviewed proposals, and preserve the original output across enrichment.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0036",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0040",
+        "status": "active"
+      }
+    ],
+    "gate": "M2",
+    "repository": "vector",
+    "scope": "Resolve suggested links through declared predicates and human review. Reject policy violations. Enrich an existing output after a field gap without recreating it",
+    "dependencies": "V05"
+  },
+  {
+    "key": "V08",
+    "decision": "extend",
+    "evidence": "Compare committed ref snapshots in a pure function. Check late annotation, same-commit retag, moved branch, missing tag and multiple sources. Repeated identical inputs produce one decision and no new release. Report scan lag.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0138",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0191",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0281",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0283",
+        "status": "complete"
+      }
+    ],
+    "gate": "M3",
+    "repository": "vector",
+    "scope": "Register source and baseline, validate identity, scan annotated tags on demand and report independent request and release status. Prove late tag detection and retag quarantine",
+    "dependencies": "None for reads, S01 for configured branch support"
+  },
+  {
+    "key": "V09",
+    "decision": "extend",
+    "evidence": "Give observation a read-only identity and independent capacity budget. Serialize source cursors. Coalesce 100 repeated wakes into one logical promotion and show another source progresses under load. Measure readiness lag and scan cost.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0191",
+        "status": "complete"
+      }
+    ],
+    "gate": "M3",
+    "repository": "vector",
+    "scope": "Add durable scheduled host definitions, capability and authority checks, jitter and startup catch-up. Repeated wakes converge to one release",
+    "dependencies": "V01, V08"
+  },
+  {
+    "key": "V10",
+    "decision": "extend",
+    "evidence": "Sandbox import and preflight with no production credentials, live DB, writable trusted root or general egress. Pin the full artifact. Prove unauthorized access is denied outside application hooks. Without enforcement permit static inspection only.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0335",
+        "status": "request"
+      }
+    ],
+    "gate": "M3",
+    "repository": "vector",
+    "scope": "Validate release contracts, compute diff, prepare immutable store, preflight candidate out of process and show impact. Use fixtures without live executable imports",
+    "dependencies": "V08, D01"
+  },
+  {
+    "key": "V11",
+    "decision": "extend",
+    "evidence": "Turn the uploaded stub-based report into real database regressions. Warm positive and negative caches and exercise writes after commit and rollback. Reject invalid writes and semantic policy changes with zero partial installations. Measure revalidation time by schema count.",
+    "related": [],
+    "gate": "M4",
+    "repository": "vector",
+    "scope": "Reproduce and repair unchanged schema eligibility, owner-version comparison and stale positive, negative and fallback caches against PostgreSQL. Reject real incompatible policy changes",
+    "dependencies": "None"
+  },
+  {
+    "key": "V12",
+    "decision": "extend",
+    "evidence": "Inject a concurrent cursor advance across activation. Account for every sequence before, during and after the switch. Old generations cannot advance the new cursor. Preserve disabled, paused and failed states and expose lag plus error code.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M4",
+    "repository": "vector",
+    "scope": "Hand over activations at committed cursors. Fence old advances, preserve pause and disable intent, rediscover unclaimed targets and surface named failures",
+    "dependencies": "None"
+  },
+  {
+    "key": "V13",
+    "decision": "extend",
+    "evidence": "Measure ordinary and loaded drain, waiting depth, rejections, elapsed pause and retained memory. Force the configured drain deadline on every entry path. Require bounded admission, old generation still serving on defer and no leaked admission handles.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M4",
+    "repository": "vector",
+    "scope": "Build replaceable generations and cover every server entrance with admission and release accounting. Expose health during drain. Test a deliberately busy worker and durable operation",
+    "dependencies": "V01"
+  },
+  {
+    "key": "V14",
+    "decision": "extend",
+    "evidence": "At every phase kill the coordinator or lose the commit acknowledgement. Recover exactly one serving generation, matching every namespace. Hold all external candidate effects until confirmation. Test first install, upgrade and interrupted restoration.",
+    "related": [],
+    "gate": "M4",
+    "repository": "vector",
+    "scope": "Add installation transaction composition, attempt history, prior snapshot, generation epoch, confirmation and restoration. Initially defer with live affected leases and refuse all migration steps",
+    "dependencies": "V10–V13"
+  },
+  {
+    "key": "V15",
+    "decision": "extend",
+    "evidence": "Extend V04 with two namespaces, a failed probe and a missed wake. No item resumes on failure. Confirm the next good release, redrive only covered items and compare resulting graph identities and consumer effects with a clean run.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M4",
+    "repository": "vector",
+    "scope": "Publish local confirmation signals, re-evaluate capability fixtures and resume bounded pages. Prove first-install rollback, upgrade recovery and no lost wake across namespaces",
+    "dependencies": "V05, V09, V14"
+  },
+  {
+    "key": "V16",
+    "decision": "extend",
+    "evidence": "Reuse approved filing and acceptance. Crash after request commit. Recover the same request and WI ID. Concurrent identical requests produce one commit. Reject a changed marker digest and never include raw evidence.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0103",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0125",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0150",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0183",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0232",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0234",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0235",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0248",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0265",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0266",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0267",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0268",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0269",
+        "status": "complete"
+      }
+    ],
+    "gate": "M5",
+    "repository": "vector",
+    "scope": "Add authorized host request filing, opaque marker, reconciliation, request status and rejection handling. Prove response-loss recovery and one filing for equivalent gaps",
+    "dependencies": "V05, V09, S02"
+  },
+  {
+    "key": "V17",
+    "decision": "extend",
+    "evidence": "Own the shared cross-repository acceptance run. Exercise reviewed work, merge, real local tag, failed upgrade, automatic restoration, corrective release, resumption and downstream effect. Save a single correlated, replayable run manifest.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0151",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0152",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0216",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0217",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0274",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0276",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0290",
+        "status": "complete"
+      },
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M5",
+    "repository": "vector",
+    "scope": "Connect release receipts to gaps, display completed-but-unreleased work and promote approved changes. Test end-to-end against an actual bound disposable repository",
+    "dependencies": "V15, V16, S03, S04, S07 for the installed subset"
+  },
+  {
+    "key": "V18",
+    "decision": "extend",
+    "evidence": "Provision with a scoped controller and verified bundle. Interrupt after each step. Require one identity, no unrelated writes, no copied secrets and stable receipt linkage after recovery. Validate two independent repository roots.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0244",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0257",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0278",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0279",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0280",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0281",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0282",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0283",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0284",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0285",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0287",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0288",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0289",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0290",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0299",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0337",
+        "status": "active"
+      }
+    ],
+    "gate": "M6",
+    "repository": "vector",
+    "scope": "Reserve scope, scaffold, bind, set up and verify a repository, baseline and source. Recover at each operation boundary without overwriting unrelated content",
+    "dependencies": "V17, D02, S03"
+  },
+  {
+    "key": "V19",
+    "decision": "extend",
+    "evidence": "Use the dispatcher contract from S05 and isolation from S09. Crash during launch and expire the lease. Exactly one live controller may commit, no stale child may mutate, and per-repository and host limits must hold.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0124",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0127",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0228",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0237",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0258",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0300",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0324",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0331",
+        "status": "active"
+      }
+    ],
+    "gate": "M6",
+    "repository": "vector",
+    "scope": "Orchestrate dispatcher availability under one repository lease. Verify effective acceptance, distinguish missing worker from idle and drive first release through V15",
+    "dependencies": "V18, S05, S09"
+  },
+  {
+    "key": "V20",
+    "decision": "extend",
+    "evidence": "Test concurrent policy and budget reservations, signed or equivalently authorized receipts, expiry, pause and revocation. Require zero unauthorized promotions and no excess reservations. Missing enforcement keeps automation off for that scope.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0168",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0239",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0272",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0313",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0315",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0335",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0336",
+        "status": "request"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0042",
+        "status": "active"
+      }
+    ],
+    "gate": "M7",
+    "repository": "vector",
+    "scope": "Add policy-controlled auto-promotion for verified declarative additions, limited autonomous provisioning, spend limits and pause controls. Refuse unapproved executable changes",
+    "dependencies": "V17, S06, V19 for new repositories"
+  },
+  {
+    "key": "V21",
+    "decision": "extend",
+    "evidence": "Reuse V04 and V17 evidence for a read-only health probe, then enable bounded repairs. Inject duplicate wake, poison item, stalled queue and absent worker. Measure detection time, restoration time, attempts and manual interventions. No blind repair loops.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0168",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0175",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0239",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0314",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0315",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0324",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0035",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0043",
+        "status": "planned"
+      }
+    ],
+    "gate": "M7",
+    "repository": "vector",
+    "scope": "Reconcile orphaned operations, stalled definitions, holds and interrupted upgrades. Ship report-only findings before enabling bounded fixes. A synthetic consumer exposes a dead queue",
+    "dependencies": "V15, V16, V19 for dispatcher repair"
+  },
+  {
+    "key": "V22",
+    "decision": "extend",
+    "evidence": "Exercise multiple leases through upgrade and restart under contention. Require zero cross-generation commits and visible handling of uncertain effects. Plot throughput, memory per retained generation, lease loss and saturation across worker counts.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "M8",
+    "repository": "vector",
+    "scope": "Pin full generation dependencies and lease fencing. Route old attempts, reconcile restart ambiguity, measure retained memory and retire unused generations",
+    "dependencies": "V14"
+  },
+  {
+    "key": "V23",
+    "decision": "extend",
+    "evidence": "Race a page commit, concurrent edit, late old writer and removal request. Require zero lost edits, duplicate ledger applications or premature contraction. Measure throughput and ordinary queue latency with throttling enabled and disabled in a disposable fixture.",
+    "related": [],
+    "gate": "M8",
+    "repository": "vector",
+    "scope": "Implement ordered code migrations, atomic effect ledger, write conflict checks, replayable historical functions and contraction fences. Test a namespace three releases behind",
+    "dependencies": "V14, D03"
+  },
+  {
+    "key": "V24",
+    "decision": "extend",
+    "evidence": "Crash before send, after send and after durable proposal. Distinguish unknown provider outcome, stored proposal reuse and new evidence version. One applied mutation, zero unapproved duplicate calls and conserved budget reservations.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0007",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0031",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0033",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0042",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0043",
+        "status": "planned"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0049",
+        "status": "planned"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0050",
+        "status": "complete"
+      }
+    ],
+    "gate": "M8",
+    "repository": "vector",
+    "scope": "Add inference and person steps, evidence, sample approval, stored proposal replay and unknown-outcome handling. Test loss before and after provider response storage",
+    "dependencies": "V23, V06, L02"
+  },
+  {
+    "key": "V25",
+    "decision": "extend",
+    "evidence": "Use the same inputs, grader and caps as V06. Compare quality, CPU, peak memory, wall time, call count and trace completeness. One execution per graph attempt. Stay in shadow if benefit or diagnostics are inconclusive.",
+    "related": [
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0001",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0002",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0003",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0006",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0035",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0036",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0039",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0040",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0052",
+        "status": "complete"
+      }
+    ],
+    "gate": "A1",
+    "repository": "vector",
+    "scope": "Add optional graph invocation adapter, authenticated inspection, event projection and shadow comparison behind the same proposal contract",
+    "dependencies": "V06, G01, G02, L02"
+  },
+  {
+    "key": "V26",
+    "decision": "extend",
+    "evidence": "Use an isolated parser with resource ceilings and no network. Corrupt or oversized input yields a typed outcome. Kill during upload and collection. Preserve all referenced bytes and remove only expired orphans. Report bytes and extraction rate by format.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0045",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0046",
+        "status": "complete"
+      }
+    ],
+    "gate": "D1",
+    "repository": "vector",
+    "scope": "Add content-addressed originals, extraction, page spans, media limits and collection of abandoned upload objects",
+    "dependencies": "V02"
+  },
+  {
+    "key": "V27",
+    "decision": "extend",
+    "evidence": "Exceed the per-discovery fan-out bound, interrupt two pages and replay one role. Every required role has one output. Publish after all required roles link. Bound peak memory and continue unrelated work.",
+    "related": [
+      {
+        "repo": "vector",
+        "id": "WI-0002",
+        "status": "complete"
+      }
+    ],
+    "gate": "A2",
+    "repository": "vector",
+    "scope": "Add stable role manifests and bounded continuation for multi-output documents with partial repair",
+    "dependencies": "V04"
+  },
+  {
+    "key": "V28",
+    "decision": "extend",
+    "evidence": "Keep remote credentials outside the local observer. Simulate branch-only visibility, delayed tag and remote refusal. No promotion from partial or untrusted state. Local mode requires zero remote calls.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0146",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0172",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0218",
+        "status": "planned"
+      }
+    ],
+    "gate": "R1",
+    "repository": "vector",
+    "scope": "Add mirror observation, separate publisher identity and remote visibility checks. Simulate a successful local release with failed remote transfer",
+    "dependencies": "V08, S04"
+  },
+  {
+    "key": "S01",
+    "decision": "extend",
+    "evidence": "Extract a pure primary-ref resolver and run one conformance matrix across all command paths. Assertions include zero changed refs on branch mismatch and the same canonical repository identity under linked worktrees.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0035",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0138",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0149",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0185",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0262",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0281",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0283",
+        "status": "complete"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Add repository option `primaryBranch`, bootstrap and a single resolver. Update configuration schema, installer, hooks, dispatch, request allocation, rollback, integration and release. Exercise master-only, main-only, both, custom, rename and detached checkout. A misconfigured write changes no ref",
+    "dependencies": "None"
+  },
+  {
+    "key": "S02",
+    "decision": "extend",
+    "evidence": "Extend the existing authorized filing path with a digest-bound idempotency key. Test duplicate, conflicting-payload and ambiguous-commit cases. One WI per accepted intent. Existing agent denials remain effective.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0041",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0103",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0150",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0183",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0232",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0234",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0235",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0248",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0265",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0266",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0267",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0268",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0269",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0270",
+        "status": "active"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Define an authorized external-request policy with effective acceptance on, validated request format, stable request ID and atomic duplicate refusal. Preserve all agent guard restrictions. Replay after an ambiguous commit returns the original WI",
+    "dependencies": "S01"
+  },
+  {
+    "key": "S03",
+    "decision": "extend",
+    "evidence": "Extend WI-0216 for profiles and bootstrap. Test empty, existing, missing and divergent baseline chains with pure release decisions. No writes during checks. Verify the final-tree gate handoff.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0159",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0216",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0256",
+        "status": "complete"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Provide binding-aware release profiles and a one-time audited bootstrap baseline. Generalize the checks planned by WI-0216 for the selected primary branch. Prove an empty module and an existing verified module both acquire valid baselines",
+    "dependencies": "S01, D01"
+  },
+  {
+    "key": "S04",
+    "decision": "extend",
+    "evidence": "Extend WI-0217 with bound repositories and replayable release receipts. Race two publishers and inject checkout-sync failure. One valid ref pair or unchanged refs. Reconcile a committed pair without publishing again.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0159",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0217",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0218",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0256",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0276",
+        "status": "complete"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Generalize WI-0217 for a bound repository, final-tree gates, commit/tag publication and recoverable receipts. Human-driven initially. Test concurrent tip movement, preexisting tag, partial checkout sync and no implicit push",
+    "dependencies": "S03"
+  },
+  {
+    "key": "S05",
+    "decision": "extend",
+    "evidence": "Extend launch and existing lock recovery. Show leases, effective limits, progress and clean stop. Duplicate start, stale release and expired renewal must fail without affecting the current owner. No live descendant after forced stop.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0108",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0124",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0127",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0177",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0228",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0231",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0237",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0258",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0300",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0324",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0331",
+        "status": "active"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Define supported unattended dispatcher start, status, heartbeat, idle exit and ownership recovery. Expose effective acceptance and blocked cause. A second instance must decline the same repository",
+    "dependencies": "S01, S08"
+  },
+  {
+    "key": "S06",
+    "decision": "extend",
+    "evidence": "Authorize only an isolated release controller on matching verified evidence. Reject stale gates, changed artifacts, revoked grants, unapproved changes and forged agent receipts. Preserve human release as a fallback.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0216",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0217",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0272",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0319",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0320",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0321",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0322",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0323",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0335",
+        "status": "request"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Add a distinct policy-authorized release principal for eligible repositories. Give the operator preview, audit and pause. Prove a normal agent still cannot create releases and unapproved code remains blocked",
+    "dependencies": "S04, S09"
+  },
+  {
+    "key": "S07",
+    "decision": "extend",
+    "evidence": "Extend existing consumer tests and throughput work. Run the same gate corpus from a clean bundle, retain full coverage and compare paired results. Keep a local evidence packet per adopted increment with independent installation and rollback instructions.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0062",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0087",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0088",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0089",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0090",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0091",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0092",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0093",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0094",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0108",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0128",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0228",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0244",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0274",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0276",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0278",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0279",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0280",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0281",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0282",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0283",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0284",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0285",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0286",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0287",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0288",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0289",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0290",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0299",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0313",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0317",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0318",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0319",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0325",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0327",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0329",
+        "status": "request"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0330",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0331",
+        "status": "active"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Package the reviewed changes as an installed bundle and document binding upgrade and rollback. Run contract tests from a fresh checkout without a development tree",
+    "dependencies": "Per adopted bundle subset"
+  },
+  {
+    "key": "S08",
+    "decision": "new",
+    "evidence": "Serialize item and pause state read-modify-write across processes. Cover delete, interrupted writer, contention, ownership turnover and bounded wait. Preserve both independent updates or return an explicit retryable conflict. No stale release or partial JSON.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0103",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0124",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0127",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0231",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0232",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0234",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0248",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0324",
+        "status": "complete"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Protect shared orchestrator state mutations across processes. Use a scoped lock or compare-and-swap and reconcile interrupted writes. Start early and require before managed concurrent updates",
+    "dependencies": "Existing state library"
+  },
+  {
+    "key": "S09",
+    "decision": "new",
+    "evidence": "Implement the agent and controller boundary in the existing sandbox plan. Test actual resource denials with hooks disabled. Prove separate identities, disposable workspaces, scoped artifact transfer, no inherited secrets, process-tree limits and revoked stale grants.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0126",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0133",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0168",
+        "status": "active"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0271",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0284",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0320",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0321",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0327",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0335",
+        "status": "request"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0045",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0046",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0047",
+        "status": "complete"
+      }
+    ],
+    "repository": "sdlc",
+    "scope": "Enforce separate agent and controller identities with scoped inputs, disposable execution, mediated output and denial tests. Attach to the existing sandbox phases",
+    "dependencies": "Existing launch and task-control design"
+  },
+  {
+    "key": "L01",
+    "decision": "extend",
+    "evidence": "Use the public testing export and extend WI-0053 with consumer fixtures. Validate pinned v1 and current v2 at the adapter boundary, including cancellation, additional tool fields and malformed output. No provider credentials or local sibling checkout.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0001",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0002",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0004",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0007",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0008",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0031",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0051",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0052",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0053",
+        "status": "planned"
+      }
+    ],
+    "repository": "llm",
+    "scope": "Prepare versioned request, response and cancellation fixtures and a clear compatibility matrix. Include usage unavailable, structured success, invalid output, cancellation and tool-bearing results. Vector tests adapters against the fixtures without a provider",
+    "dependencies": "None"
+  },
+  {
+    "key": "L02",
+    "decision": "extend",
+    "evidence": "Extend existing events and planned round records. Emit one correlated terminal outcome or explicit unknown, propagate remaining budget and abort, preserve missing cost, and forbid double charging parents and children. Test with synthetic secret canaries.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0007",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0031",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0033",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0034",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0035",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0036",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0042",
+        "status": "active"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0043",
+        "status": "planned"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0044",
+        "status": "planned"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0049",
+        "status": "planned"
+      }
+    ],
+    "repository": "llm",
+    "scope": "Retain existing tagged run records. Add a typed content-free lifecycle observer, stable caller operation correlation, provider-attempt timing and explicit unknown outcome. Report provider lookup and idempotency capability truthfully. Test abort and a response lost before persistence",
+    "dependencies": "L01"
+  },
+  {
+    "key": "G01",
+    "decision": "extend",
+    "evidence": "Repair the llm pin and schema imports. Install the packed graph tool in a clean root with no sibling. Compile, inspect and execute one scripted case. Validation and inspection make zero provider calls.",
+    "related": [
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0001",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0002",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0006",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0008",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0051",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0052",
+        "status": "complete"
+      }
+    ],
+    "repository": "langgraph-exec",
+    "scope": "Replace the sibling-path dependency with a reproducible compatible llm artifact. Resolve removed schema imports and update schema resolution. Validate, inspect and execute a fixture from a clean install without a sibling checkout",
+    "dependencies": "L01"
+  },
+  {
+    "key": "G02",
+    "decision": "extend",
+    "evidence": "Extend the existing LangGraph path with redacted live events and a final result from one invocation. A timeout or abort leaves no orphan span, unbounded retry or duplicate provider call. Exercise parallel nodes and nested errors.",
+    "related": [
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0003",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0006",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0007",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0049",
+        "status": "planned"
+      }
+    ],
+    "repository": "langgraph-exec",
+    "scope": "Expose a single execution with streamed, redacted start, retry, route and terminal metadata plus typed final output. Propagate cancellation, node paths, nested invocation IDs and budgets. Test a timeout, parallel siblings, failed node and bounded repair without double invocation",
+    "dependencies": "G01"
+  },
+  {
+    "key": "G03",
+    "decision": "extend",
+    "evidence": "Hash normalized graph, providers, policies, schemas and transitive imports. Same inputs in two roots produce one digest. An altered helper changes it. Inspect budgets without executing code from unapproved sources.",
+    "related": [
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0002",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0003",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0005",
+        "status": "complete"
+      },
+      {
+        "repo": "langgraph-exec",
+        "id": "WI-0006",
+        "status": "complete"
+      },
+      {
+        "repo": "llm",
+        "id": "WI-0032",
+        "status": "complete"
+      }
+    ],
+    "repository": "langgraph-exec",
+    "scope": "Provide a canonical plan digest covering transitive imports, component versions and policy. Refuse altered helpers. Explain node and budget limits without invoking the provider",
+    "dependencies": "G01"
+  },
+  {
+    "key": "D01",
+    "decision": "extend",
+    "evidence": "Provide synthetic minimal M1 fixtures and later a versioned pilot contract. Test valid addition, undeclared diff, edited step and incompatible removal. Keep separate authorization for executable changes.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0216",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0244",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0290",
+        "status": "complete"
+      }
+    ],
+    "repository": "domain template and pilot repositories",
+    "scope": "Prepare a test module fixture and a standalone release-check profile in a reviewed tooling location. Use package version as authority. Validate added, modified, removed and undeclared changes and immutable history",
+    "dependencies": "None"
+  },
+  {
+    "key": "D02",
+    "decision": "extend",
+    "evidence": "Build the blank template twice in independent roots. Confirm distinct binding identities, identical expected content digests after normalization, effective acceptance and no copied personal state.",
+    "related": [
+      {
+        "repo": "sdlc",
+        "id": "WI-0244",
+        "status": "planned"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0263",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0264",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0267",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0278",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0281",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0287",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0288",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0290",
+        "status": "complete"
+      },
+      {
+        "repo": "sdlc",
+        "id": "WI-0299",
+        "status": "complete"
+      }
+    ],
+    "repository": "domain template and pilot repositories",
+    "scope": "Turn the fixture into a pinned blank template with guidelines, acceptance, schema tests and gating. Demonstrate new unique identity, zero copied requests and a governed first vocabulary change",
+    "dependencies": "D01, S01"
+  },
+  {
+    "key": "D03",
+    "decision": "extend",
+    "evidence": "Pin old and new example forms with deterministic and uncertain transformations. Add a late import, paused namespace and concurrent edit. Establish expected graph and ledger counts independently of implementation.",
+    "related": [
+      {
+        "repo": "llm",
+        "id": "WI-0052",
+        "status": "complete"
+      }
+    ],
+    "repository": "domain template and pilot repositories",
+    "scope": "Supply expand, backfill and removal fixtures with one delayed namespace, a retained writer, conflicting edit, old import and correction release",
+    "dependencies": "D01"
+  }
+]

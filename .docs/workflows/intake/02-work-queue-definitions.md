@@ -1,5 +1,9 @@
 # Intake as work queue definitions
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> The amendment of row "02 G5, G6, G11 and G12" stands under each of those four headings below.
+
 Labels (**Exists**, **Proposed**, **Inferred**, **Unverified**) are defined in [README.md](README.md).
 
 Work queue definitions are responsible for all automated work in Vector, deterministic and agentic. This
@@ -217,6 +221,8 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 
 ### G5. Waiting for a module version to be installed
 
+> **Amendment by the v3 design** (row "02 G5, G6, G11 and G12" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Observe scheduled tag inventory and local confirmation, drain every entry point and separate the privileged verifier from live admission.
+
 - **Need.** Held items continue when the vocabulary they wait for is installed.
 - **Today.** Three mechanisms come close, and none is sufficient:
   1. *Journal triggers.* Module installation writes schema records with direct SQL and appends no journal
@@ -241,6 +247,8 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
   (`WorkflowWaitService.reapExpired`), and need a new "satisfy every wait on this condition" operation.
 
 ### G6. Work that starts on a schedule
+
+> **Amendment by the v3 design** (row "02 G5, G6, G11 and G12" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Observe scheduled tag inventory and local confirmation, drain every entry point and separate the privileged verifier from live admission.
 
 - **Need.** Nothing that happens in a module repository produces a change in Vector: not a completed
   work item, not a rejected one. `module.source-observe` is how Vector learns of both
@@ -302,6 +310,8 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
 
 ### G11. Replacing a module in a running process
 
+> **Amendment by the v3 design** (row "02 G5, G6, G11 and G12" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Observe scheduled tag inventory and local confirmation, drain every entry point and separate the privileged verifier from live admission.
+
 - **Need.** A release is installed and takes effect with no restart and no image rebuild.
 - **Today.** A process loads its modules once, when it starts: it reads the active installations,
   verifies and loads them, composes the command registry and registers each module
@@ -322,6 +332,8 @@ Each gap names what intake needs, what exists, and the proposed generalization. 
   but is a short interruption, so "no downtime" is met only when G11 is done.
 
 ### G12. Privileged work that runs inside the server
+
+> **Amendment by the v3 design** (row "02 G5, G6, G11 and G12" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Observe scheduled tag inventory and local confirmation, drain every entry point and separate the privileged verifier from live admission.
 
 - **Need.** `module.release-verify`, `-install`, `-confirm` and `-rollback` (not `-report`) run `admin` commands
   (`src/commands/module-install.command.ts:6`) against the live process, and the swap of G11 can only

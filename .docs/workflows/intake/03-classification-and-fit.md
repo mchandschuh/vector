@@ -1,5 +1,9 @@
 # Classification and the fit decision
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> **Amendment by the v3 design** (row "01, 03, 05" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Preserve originals, forbid ungoverned fit, use stable output roles and require all mandatory links before publication.
+
 Labels (**Exists**, **Proposed**, **Inferred**, **Unverified**) are defined in [README.md](README.md).
 Everything in this document is **Proposed** unless a citation says it exists.
 

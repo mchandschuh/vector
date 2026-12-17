@@ -1,5 +1,11 @@
 # Roadmap, ownership, risks and open questions
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> **Amendment by the v3 design** (row "07 and 09" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Primary branch is configured. sdlc owns tags. Promote after private confirmation. Repeated installations have separate attempts. Restart is a recovery path.
+>
+> The amendment of row "Overview and 07 prerequisites" stands under "P. Prerequisites" below.
+
 Labels (**Exists**, **Proposed**, **Inferred**, **Unverified**) are defined in [README.md](README.md).
 Everything in this document is **Proposed**. Nothing here is scheduled; the order is the content.
 
@@ -25,6 +31,8 @@ milestones it needs; nothing in an I milestone works around a missing Q mileston
 background job.
 
 ### P. Prerequisites (not part of intake)
+
+> **Amendment by the v3 design** (row "Overview and 07 prerequisites" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Vector already has a binding. Verify host health and reconcile repository guidelines.
 
 | | Work | Where |
 | --- | --- | --- |

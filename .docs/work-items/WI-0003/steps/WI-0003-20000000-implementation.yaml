@@ -95,7 +95,7 @@ governance:
       expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: implemented
   taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
@@ -169,4 +169,135 @@ task:
       - "Amend (WI-0003_REQ_002). Add, without removing or changing a line, a short note to the README and to each of documents 01 to 09 that the v3 design (document 10) governs where it differs, with links to `10-intake-and-hot-upgrade.md` and to \"Amendments to earlier plans\" in `12-integration-review.md`. Add the replacement decision of each row of that table, in the row's words, to the documents the row names: the README (the overview) and `07-roadmap.md` (section P, prerequisites); 01, 03 and 05; `02-work-queue-definitions.md` under each of G5, G6, G11 and G12; 04 and 06; 07 and 09. The row \"Hot upgrade v2 §§8–13\" names the drafts that document 10 replaces, which are not in this repository: no note is needed. Preserve the earlier rationale: notes are additions."
       - "Section (WI-0003_REQ_003). Append the level-two section \"Changes since the review\" to document 11 and put in it, in this order: (a) the cited work items whose state changed. Take the cited work items as the `related` entries of the archive's `evidence/reconciliation.json`, their state at the review from `evidence/inventory.jsonl` and their state now from the committed tree of the primary branch of each repository (`master`; `main` for langgraph-exec), without fetching; give the day read and, for each changed item, its repository, ID, old and new state, and the number (25 on 2026-12-17). (b) The owner's decision of 2026-12-17 and the three things it replaces; do not edit the replaced passages, the section says that it governs. (c) The sdlc work items of S03, S04 and S06 as filed: find them by the request text `Roadmap item S0n`, read what each says about releases and the push, and state that they carry the decision in the words each request supports; if a filed request only says that the push belongs to another item, say that. (d) G01 also needs llm to install without sibling checkouts: verify with `git show master:package.json` in llm that it has two `file:` dependencies, and name them. (e) D01 to D03 live in the Vector requests titled `[intake D01]` to `[intake D03]`: name their IDs. (f) The table of the 45 planning keys: key, repository, work item ID as filed or \"not filed\". Take each Vector key from the title prefix `[intake <key>]` of its request and each sdlc or llm key from the request text `Roadmap item <key>`; write no ID that you have not read. Do not use a first cell of the form `| <key> |` or `| **<key>** |`, which the archive's checks read as the roadmap's own rows."
       - "Evidence. Record the eight cases of the test strategy in the implementation result: the five operational ones by the scratch scripts and their output under `.claude/.scratch/WI-0003/` cited by path, the three inspection ones by the sentences read. No test is marked: this work item adds no test file, and its steps require no `SDLC-TEST-CASE` marker. Run the gates of the repository after the final edit (they do not read these documents)."
-  result: null
+  result:
+    status: implemented
+    implementation:
+      summary: "Documents 10, 11 and 12 and work-items.json of the archive /home/michael/src/roadmaps/vector-intake-2026-12-17 (SHA256SUMS verified) are committed to .docs/workflows/intake/; the README and documents 01 to 09 each carry a note that the v3 design governs and the amendments of document 12; document 11 has the section \"Changes since the review\" with the table of the 45 planning keys. No test file is added and no marker is needed."
+      changes:
+        - id: WI-0003-20000000_CHANGE-ADOPT
+          type: documentation
+          summary: "Copied 10-intake-and-hot-upgrade.md and work-items.json byte for byte, and 11-intake-roadmap.md and 12-integration-review.md with only the changes below. In 12, the three links to evidence/inventory.jsonl, evidence/reconciliation.json and evidence/race.json (lines 71 and 85) are plain text that names the file of the archive and says it is not committed here; the sentences around them are unchanged. The evidence folder, checks.py, SHA256SUMS and the archive README are not copied."
+          objectiveRefs:
+            - WI-0003-20000000_OBJ-001
+          paths:
+            - ".docs/workflows/intake/10-intake-and-hot-upgrade.md"
+            - ".docs/workflows/intake/11-intake-roadmap.md"
+            - ".docs/workflows/intake/12-integration-review.md"
+            - ".docs/workflows/intake/work-items.json"
+        - id: WI-0003-20000000_CHANGE-AMEND
+          type: documentation
+          summary: "Added to the README and each of documents 01 to 09 a blockquote after the title that says the v3 design (10-intake-and-hot-upgrade.md) governs and points to \"Amendments to earlier plans\" in 12-integration-review.md, and the replacement decision of each row of that table in the row's words: row 1 in the README and under \"P. Prerequisites\" in 07; row 2 in 01, 03 and 05; row 3 under each of G5, G6, G11 and G12 in 02 (four hits); row 4 in 04 and 06; row 5 in 07 and 09. The sixth row names drafts outside this repository and has no note. Only lines are added: git diff --numstat shows 0 removed lines for each of the ten files."
+          objectiveRefs:
+            - WI-0003-20000000_OBJ-002
+          paths:
+            - ".docs/workflows/intake/README.md"
+            - ".docs/workflows/intake/01-pipeline-and-states.md"
+            - ".docs/workflows/intake/02-work-queue-definitions.md"
+            - ".docs/workflows/intake/03-classification-and-fit.md"
+            - ".docs/workflows/intake/04-vocabulary-gap.md"
+            - ".docs/workflows/intake/05-linking.md"
+            - ".docs/workflows/intake/06-human-questions.md"
+            - ".docs/workflows/intake/07-roadmap.md"
+            - ".docs/workflows/intake/08-evidence.md"
+            - ".docs/workflows/intake/09-module-release-loop.md"
+        - id: WI-0003-20000000_CHANGE-SECTION
+          type: documentation
+          summary: "Appended the section \"Changes since the review\" to document 11 (lines 214 to 333, no line removed): the 26 cited work items whose state differs on the reading of 2026-12-17 with the 25 of the planning-time reading and the reason for the difference; the owner's release decision of 2026-12-17 and the three passages it replaces; WI-0340, WI-0341 and WI-0343 as the sdlc items of S03, S04 and S06 and what each says; the two file: dependencies of llm; WI-0004 to WI-0006 as the requests of D01 to D03; and the table of the 45 planning keys (42 filed, G01 to G03 not filed)."
+          objectiveRefs:
+            - WI-0003-20000000_OBJ-003
+          paths:
+            - ".docs/workflows/intake/11-intake-roadmap.md"
+        - id: WI-0003-20000000_CHANGE-RECORDS
+          type: documentation
+          summary: "Recorded this result and moved the test strategy to awaiting-review, as the lifecycle of the implementer requires."
+          objectiveRefs:
+            - WI-0003-20000000_OBJ-001
+          paths:
+            - ".docs/work-items/WI-0003/steps/WI-0003-20000000-implementation.yaml"
+            - ".docs/work-items/WI-0003/steps/WI-0003-10000000-test-strategy.yaml"
+      testImplementations: []
+    verification:
+      status: passed
+      objectiveRefs:
+        - WI-0003-20000000_OBJ-001
+        - WI-0003-20000000_OBJ-002
+        - WI-0003-20000000_OBJ-003
+      tests:
+        - id: WI-0003-20000000_EXEC-ADOPTED
+          type: operational
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-ADOPTED-FILES"
+          command: "sha256sum -c SHA256SUMS (archive); cmp; diff; git diff --name-status master -- .docs (git add -N for the four new files)"
+          target: ".docs/workflows/intake/ against the archive and against master"
+          status: passed
+          result: "sha256sum -c exit 0. cmp of 10 and of work-items.json exit 0. diff of 11: 0 removed or changed lines, one addition (213a214,333; the section starts at line 214). diff of 12: only lines 71 and 85, and no changed line without evidence/inventory.jsonl, evidence/reconciliation.json or evidence/race.json. name-status against master: the four adopted files A, the README and 01 to 09 M, nothing else outside .docs/workflows/intake/ (the records of this work item are committed with it). Output: .claude/.scratch/WI-0003/implementer-adopted-files-output.txt and implementer-name-status-output.txt. The three-dot form master...HEAD is rerun after the commit and gives the same paths."
+        - id: WI-0003-20000000_EXEC-LINKS
+          type: operational
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-LINKS-RESOLVE"
+          command: "python3 .claude/.scratch/WI-0003/implementer-link-check.py .docs/workflows/intake; the same script on a copy with the archive's document 12"
+          target: "every relative Markdown link of the .md files of .docs/workflows/intake/"
+          status: passed
+          result: "On the committed directory: unresolved links: 0, exit 0 (implementer-links-committed-output.txt). On the copy with the archive's document 12: exit 1, UNRESOLVED 12-integration-review.md -> evidence/inventory.jsonl, evidence/reconciliation.json, evidence/race.json (implementer-links-negative-output.txt). The archive's own checks.py, run on a copy of the archive with this document 11 and this document 12, also passes."
+        - id: WI-0003-20000000_EXEC-GOVERNS
+          type: inspection
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-GOVERNS-STATEMENT"
+          command: "python3 check over the ten files (implementer-governs-amendments-output.txt)"
+          target: "README.md and 01 to 09 of .docs/workflows/intake/"
+          status: passed
+          result: "All ten files, 08 included, hold the sentence \"The v3 design governs. Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in \"Amendments to earlier plans\" in [12-integration-review.md](12-integration-review.md).\" Each file reports governs-statement True."
+        - id: WI-0003-20000000_EXEC-AMENDMENTS
+          type: inspection
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-AMENDMENT-NOTES"
+          command: "grep of each row's text in the documents it names; git diff --numstat"
+          target: "the rows of Amendments to earlier plans in document 12 against the README and 01 to 09"
+          status: passed
+          result: "Each of the five row texts is a cell of document 12 and is found once in each document its row names (README, 07; 01, 03, 05; 04, 06; 07, 09), and four times in 02, directly under G5, G6, G11 and G12. git diff --numstat: 0 removed lines for the README and each of 01 to 09 (added 6, 4, 12, 4, 4, 4, 4, 8, 2, 4). The sixth row has no note, as the task says."
+        - id: WI-0003-20000000_EXEC-STATE
+          type: operational
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-STATE-REREAD"
+          command: "python3 .claude/.scratch/WI-0003/implementer-state-reread.py; the same with --as-of '2026-12-17 13:49:29 -0500'"
+          target: "the section against reconciliation.json, inventory.jsonl and the primary branches of the four repositories"
+          status: passed
+          result: "The script reads 131 cited work items and finds 26 whose state differs; the 26 rows of the section equal the script's set exactly (implementer-state-compare-output.txt: equal True). The request says 25. The same script with --as-of '2026-12-17 13:49:29 -0500' (the planning commit) gives 25, and the only difference is sdlc WI-0270, active then and merged as complete at 13:57:55 -0500 (implementer-state-reread-asof-planning-output.txt). The section states both numbers, the day read, and this reason. See the limitations."
+        - id: WI-0003-20000000_EXEC-DECISION
+          type: inspection
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-RELEASE-DECISION"
+          command: "reading of the section; diff of 11 against the archive"
+          target: "the section Changes since the review and the passages it names"
+          status: passed
+          result: "The section states: \"On 2026-12-17 the owner decided that releases are automated, and pushed to the Git remote, by default, with configurable checks that can block them.\" and lists the three replaced passages: \"Human-driven initially\" in the S04 row; the order in which S09 must come before automated publication; R1 as the only route to a remote. Each passage is still in document 11 (grep) and diff against the archive has 0 removed lines."
+        - id: WI-0003-20000000_EXEC-FILED
+          type: inspection
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-FILED-ITEMS"
+          command: "git show master:.docs/work-items/<WI>/work-item-request.md in sdlc and Vector; git show master:package.json in llm"
+          target: "sdlc WI-0340, WI-0341 and WI-0343, llm package.json, Vector WI-0004 to WI-0006"
+          status: passed
+          result: "S03 is WI-0340 (\"No commit, tag or push (S04, S06).\", no mention of automation), S04 is WI-0341 (\"The command itself never pushes. Automatic release and push are S06.\"), S06 is WI-0343 (quotes the owner, on by default, S09 not a prerequisite); the section says only that. llm package.json on master has two file: dependencies, nodejs-common (file:../nodejs-common) and schema-validate (file:../json-schema-authoring); the section names both. D01, D02 and D03 are WI-0004, WI-0005 and WI-0006 in Vector, titled [intake D01] to [intake D03]."
+        - id: WI-0003-20000000_EXEC-KEYS
+          type: operational
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-KEY-TABLE"
+          command: "python3 .claude/.scratch/WI-0003/implementer-key-table-check.py"
+          target: "the table of document 11 against work-items.json and the requests of the four repositories"
+          status: passed
+          result: "Exit 0: rows 45, not filed 3 (G01, G02, G03), vector 31 (WI-0004 to WI-0034), failures 0. The key set equals the 45 keys of work-items.json with no repeat, and each ID's request on the primary branch of its repository carries the key (title prefix [intake <key>] in Vector, \"Roadmap item <key>\" elsewhere). No first cell has the form | KEY | or | **KEY** |; the archive's checks.py passes (output cited above)."
+        - id: WI-0003-20000000_EXEC-GATES
+          type: static
+          testCaseRefs:
+            - "WI-0003-10000000#test-case/WI-0003-10000000_TC-ADOPTED-FILES"
+          command: "each of the gates of STATE gates, through STATE gate-run: test -d node_modules || npm ci --no-audit --no-fund; npm run typecheck; npm run lint; npm run build; npm run test:unit; npm test"
+          target: "the repository gates, which do not read these documents"
+          status: passed
+          result: "All six exit 0 after the final edit of the documents: typecheck, lint, build; test:unit 175 files and 899 tests passed; npm test 212 files passed and 1 skipped, 1037 tests passed and 4 skipped. Outputs: .claude/.scratch/WI-0003/implementer-gate-{1..6}*.txt."
+    limitations:
+      - "The request, the acceptance criterion WI-0003_REQ_003_AC_001 and TC-STATE-REREAD say 25 changed work items on 2026-12-17. A reading made while implementing, later that day, gives 26: sdlc WI-0270 was merged as complete at 13:57:55 -0500, after the planning commit (13:49:29), and the reading as of the planning commit gives exactly 25. The section states both numbers and the reason instead of a number that the script does not give. If the reviewer reads the criterion as requiring the single number 25, an amendment of the criterion and the test case is needed."
+      - "State now is read from the local checkouts without a fetch: Vector e3bf545, sdlc 3f1419d6, llm 79df789, langgraph-exec d4844b3. It does not prove the state of any remote."
+      - "The section says what each filed request says (WI-0340, WI-0341, WI-0343); whether the filed requests will be implemented as written is not shown."
+      - "The scratch scripts and outputs under .claude/.scratch/WI-0003/ are deleted with the worktree; the results above quote what they printed."
+      - "The strategy status was set to awaiting-review in the same commit; that file is not in the ownedPaths of this task, as in WI-0002."
