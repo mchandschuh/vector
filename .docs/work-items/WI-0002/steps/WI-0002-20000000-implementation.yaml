@@ -86,7 +86,7 @@ governance:
       expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: complete
   taskSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-implementation/v1#/properties/result
@@ -164,4 +164,119 @@ task:
       - "Reconciliation (WI-0002_REQ_002, WI-0002_REQ_003). In PostgresWorkflowProjectionRepository.reconcileInTransaction do not put a target with a leased attempt back in the queue. Note that reconcileInTransaction deletes every queue row of the target before it re-inserts, while the attempt queries of PostgresWorkflowAttemptRepository (`attemptSelect`) join the attempt to its queue row and release and reapExpired set that row active again: a change that only skips the insert breaks heartbeat, complete and requeue after release or expiry. TC-LEASED-NOT-REQUEUED and TC-REQUEUE-ON-RELEASE-EXPIRY catch it. AgentWorkBatchCoordinator also calls reconcileInTransaction and needs no change."
       - 'Tests (WI-0002_REQ_004). Add tests/integration/workflowClaimQueueIntegrity.integration.test.ts with one `// SDLC-TEST-CASE: <id>` marker per executable case of the strategy, following the structure and cleanup of tests/integration/workflowAttemptLeaseStorage.integration.test.ts and the registration and reconciliation setup of tests/integration/p9_33_targeted_readiness_dirtying.integration.test.ts. The existing test "revalidates before claim without persisting an attempt and reclaims a crash-expired lease..." in tests/integration/workflowAttemptLeaseStorage.integration.test.ts pins that a callback returning false rejects the claim: remove that whole statement, the `claimNextLegacy` call with `async () => false` and its `rejects` assertion (if the call stayed, the stale entry would leave the queue and the later claim of that test would find nothing), and keep the rest of the test passing; it has no marker and gets none. In tests/unit/workflow/WorkflowLeaseService.test.ts, "fails closed before persistence when current readiness is stale or digest-mismatched" pins the rejection too: change its expected value to the new not-ready result of WorkflowLeaseService (a re-pin; no marker, no rename). The new behavior is proven by the cases of the new file, not by these two tests.'
       - Evidence. Record the operational case WI-0002-10000000_TC-FAIL-WITHOUT-FIX in the implementation result, citing report files under `.claude/.scratch/WI-0002/` by path. The executable cases are proven by their marked tests, which `npm test` runs as a gate; run the six gates of the branch after the final edit.
-  result: null
+  result:
+    status: implemented
+    implementation:
+      summary: A claim now goes on past a queue entry that is no longer ready, a leased target is no longer requeued by reconciliation, and the claim never selects a target version with a completed or failed attempt. The changes are in commit feb5eb577f46; the gates and the cases ran on that tree, and this record is committed after it, so the tip differs from it only under .docs/work-items/WI-0002/.
+      changes:
+        - id: WI-0002-20000000_CHANGE-001
+          type: production-code
+          summary: 'New type WorkflowClaimRevalidation (true, or { ready: false, decision }) as the result of the revalidation callback of claimNext and claimNextLegacy, in place of a boolean. WorkflowLeaseService.revalidate no longer throws WORKFLOW_CLAIM_REVALIDATION_REJECTED for a stale entry; it returns the current readiness decision.'
+          objectiveRefs:
+            - WI-0002-20000000_OBJ-001
+          paths:
+            - src/core/workflow/contracts.ts
+            - src/core/workflow/WorkflowLeaseService.ts
+        - id: WI-0002-20000000_CHANGE-002
+          type: production-code
+          summary: 'PostgresWorkflowAttemptRepository.claimNextInternal loops over at most MAX_EXAMINED_QUEUE_ENTRIES (25) entries: for an entry whose revalidation is not true it calls PostgresWorkflowProjectionRepository.reconcileInTransaction with the current decision (the entry leaves the queue, the projection is stored) and examines the next entry; it returns null when the queue gives none or the bound is reached. The queue select also excludes target versions that have an attempt in state completed or failed, next to leased; executed-not-recorded is not excluded.'
+          objectiveRefs:
+            - WI-0002-20000000_OBJ-001
+            - WI-0002-20000000_OBJ-003
+          paths:
+            - src/core/workflow/PostgresWorkflowAttemptRepository.ts
+        - id: WI-0002-20000000_CHANGE-003
+          type: production-code
+          summary: 'PostgresWorkflowProjectionRepository.reconcileInTransaction: when the target version has a leased attempt, it stores the projection and returns without deleting the queue row or the dirty marker, because the attempt queries join the attempt to its queue row and release and reapExpired set that row active again.'
+          objectiveRefs:
+            - WI-0002-20000000_OBJ-002
+          paths:
+            - src/core/workflow/PostgresWorkflowProjectionRepository.ts
+        - id: WI-0002-20000000_CHANGE-004
+          type: test-code
+          summary: 'New integration test file with seven marked tests (one per executable case); the stale-entry assertion of workflowAttemptLeaseStorage.integration.test.ts (the claimNextLegacy call with async () => false and its rejects assertion) removed with no marker, and the expected value of the fails-closed test of WorkflowLeaseService.test.ts re-pinned to the not-ready result, with no marker and no rename.'
+          objectiveRefs:
+            - WI-0002-20000000_OBJ-004
+          paths:
+            - tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+            - tests/integration/workflowAttemptLeaseStorage.integration.test.ts
+            - tests/unit/workflow/WorkflowLeaseService.test.ts
+      testImplementations:
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-STALE-HEAD-SKIPPED a stale entry at the head of the queue no longer blocks the claim
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-STALE-HEAD-SKIPPED"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-ALL-STALE-NULL
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-ALL-STALE-NULL a queue of only stale entries gives null and an empty active queue
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-ALL-STALE-NULL"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-LEASED-NOT-REQUEUED reconciling a leased target does not requeue it
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-LEASED-NOT-REQUEUED"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY a released or expired lease still requeues its target after reconciliation
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED a completed target is not claimed a second time
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-FAILED-NOT-RECLAIMED a failed target is not claimed a second time
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-FAILED-NOT-RECLAIMED"
+        - testCaseRef: WI-0002-10000000#test-case/WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+          path: tests/integration/workflowClaimQueueIntegrity.integration.test.ts
+          selector: WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED a claim skips an active entry of a target version that has a finished attempt
+          traceMarker: "SDLC-TEST-CASE: WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED"
+    verification:
+      status: passed
+      objectiveRefs:
+        - WI-0002-20000000_OBJ-001
+        - WI-0002-20000000_OBJ-002
+        - WI-0002-20000000_OBJ-003
+        - WI-0002-20000000_OBJ-004
+      tests:
+        - id: WI-0002-20000000_EXEC-001
+          type: integration
+          testCaseRefs:
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-ALL-STALE-NULL
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+          target: the seven marked tests of tests/integration/workflowClaimQueueIntegrity.integration.test.ts on the tree of feb5eb5
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts --reporter=json --outputFile=<report>
+          status: passed
+          result: 'Exit 0 on a disposable managed PostgreSQL database: 7 tests passed, 0 failed. Report: .claude/.scratch/WI-0002/implementer-fix-report.json (exit file implementer-fix-exit.txt). The same tests also passed inside the full npm test gate run (7 tests of that file).'
+        - id: WI-0002-20000000_EXEC-002
+          type: operational
+          testCaseRefs:
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-FAIL-WITHOUT-FIX
+          target: the new integration test file in a disposable copy under .claude/.scratch/WI-0002/implementer-nofix-copy/ whose four production files (PostgresWorkflowAttemptRepository.ts, PostgresWorkflowProjectionRepository.ts, WorkflowLeaseService.ts, contracts.ts) are byte-equal to master's
+          command: npm test -- tests/integration/workflowClaimQueueIntegrity.integration.test.ts --reporter=json --outputFile=<report>
+          status: passed
+          result: 'In the copy the run exited 1 with 7 of 7 tests failed (implementer-nofix-exit.txt, implementer-nofix-report.json). TC-STALE-HEAD-SKIPPED failed with "Workflow claim conflict: WORKFLOW_CLAIM_REVALIDATION_REJECTED" and TC-ALL-STALE-NULL with the same rejection instead of null. TC-COMPLETED-NOT-RECLAIMED and TC-FAILED-NOT-RECLAIMED failed with "expected [ aa, bb, dd, null ] to deeply equal [ aa, dd, null ]", that is, the finished target bb was claimed a second time. TC-LEASED-NOT-REQUEUED failed with "expected [ aa, bb ] to deeply equal [ bb ]" and TC-REQUEUE-ON-RELEASE-EXPIRY with "expected [ aa, bb ] to deeply equal []" (the leased targets were requeued). TC-FINISHED-ENTRY-SKIPPED failed with "expected aa to be cc". On the tip the same command exited 0 with 7 of 7 passed (EXEC-001). The test file, the unit test and the lease-storage test of the copy are byte-equal to the tip''s. The worktree was not changed by the copy.'
+        - id: WI-0002-20000000_EXEC-003
+          type: cli-audit
+          testCaseRefs:
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-STALE-HEAD-SKIPPED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-ALL-STALE-NULL
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-LEASED-NOT-REQUEUED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-REQUEUE-ON-RELEASE-EXPIRY
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-COMPLETED-NOT-RECLAIMED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-FAILED-NOT-RECLAIMED
+            - WI-0002-10000000#test-case/WI-0002-10000000_TC-FINISHED-ENTRY-SKIPPED
+          target: the six gates of the branch on the tree of feb5eb5
+          command: test -d node_modules || npm ci --no-audit --no-fund; npm run typecheck; npm run lint; npm run build; npm run test:unit; npm test
+          status: passed
+          result: 'Each through STATE gate-run in the context worktree, run after the final edit, each exit 0: (1) install check; (2) npm run typecheck; (3) npm run lint; (4) npm run build; (5) npm run test:unit, 175 files and 899 tests passed; (6) npm test, 212 files passed and 1 skipped of 213, 1037 tests passed and 4 skipped (the skipped file is tests/integration/embeddings/openrouter.integration.test.ts). Logs: .claude/.scratch/WI-0002/implementer-final-gate-{1..6}.log. The re-pinned tests/unit/workflow/WorkflowLeaseService.test.ts ran in the parallel unit run and needs no database. After the record was written, sdlc work-item validate --work-item WI-0002 --json, STATE validate and sdlc hook precommit testCase passed.'
+    limitations:
+      - The gates and the cases ran on the tree of feb5eb5. A commit cannot name itself, so this record is committed after it and the tip differs from it only under .docs/work-items/WI-0002/.
+      - The bound of 25 examined entries per claim is a choice, not a requirement; no test depends on it. A claim that reaches it returns null although later entries may be ready; the next claim continues, because each stale entry it examined has left the queue.
+      - The cases run on one disposable database and one process; they do not prove behavior under concurrent claimants beyond the existing contended-claim test.
+      - The reports and logs cited are in .claude/.scratch/WI-0002/ of the worktree and are removed with it; the figures that matter are in this record.
+      - 'The new tests use the claimNextLegacy path through a LegacyClaimLeaseService wrapper, because WorkflowRunnerControlService.claimOne calls the capability-aware claimNext; the capability-aware path shares claimNextInternal and was not given its own reproduction.'

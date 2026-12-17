@@ -1,7 +1,7 @@
 {
   "schema": "https://schemas.handschuh.dev/sdlc/work-item/v4",
   "workItemId": "WI-0002",
-  "status": "active",
+  "status": "complete",
   "title": "BUG: work queue: a stale entry blocks every claim, and completed work can run again",
   "type": "bugfix",
   "priority": "high",

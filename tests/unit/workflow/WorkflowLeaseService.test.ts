@@ -14,6 +14,6 @@ describe('WorkflowLeaseService', () => {
   it('fails closed before persistence when current readiness is stale or digest-mismatched', async () => {
     const claimNext = vi.fn(async (_request, verify) => await verify(entry)); const attempts = { claimNext } as unknown as WorkflowAttemptRepository;
     const readiness = { evaluate: async () => ({ ...entry.projection, target, outcome: 'stale' as const }), findDirtyTargets: async () => [] } as WorkflowReadinessFacade;
-    await expect(new WorkflowLeaseService(attempts, readiness).claimNext({ workerInstance: 'w', registrationGeneration: 1, sourceIdempotencyKey: 's', leaseDurationMs: 1 })).rejects.toMatchObject({ code: 'WORKFLOW_CLAIM_CONFLICT', reasonCode: 'WORKFLOW_CLAIM_REVALIDATION_REJECTED' });
+    await expect(new WorkflowLeaseService(attempts, readiness).claimNext({ workerInstance: 'w', registrationGeneration: 1, sourceIdempotencyKey: 's', leaseDurationMs: 1 })).resolves.toMatchObject({ ready: false, decision: { outcome: 'stale', inputDigest: digest } });
   });
 });

@@ -4,7 +4,7 @@ taskUid: WI-0002-30000000
 orderKey: "30000000"
 parentTaskUid: WI-0002-20000000
 taskType: review
-processingStatus: unprocessed
+processingStatus: processing_completed
 title: Review the work queue claim fixes
 objective: Independently review the WI-0002 implementation before merge against its requirements, non-goals and test strategy.
 references:
@@ -50,7 +50,7 @@ governance:
       expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: planned
+  status: complete
   taskSchema: https://schemas.handschuh.dev/sdlc/task-review/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-review/v1#/properties/result
@@ -102,4 +102,92 @@ task:
         ref: .docs/work-items/WI-0002/steps/WI-0002-10000000-test-strategy.yaml
         purpose: Check each test case against its recorded evidence.
         required: true
-  result: null
+  result:
+    status: complete
+    decision: accepted
+    summary: Reviewed branch tip ab507b749cfeee93b8f5fbe9eef1dcc828372662 against master 87b4057. The change fixes both defects in three production files plus the
+      callback type, adds seven marked integration tests and re-pins two existing tests. Every requirement and acceptance
+      criterion holds, the six gates, run by the reviewer in order through STATE gate-run on that tip, exit 0, and the trace
+      is complete. No high finding.
+    actor:
+      id: sdlc-reviewer
+      role: reviewer
+      authorityRef: repository-local-review-policy
+    criteriaEvaluations:
+      - criterionRef: '#criterion/CRIT-001'
+        status: satisfied
+        summary: 'PostgresWorkflowAttemptRepository.claimNextInternal now loops over at most 25 entries; when the revalidation
+          callback does not return true it calls PostgresWorkflowProjectionRepository.reconcileInTransaction with the current
+          decision (the queue row is deleted, the new projection stored, and the entry is not re-inserted unless the decision is
+          again auto-dispatch) and continues; it returns null when the queue select gives no row or the bound is reached.
+          WorkflowLeaseService.revalidate returns { ready: false, decision } instead of throwing. TC-STALE-HEAD-SKIPPED and
+          TC-ALL-STALE-NULL each carry one marker directly above a test whose title contains the id, and pass in the reviewer
+          full npm test run (reviewer-full-report.json: 1041 tests, 0 failed). The stale test asserts the claim result, the
+          active queue and the stored projection row (outcome blocked, input digest changed), so a fix that only catches the
+          error or that removes the entry without storing the decision fails it.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-002'
+        status: satisfied
+        summary: 'reconcileInTransaction returns after storing the projection, keeping the queue row and the dirty marker, when
+          the target version has an attempt in state leased; the claim select excludes target versions with an attempt in
+          leased, completed or failed (executed-not-recorded is not named). reconcileBatch iterates registrations, not dirty
+          markers, so the kept marker takes no reconciliation slot. The row kept is what the attempt queries join on and what
+          release and reapExpired reactivate, which TC-LEASED-NOT-REQUEUED (heartbeat and complete after reconciliation) and
+          TC-REQUEUE-ON-RELEASE-EXPIRY (both targets queued again and claimed) assert. TC-COMPLETED-NOT-RECLAIMED,
+          TC-FAILED-NOT-RECLAIMED and TC-FINISHED-ENTRY-SKIPPED (entries made active again by SQL) assert that a finished
+          target has one attempt and is never returned; the last one fails on any fix that only stops the requeue. Five cases,
+          one marker each, all passed.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+      - criterionRef: '#criterion/CRIT-003'
+        status: satisfied
+        summary: 'The recorded run in a disposable copy (implementer-nofix-report.json: 0 passed, 7 failed, exit 1) has the
+          four production files byte-equal to master (checked by the reviewer with cmp) and fails TC-STALE-HEAD-SKIPPED and
+          TC-ALL-STALE-NULL with WORKFLOW_CLAIM_REVALIDATION_REJECTED and the two finished-target cases because the finished
+          target is claimed twice; the tip run (implementer-fix-report.json) passes 7 of 7. The six gates on the tip, each
+          through STATE gate-run exit 0: install check, typecheck, lint, build, test:unit (175 files, 899 passed), npm test
+          (1041 passed, 0 failed). Changed paths: the two strategy and implementation records, four src/core/workflow files and
+          three test files, all in ownedPaths or the strategy status change the lifecycle prescribes; nothing under
+          .docs/work-queues/, no migration, no change to markExecutedNotRecorded, the shell executor or the dispatch format.
+          The two existing tests carry no marker: the lease-storage test lost only the claimNextLegacy call with
+          async () => false and its rejects assertion, and the unit test changed only its expected value.'
+        evidenceRefs:
+          - EVID-001
+          - EVID-002
+        findingRefs: []
+    findings: []
+    evidence:
+      - id: EVID-001
+        kind: diff
+        ref: WI-0002-20000000#result/implementation
+        claim: The diff of master...HEAD and the implementation result match the requirements, scope and non-goals.
+        tier: inspection
+        source: agent
+      - id: EVID-002
+        kind: validation
+        ref: .claude/.scratch/WI-0002/reviewer-gate-6.log
+        claim: 'The six gates passed on ab507b7 through STATE gate-run (logs reviewer-gate-1..6.log; full report
+          reviewer-full-report.json: 1041 passed, 0 failed, including the seven marked tests, the lease-storage test and the
+          re-pinned unit test). sdlc work-item validate (valid true), STATE validate and sdlc work-item trace (23 rows, 0 gaps,
+          0 unresolved references; TC-FAIL-WITHOUT-FIX is operational with execution EXEC-002 passed) pass.'
+        tier: integration
+        source: agent
+    limitations:
+      - The scratch reports are removed with the worktree; the figures that matter are in this record and in the implementation result.
+      - The no-fix run was checked by the recorded report and by comparing the copy's production files with master, not rerun; the reviewer reasoned about the fail-without-change of TC-FINISHED-ENTRY-SKIPPED (it makes the entries active by SQL, so only the claim exclusion keeps them from being claimed) and of TC-LEASED-NOT-REQUEUED (a fix that deletes the leased queue row fails heartbeat) and did not mutate a copy.
+      - The capability-aware claimNext path shares claimNextInternal but has no reproduction of its own; the new tests use claimNextLegacy through a wrapper (stated in the strategy fixture).
+      - The claim has no namespace filter, so the new tests assume no other suite leaves active queue rows with a lower priority than -40; test files run sequentially (fileParallelism false) and the database is disposable, and the gate run confirms it holds.
+      - A claim whose later iteration throws (for example WORKFLOW_CLAIM_CAPABILITY_UNAVAILABLE) rolls back the stale entries it removed earlier in the same transaction; they are removed by the next claim. Not pursued.
+      - sdlc work-item merge-check is not registered in this sdlc build (Unknown arguments), so no merge-check result exists.
+      - No guidelines file exists on master, so no escalation area applies.
+    nonClaims:
+      - This decision does not approve deployment, remote publication or production readiness.
+      - This decision does not mutate the lifecycle of the implementation task beyond the statuses set in the same commit.
+    executionReceipt:
+      executionId: WI-0002-30000000_EXEC-REVIEW-001
+      status: succeeded

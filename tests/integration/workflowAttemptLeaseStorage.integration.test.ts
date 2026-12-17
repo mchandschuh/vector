@@ -64,7 +64,6 @@ function decision(value: WorkflowTarget, priority = 1): WorkflowReadinessDecisio
 
   it('revalidates before claim without persisting an attempt and reclaims a crash-expired lease without replaying executed-not-recorded state', async () => {
     await seed(target('blocked-at-claim'));
-    await expect(attempts.claimNextLegacy({ workerInstance: 'worker-a', sourceIdempotencyKey: 'reject', leaseDurationMs: 60_000 }, async () => false)).rejects.toMatchObject({ code: 'WORKFLOW_CLAIM_CONFLICT', reasonCode: 'WORKFLOW_CLAIM_REVALIDATION_REJECTED' });
     await expect(storage.query<{ count: string }>('SELECT count(*)::text AS count FROM workflow_attempts WHERE target_namespace = $1', [namespace])).resolves.toEqual([{ count: '0' }]);
     const original = (await claim('worker-a', 'claim-a'))!; await storage.execute("UPDATE workflow_leases SET expires_at = NOW() - INTERVAL '1 second' WHERE lease_id = $1", [original.capability.leaseId]);
     await expect(attempts.reapExpired()).resolves.toEqual([original.attempt.attemptId]);
