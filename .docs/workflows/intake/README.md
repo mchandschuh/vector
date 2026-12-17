@@ -1,5 +1,11 @@
 # Intake: plan
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> **Amendment by the v3 design** (row "Overview and 07 prerequisites" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Vector already has a binding. Verify host health and reconcile repository guidelines.
+>
+> Documents 10 to 12 and `work-items.json` of this directory are the v3 design, its delivery roadmap, its repository review and its 45 work-item proposals.
+
 Status on 2026-12-13: a plan, revised after the owner's review of the first version (commit `d8772d9`).
 Nothing in it is implemented. The revision makes the path from an unsupported item to an installed
 module version automatic; see "What changed in this revision" below. It was written from a read of the

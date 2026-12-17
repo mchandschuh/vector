@@ -1,5 +1,9 @@
 # The module release loop: request, notification, installation
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> **Amendment by the v3 design** (row "07 and 09" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Primary branch is configured. sdlc owns tags. Promote after private confirmation. Repeated installations have separate attempts. Restart is a recovery path.
+
 Labels (**Exists**, **Proposed**, **Inferred**, **Unverified**) are defined in [README.md](README.md).
 Everything in this document is **Proposed** unless a citation says it exists.
 

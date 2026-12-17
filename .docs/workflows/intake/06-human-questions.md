@@ -1,5 +1,9 @@
 # Human questions
 
+> **The v3 design governs.** Where this document differs from the v3 design, [10-intake-and-hot-upgrade.md](10-intake-and-hot-upgrade.md) governs. The replacement decisions are in "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md). The text below is kept unchanged for its rationale.
+>
+> **Amendment by the v3 design** (row "04 and 06" of "Amendments to earlier plans" in [12-integration-review.md](12-integration-review.md)): Keep namespace-local evidence, one authorized request and a resumable hold. Distinguish reject, missing dispatcher, unreleased work and blocked installation.
+
 Labels (**Exists**, **Proposed**, **Inferred**, **Unverified**) are defined in [README.md](README.md).
 
 Intake asks a person only when deterministic work cannot decide: an ambiguous classification, a new

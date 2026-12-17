@@ -4,7 +4,7 @@ taskUid: WI-0003-10000000
 orderKey: "10000000"
 parentTaskUid: null
 taskType: test-strategy
-processingStatus: unprocessed
+processingStatus: processing_completed
 title: "Define the test strategy for adopting the intake design v3 documents"
 objective: "Define the cases that prove that the design documents are adopted faithfully with no broken link, that the earlier documents carry the amendments and the precedence statement, and that document 11 holds the section \"Changes since the review\" and the table of planning keys, each checked against its source."
 references:
@@ -43,7 +43,7 @@ governance:
       expectedExitCode: 0
   requiredForExecution: true
 task:
-  status: defined
+  status: complete
   taskSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1
   intentSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/intent
   resultSchema: https://schemas.handschuh.dev/sdlc/task-test-strategy/v1#/properties/result
