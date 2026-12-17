@@ -1,5 +1,4 @@
-import type { WorkflowAttemptOperationRequest, WorkflowAttemptRepository, WorkflowClaimReceipt, WorkflowClaimRequest, WorkflowLegacyClaimRequest, WorkflowLeaseCapability, WorkflowReadinessFacade } from './contracts.js';
-import { WorkflowClaimConflictError } from './errors.js';
+import type { WorkflowAttemptOperationRequest, WorkflowAttemptRepository, WorkflowClaimReceipt, WorkflowClaimRevalidation, WorkflowClaimRequest, WorkflowLegacyClaimRequest, WorkflowLeaseCapability, WorkflowReadinessFacade } from './contracts.js';
 
 /** Core composition service that revalidates a queued exact target immediately before claim. */
 export class WorkflowLeaseService {
@@ -14,9 +13,10 @@ export class WorkflowLeaseService {
     return this.attempts.claimNextLegacy(request, this.revalidate.bind(this));
   }
 
-  private async revalidate(entry: import('./contracts.js').WorkflowQueueEntry): Promise<boolean> {
+  /** Returns `true` for an unchanged auto-dispatch entry, otherwise the current decision, which the claim stores while it removes the entry from the queue. */
+  private async revalidate(entry: import('./contracts.js').WorkflowQueueEntry): Promise<WorkflowClaimRevalidation> {
     const current = await this.readiness.evaluate(entry.projection.target);
-    if (current.outcome !== 'auto-dispatch' || current.target.versionDigest !== entry.projection.target.versionDigest || current.inputDigest !== entry.projection.inputDigest) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_REVALIDATION_REJECTED');
+    if (current.outcome !== 'auto-dispatch' || current.target.versionDigest !== entry.projection.target.versionDigest || current.inputDigest !== entry.projection.inputDigest) return Object.freeze({ ready: false as const, decision: current });
     return true;
   }
   heartbeat(request: WorkflowAttemptOperationRequest & { readonly leaseDurationMs: number }): Promise<WorkflowLeaseCapability> { return this.attempts.heartbeat(request); }

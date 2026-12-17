@@ -1,28 +1,33 @@
 import { randomUUID } from 'node:crypto';
 
 import type { StorageProvider } from '../contracts/StorageProvider.js';
-import type { WorkflowAttempt, WorkflowAttemptOperationRequest, WorkflowAttemptRepository, WorkflowClaimReceipt, WorkflowClaimRequest, WorkflowLegacyClaimRequest, WorkflowLeaseCapability, WorkflowQueueEntry } from './contracts.js';
+import type { WorkflowAttempt, WorkflowAttemptOperationRequest, WorkflowAttemptRepository, WorkflowClaimReceipt, WorkflowClaimRequest, WorkflowClaimRevalidation, WorkflowLegacyClaimRequest, WorkflowLeaseCapability, WorkflowQueueEntry } from './contracts.js';
+import { PostgresWorkflowProjectionRepository } from './PostgresWorkflowProjectionRepository.js';
 import { WorkflowClaimConflictError, WorkflowLeaseInvalidError, WorkflowTargetContractError } from './errors.js';
 
 type QueueRow = { projection_id: string; provider_id: string; provider_version: string; target_namespace: string; target_logical_id: string; target_record_id: string; target_version: number; target_version_digest: `sha256:${string}`; input_digest: `sha256:${string}`; outcome: 'auto-dispatch'; policy_id: string; policy_version: string; evaluator_id: string; evaluator_version: string; reasons: unknown; inference: unknown; execution_requirement: WorkflowQueueEntry['projection']['executionRequirement']; scheduling_priority: number; scheduling_tie_breaker: string; projected_at: string; priority: number; tie_breaker: string; queued_at: string; };
 type AttemptRow = QueueRow & { attempt_id: string; worker_instance: string; registration_generation: number | null; profile_id: string | null; profile_declaration_version: number | null; grant_digest: string | null; registration_digest: string | null; source_idempotency_key: string; state: WorkflowAttempt['state']; claimed_at: string; finished_at: string | null; lease_id: string; claim_token: string; heartbeat_at: string; expires_at: string; lease_active: boolean; };
+/** Entries one claim examines at most; an entry found no longer ready is removed from the queue and does not stop the claim. */
+const MAX_EXAMINED_QUEUE_ENTRIES = 25;
 type Tx = { query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]> };
 
 /** Generic PostgreSQL operational store for atomic queue claims and token-fenced leases. */
 export class PostgresWorkflowAttemptRepository implements WorkflowAttemptRepository {
-  constructor(private readonly storage: Pick<StorageProvider, 'withTransaction' | 'query'>) {}
+  private readonly projections: PostgresWorkflowProjectionRepository;
 
-  async claimNext(request: WorkflowClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<boolean>): Promise<WorkflowClaimReceipt | null> {
+  constructor(private readonly storage: Pick<StorageProvider, 'withTransaction' | 'query'>) { this.projections = new PostgresWorkflowProjectionRepository(storage); }
+
+  async claimNext(request: WorkflowClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<WorkflowClaimRevalidation>): Promise<WorkflowClaimReceipt | null> {
     validateClaim(request);
     return this.claimNextInternal(request, revalidate, true);
   }
 
-  async claimNextLegacy(request: WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<boolean>): Promise<WorkflowClaimReceipt | null> {
+  async claimNextLegacy(request: WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<WorkflowClaimRevalidation>): Promise<WorkflowClaimReceipt | null> {
     validateLegacyClaim(request);
     return this.claimNextInternal(request, revalidate, false);
   }
 
-  private async claimNextInternal(request: WorkflowClaimRequest | WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<boolean>, capabilityAware: boolean): Promise<WorkflowClaimReceipt | null> {
+  private async claimNextInternal(request: WorkflowClaimRequest | WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<WorkflowClaimRevalidation>, capabilityAware: boolean): Promise<WorkflowClaimReceipt | null> {
     const registrationGeneration = capabilityAware ? (request as WorkflowClaimRequest).registrationGeneration : null;
     return this.storage.withTransaction(async (tx) => {
       const existing = await tx.query<AttemptRow>(`${attemptSelect} WHERE a.source_idempotency_key = $1`, [request.sourceIdempotencyKey]);
@@ -31,30 +36,34 @@ export class PostgresWorkflowAttemptRepository implements WorkflowAttemptReposit
         return receipt(existing[0], 'unchanged');
       }
       const capabilityFilter = capabilityAware ? ` AND p.execution_requirement IS NOT NULL AND EXISTS (SELECT 1 FROM workflow_worker_registrations wr JOIN workflow_profile_declarations profile ON profile.profile_id = p.execution_requirement->>'profileId' AND profile.declaration_version = (p.execution_requirement->>'profileDeclarationVersion')::int AND profile.lifecycle = 'enabled' WHERE wr.worker_instance = $1 AND wr.registration_generation = $2 AND wr.lifecycle = 'active' AND wr.expires_at > NOW() AND (wr.granted_capability_ids @> (p.execution_requirement->'requiredCapabilityIds')) AND (profile.capability_ids @> (p.execution_requirement->'requiredCapabilityIds')) AND EXISTS (SELECT 1 FROM jsonb_array_elements(wr.profile_references) profile_ref WHERE profile_ref->>'profileId' = profile.profile_id AND (profile_ref->>'declarationVersion')::int = profile.declaration_version))` : '';
-      const queue = await tx.query<QueueRow>(`${queueSelect} WHERE q.active${capabilityFilter} AND NOT EXISTS (SELECT 1 FROM workflow_attempts a WHERE a.state = 'leased' AND (a.provider_id, a.target_namespace, a.target_logical_id, a.target_record_id, a.target_version) = (q.provider_id, q.target_namespace, q.target_logical_id, q.target_record_id, q.target_version)) ORDER BY q.priority, q.tie_breaker, q.provider_id, q.target_namespace, q.target_logical_id, q.target_record_id, q.target_version FOR UPDATE OF q SKIP LOCKED LIMIT 1`, capabilityAware ? [request.workerInstance, registrationGeneration] : []);
-      if (!queue[0]) return null;
-      const entry = toQueue(queue[0]);
-      await lock(tx, [targetKey(entry)]);
-      const admission = capabilityAware ? (await tx.query<{ registration_digest: string; grant_digest: string; profile_id: string; profile_declaration_version: number }>("SELECT wr.registration_digest, wr.grant_digest, er->>'profileId' AS profile_id, (er->>'profileDeclarationVersion')::int AS profile_declaration_version FROM workflow_worker_registrations wr CROSS JOIN LATERAL jsonb_array_elements(wr.profile_references) er WHERE wr.worker_instance = $1 AND wr.registration_generation = $2 AND wr.lifecycle = 'active' AND wr.expires_at > NOW() AND er->>'profileId' = $3 AND (er->>'declarationVersion')::int = $4", [request.workerInstance, registrationGeneration, entry.projection.executionRequirement?.profileId, entry.projection.executionRequirement?.profileDeclarationVersion]))[0] : null;
-      if (capabilityAware && (!entry.projection.executionRequirement || !admission)) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_CAPABILITY_UNAVAILABLE');
-      if (!await revalidate(entry)) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_REVALIDATION_REJECTED');
-      const attemptId = randomUUID(); const leaseId = randomUUID(); const claimToken = randomUUID();
-      const created = await tx.query<{ attempt_id: string }>(`WITH created_attempt AS (
-          INSERT INTO workflow_attempts (attempt_id, projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version, worker_instance, registration_generation, profile_id, profile_declaration_version, grant_digest, registration_digest, source_idempotency_key, state)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'leased') RETURNING *
-        ), created_lease AS (
-          INSERT INTO workflow_leases (lease_id, attempt_id, worker_instance, claim_token, expires_at)
-          SELECT $15, attempt_id, worker_instance, $16, NOW() + ($17 * INTERVAL '1 millisecond') FROM created_attempt RETURNING *
-        ), deactivated AS (
-          UPDATE workflow_queue SET active = FALSE WHERE projection_id = $2 AND active RETURNING projection_id
-        )
-        SELECT a.attempt_id
-          FROM created_attempt a JOIN created_lease l ON l.attempt_id = a.attempt_id
-          JOIN workflow_queue q ON q.projection_id = a.projection_id
-        JOIN deactivated d ON d.projection_id = q.projection_id`, [attemptId, queue[0].projection_id, queue[0].provider_id, queue[0].target_namespace, queue[0].target_logical_id, queue[0].target_record_id, queue[0].target_version, request.workerInstance, registrationGeneration, admission?.profile_id ?? null, admission?.profile_declaration_version ?? null, admission?.grant_digest ?? null, admission?.registration_digest ?? null, request.sourceIdempotencyKey, leaseId, claimToken, request.leaseDurationMs]);
-      if (!created[0]) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_REVALIDATION_REJECTED');
-      const claimed = await tx.query<AttemptRow>(`${attemptSelect} WHERE a.attempt_id = $1`, [created[0].attempt_id]);
-      return receipt(claimed[0], 'created');
+      for (let examined = 0; examined < MAX_EXAMINED_QUEUE_ENTRIES; examined += 1) {
+        const queue = await tx.query<QueueRow>(`${queueSelect} WHERE q.active${capabilityFilter} AND NOT EXISTS (SELECT 1 FROM workflow_attempts a WHERE a.state IN ('leased', 'completed', 'failed') AND (a.provider_id, a.target_namespace, a.target_logical_id, a.target_record_id, a.target_version) = (q.provider_id, q.target_namespace, q.target_logical_id, q.target_record_id, q.target_version)) ORDER BY q.priority, q.tie_breaker, q.provider_id, q.target_namespace, q.target_logical_id, q.target_record_id, q.target_version FOR UPDATE OF q SKIP LOCKED LIMIT 1`, capabilityAware ? [request.workerInstance, registrationGeneration] : []);
+        if (!queue[0]) return null;
+        const entry = toQueue(queue[0]);
+        await lock(tx, [targetKey(entry)]);
+        const admission = capabilityAware ? (await tx.query<{ registration_digest: string; grant_digest: string; profile_id: string; profile_declaration_version: number }>("SELECT wr.registration_digest, wr.grant_digest, er->>'profileId' AS profile_id, (er->>'profileDeclarationVersion')::int AS profile_declaration_version FROM workflow_worker_registrations wr CROSS JOIN LATERAL jsonb_array_elements(wr.profile_references) er WHERE wr.worker_instance = $1 AND wr.registration_generation = $2 AND wr.lifecycle = 'active' AND wr.expires_at > NOW() AND er->>'profileId' = $3 AND (er->>'declarationVersion')::int = $4", [request.workerInstance, registrationGeneration, entry.projection.executionRequirement?.profileId, entry.projection.executionRequirement?.profileDeclarationVersion]))[0] : null;
+        if (capabilityAware && (!entry.projection.executionRequirement || !admission)) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_CAPABILITY_UNAVAILABLE');
+        const revalidation = await revalidate(entry);
+        if (revalidation !== true) { await this.projections.reconcileInTransaction(tx, revalidation.decision); continue; }
+        const attemptId = randomUUID(); const leaseId = randomUUID(); const claimToken = randomUUID();
+        const created = await tx.query<{ attempt_id: string }>(`WITH created_attempt AS (
+            INSERT INTO workflow_attempts (attempt_id, projection_id, provider_id, target_namespace, target_logical_id, target_record_id, target_version, worker_instance, registration_generation, profile_id, profile_declaration_version, grant_digest, registration_digest, source_idempotency_key, state)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'leased') RETURNING *
+          ), created_lease AS (
+            INSERT INTO workflow_leases (lease_id, attempt_id, worker_instance, claim_token, expires_at)
+            SELECT $15, attempt_id, worker_instance, $16, NOW() + ($17 * INTERVAL '1 millisecond') FROM created_attempt RETURNING *
+          ), deactivated AS (
+            UPDATE workflow_queue SET active = FALSE WHERE projection_id = $2 AND active RETURNING projection_id
+          )
+          SELECT a.attempt_id
+            FROM created_attempt a JOIN created_lease l ON l.attempt_id = a.attempt_id
+            JOIN workflow_queue q ON q.projection_id = a.projection_id
+          JOIN deactivated d ON d.projection_id = q.projection_id`, [attemptId, queue[0].projection_id, queue[0].provider_id, queue[0].target_namespace, queue[0].target_logical_id, queue[0].target_record_id, queue[0].target_version, request.workerInstance, registrationGeneration, admission?.profile_id ?? null, admission?.profile_declaration_version ?? null, admission?.grant_digest ?? null, admission?.registration_digest ?? null, request.sourceIdempotencyKey, leaseId, claimToken, request.leaseDurationMs]);
+        if (!created[0]) throw new WorkflowClaimConflictError('WORKFLOW_CLAIM_REVALIDATION_REJECTED');
+        const claimed = await tx.query<AttemptRow>(`${attemptSelect} WHERE a.attempt_id = $1`, [created[0].attempt_id]);
+        return receipt(claimed[0], 'created');
+      }
+      return null;
     });
   }
 

@@ -459,11 +459,18 @@ export interface WorkflowWaitFacade {
   reapExpired(): Promise<readonly string[]>;
 }
 
+/**
+ * Result of the readiness revalidation a claim runs for a queued entry: `true` when the entry is still ready, otherwise
+ * the current readiness decision, which the claim stores in place of the queued projection before it goes on to the next entry.
+ */
+export type WorkflowClaimRevalidation = true | { readonly ready: false; readonly decision: WorkflowReadinessDecision };
+
 /** Core-internal operational store; no module or agent receives this repository. */
 export interface WorkflowAttemptRepository {
-  claimNext(request: WorkflowClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<boolean>): Promise<WorkflowClaimReceipt | null>;
+  /** Claims the first queued entry that is still ready, taking each entry found no longer ready out of the queue; a bounded number of entries is examined per claim. */
+  claimNext(request: WorkflowClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<WorkflowClaimRevalidation>): Promise<WorkflowClaimReceipt | null>;
   /** Explicitly isolated compatibility path for pre-P8-05 generic lease fixtures. */
-  claimNextLegacy(request: WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<boolean>): Promise<WorkflowClaimReceipt | null>;
+  claimNextLegacy(request: WorkflowLegacyClaimRequest, revalidate: (entry: WorkflowQueueEntry) => Promise<WorkflowClaimRevalidation>): Promise<WorkflowClaimReceipt | null>;
   heartbeat(request: WorkflowAttemptOperationRequest & { readonly leaseDurationMs: number }): Promise<WorkflowLeaseCapability>;
   complete(request: WorkflowAttemptOperationRequest): Promise<WorkflowAttempt>;
   fail(request: WorkflowAttemptOperationRequest): Promise<WorkflowAttempt>;

@@ -75,6 +75,9 @@ export class PostgresWorkflowProjectionRepository implements WorkflowProjectionR
 
   async reconcileInTransaction(tx: { query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]> }, decision: WorkflowReadinessDecision): Promise<{ readonly projection: WorkflowReadinessProjection; readonly queueEntry?: WorkflowQueueEntry }> {
     validateDecision(decision); await lock(tx, [targetKey(decision.target)]);
+    const leased = await tx.query('SELECT 1 FROM workflow_attempts WHERE provider_id = $1 AND target_namespace = $2 AND target_logical_id = $3 AND target_record_id = $4 AND target_version = $5 AND state = \'leased\' LIMIT 1', targetParams(decision.target));
+    // A leased target keeps its queue row, which the lease, its heartbeat and its release or expiry depend on; the dirty marker stays so that the target is reconciled once the lease ends.
+    if (leased[0]) return Object.freeze({ projection: await storeProjectionInTransaction(tx, decision) });
     await tx.query('DELETE FROM workflow_queue WHERE provider_id = $1 AND target_namespace = $2 AND target_logical_id = $3 AND target_record_id = $4 AND target_version = $5', targetParams(decision.target));
     const projection = await storeProjectionInTransaction(tx, decision);
     await tx.query('DELETE FROM workflow_dirty_targets WHERE provider_id = $1 AND target_namespace = $2 AND target_logical_id = $3 AND target_record_id = $4 AND target_version = $5', targetParams(decision.target));
